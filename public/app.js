@@ -55,7 +55,7 @@ async function list() {
   $('#gd')?.addEventListener('click', () => render('guide'));
   $('#rep')?.addEventListener('click', () => render('reports')); $('#plc')?.addEventListener('click', () => render('places'));
   document.querySelectorAll('[data-id]').forEach((b) => b.onclick = () => render('trip', b.dataset.id));
-  bindDriver(); if (me.user_type !== 'user' || rides.length) timer = setInterval(() => document.hidden || list(), 15000);
+  bindDriver(); if (me.user_type !== 'user' || rides.length) { clearInterval(timer); timer = setInterval(() => document.hidden || list(), 15000); };
 }
 function driverPanel() { return `<div class="card"><h2>My status</h2><div class="row"><button id="avail-on">I am available</button><button id="avail-off">I am off duty</button><button id="loc">Share my position</button></div><p id="drv-msg" class="mut"></p></div>`; }
 function bindDriver() {
@@ -118,7 +118,7 @@ async function tripPage(id, msg = '', errors = {}) {
     const res = await api(`/api/rides/${id}/${a}`, 'POST', body);
     tripPage(id, res.ok ? 'Done.' : '', res.ok ? {} : { ...(res.errors ?? {}), error: res.error });
   });
-  if (['assigned', 'in_progress'].includes(x.status)) timer = setInterval(() => document.hidden || tripPage(id, msg), 10000);
+  if (['assigned', 'in_progress'].includes(x.status)) { clearInterval(timer); timer = setInterval(() => document.hidden || tripPage(id, msg), 10000); };
 }
 async function guidePage() {
   const r = await api('/api/guide'); const files = r.files ?? [];
