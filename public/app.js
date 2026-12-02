@@ -3,7 +3,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 let me = null, mode = 'demo', timer = null, cfg = { vehicleTypes: ['Sedan', 'Bakkie', 'Minibus', 'Truck'], placesMode: 'list', costCentre: 'off', rotables: 'off' };
 const api = async (path, method = 'GET', body) => {
   const r = await fetch(path, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
-  const j = await r.json().catch(() => ({})); return { ok: r.ok, status: r.status, ...j };
+  const j = await r.json().catch(() => ({})); if (r.status === 401 && me && path !== '/api/login') { me = null; clearInterval(timer); setTimeout(boot, 0); } return { ok: r.ok, status: r.status, ...j };
 };
 const when = (s) => s ? new Date(s).toLocaleString('en-ZA', { hour12: false }) : '';
 const LABEL = { endorse: 'Endorsed', accept: 'Accepted by driver', decline: 'Declined by driver', requested: 'Requested', approve: 'Approved', reject: 'Rejected', assign: 'Driver assigned', unassign: 'Driver removed', start: 'Trip started', complete: 'Trip completed', cancel: 'Cancelled' };
@@ -36,7 +36,7 @@ function draw(view = 'list', id) {
   clearInterval(timer);
   const role = { user: 'Requester', admin: 'Controller', driver: 'Driver', supervisor: 'Supervisor' }[me.user_type];
   $('#who').innerHTML = `${esc(me.name)} (${role}) <button class="link" id="out">Sign out</button>`;
-  $('#out').onclick = async () => { await api('/api/logout', 'POST'); boot(); };
+  $('#out').onclick = async () => { clearInterval(timer); me = null; await api('/api/logout', 'POST'); boot(); };
   if (view === 'reports' && me.user_type === 'admin') return reportsPage(); if (view === 'places' && me.user_type === 'admin') return placesPage(); if (view === 'guide') return guidePage(); if (view === 'new') return newTrip(); if (view === 'trip') return tripPage(id); return list();
 }
 async function list() {
