@@ -26,7 +26,7 @@ export function createApp(store, cfg = {}, fetchFn = fetch) {
     if (messenger) { try { const c = await store.contactOf(userId); if (c) await messenger.send(c, { title: 'Transport trip update', text, reference: rideId }); } catch (e) { console.warn('message not sent:', e.message); } }
   };
   const safeEq = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && timingSafeEqual(x, y); };
-  const sessions = guard.memorySessionStore();
+  const sessions = store.sessionStore ?? guard.memorySessionStore();
   const auth = { ...AUTH, allowed_origins: cfg.allowedOrigins ?? [] };
   const deps = { store: sessions };
 
