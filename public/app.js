@@ -37,14 +37,14 @@ function draw(view = 'list', id) {
   const role = { user: 'Requester', admin: 'Controller', driver: 'Driver', supervisor: 'Supervisor' }[me.user_type];
   $('#who').innerHTML = `${esc(me.name)} (${role}) <button class="link" id="out">Sign out</button>`;
   $('#out').onclick = async () => { clearInterval(timer); me = null; await api('/api/logout', 'POST'); boot(); };
-  if (view === 'reports' && me.user_type === 'admin') return reportsPage(); if (view === 'places' && me.user_type === 'admin') return placesPage(); if (view === 'guide') return guidePage(); if (view === 'new') return newTrip(); if (view === 'trip') return tripPage(id); return list();
+  if (view === 'reports' && ['admin', 'supervisor'].includes(me.user_type)) return reportsPage(); if (view === 'places' && me.user_type === 'admin') return placesPage(); if (view === 'guide') return guidePage(); if (view === 'new') return newTrip(); if (view === 'trip') return tripPage(id); return list();
 }
 async function list() {
   const r = await api('/api/rides'); const rides = r.rides ?? [];
   const title = { user: 'My trips', admin: 'All trips', supervisor: 'All trips', driver: 'My assigned trips' }[me.user_type];
   const nt = (await api('/api/notices')).notices ?? [];
   $('#app').innerHTML = `<h2>${title}</h2>${me.user_type === 'user' ? '<p><button class="primary" id="new">Request a trip</button></p>' : ''}
-  <p class="row">${me.user_type === 'admin' ? '<button id="rep">Reports</button><button id="plc">Places</button>' : ''}<button id="gd">User guide</button></p>
+  <p class="row">${me.user_type === 'admin' ? '<button id="rep">Reports</button><button id="plc">Places</button>' : me.user_type === 'supervisor' ? '<button id="rep">Reports</button>' : ''}<button id="gd">User guide</button></p>
   ${me.user_type === 'driver' ? driverPanel() : ''}
   ${nt.length ? `<div class="card"><h2>Messages</h2><ul class="plain">${nt.slice(0, 5).map((n) => `<li>${n.read_at ? '' : '<strong>New: </strong>'}${esc(n.text)}</li>`).join('')}</ul>${nt.some((n) => !n.read_at) ? '<p><button id="nr">Mark messages as read</button></p>' : ''}</div>` : ''}
   ${rides.length ? rides.map((x) => `<div class="card"><div class="row" style="justify-content:space-between"><strong>${esc(x.pickup_address)} to ${esc(x.destination_address)}</strong>${chip(x)}</div>
@@ -128,19 +128,26 @@ async function guidePage() {
 }
 async function reportsPage(from = '', to = '') {
   const qs = new URLSearchParams(); if (from) qs.set('from', from); if (to) qs.set('to', to);
-  const r = await api('/api/reports/summary?' + qs); const s = r.summary; const ob = await api('/api/outbox');
+  const r = await api('/api/reports/summary?' + qs); const s = r.summary; const ctl = me.user_type === 'admin'; const ob = ctl ? await api('/api/outbox') : null;
   const rows = (o) => Object.entries(o).filter(([, n]) => n).map(([k, n]) => `<tr><th scope="row">${esc(LABELS_S[k] ?? k)}</th><td>${n}</td></tr>`).join('') || '<tr><td colspan="2">None in this period.</td></tr>';
   $('#app').innerHTML = `<p><button id="b">Back to trips</button></p><h2>Reports</h2>
   ${r.ok ? '' : `<p class="err" role="alert">${esc(r.error ?? 'Check the dates.')}</p>`}
   <form id="rf" class="card"><label for="rfrom">From</label><input id="rfrom" type="date" value="${esc(from)}"><label for="rto">To</label><input id="rto" type="date" value="${esc(to)}">
-  <p class="row"><button class="primary">Show report</button><a class="btn" id="csv" href="/api/reports/trips.csv?${qs}" download>Download trips (CSV)</a></p></form>
+  <p class="row"><button class="primary">Show report</button>${ctl ? `<a class="btn" id="csv" href="/api/reports/trips.csv?${qs}" download>Download trips (CSV)</a>` : ''}</p></form>
   ${s ? `<div class="card"><h2>${s.total} trip(s)</h2><table><caption class="mut">By status</caption><tbody>${rows(s.by_status)}</tbody></table>
   <table><caption class="mut">By vehicle type</caption><tbody>${rows(s.by_vehicle)}</tbody></table>
+  ${bars('By site (pickup)', s.by_site.map((x) => [x.name, x.n]))}
+  ${bars('By driver (all trips, completed in brackets)', s.by_driver.map((x) => [x.name, x.trips, x.completed]))}
   <p>Completed: ${s.completed_passengers} passenger(s), ${s.completed_km_straight_line} km (straight line).</p>
   <p>Average time to approve: ${s.avg_minutes_to_approve == null ? 'no approved trips yet' : s.avg_minutes_to_approve + ' minute(s)'}.</p></div>` : ''}
-  <div class="card"><h2>Messages sent</h2>${ob.enabled ? `<p class="mut">${esc(ob.line)}. In redirect mode a message goes only to the test inbox, never to the real person.</p>${ob.entries.length ? `<table><caption class="mut">Latest messages</caption><thead><tr><th scope="col">When</th><th scope="col">Channel</th><th scope="col">What happened</th></tr></thead><tbody>${ob.entries.slice(0, 10).map((e) => `<tr><td>${when(e.at)}</td><td>${esc(e.channel)}</td><td>${esc(e.action === 'block' ? 'Not sent: ' + e.reason : e.redirected ? 'Sent to the test inbox only' : 'Sent')}</td></tr>`).join('')}</tbody></table>` : '<p>No messages yet.</p>'}` : '<p>Email and SMS messages are switched off (setting NOTIFY).</p>'}</div>`;
+  ${ctl ? `<div class="card"><h2>Messages sent</h2>${ob.enabled ? `<p class="mut">${esc(ob.line)}. In redirect mode a message goes only to the test inbox, never to the real person.</p>${ob.entries.length ? `<table><caption class="mut">Latest messages</caption><thead><tr><th scope="col">When</th><th scope="col">Channel</th><th scope="col">What happened</th></tr></thead><tbody>${ob.entries.slice(0, 10).map((e) => `<tr><td>${when(e.at)}</td><td>${esc(e.channel)}</td><td>${esc(e.action === 'block' ? 'Not sent: ' + e.reason : e.redirected ? 'Sent to the test inbox only' : 'Sent')}</td></tr>`).join('')}</tbody></table>` : '<p>No messages yet.</p>'}` : '<p>Email and SMS messages are switched off (setting NOTIFY).</p>'}</div>` : '<p class="mut">You can view these figures. The trip download and message log are for the controller.</p>'}`;
   $('#b').onclick = () => render();
   $('#rf').onsubmit = (ev) => { ev.preventDefault(); reportsPage($('#rfrom').value ? $('#rfrom').value + 'T00:00:00+02:00' : '', $('#rto').value ? $('#rto').value + 'T23:59:59+02:00' : ''); };
+}
+/** Bar list (library ui/kpi-dashboard-cards BarList pattern, plain DOM): each row is label, bar and the number in words. rows: [name, count, completed?] */
+function bars(title, rows) {
+  const max = Math.max(1, ...rows.map((x) => x[1]));
+  return `<section class="barlist"><h3>${esc(title)}</h3>${rows.length ? `<ul class="plain">${rows.map(([n, c, d]) => `<li><div class="row" style="justify-content:space-between"><span>${esc(n)}</span><strong>${c}${d == null ? '' : ' (' + d + ')'}</strong></div><div class="bar" role="img" aria-label="${esc(n)}: ${c} trip(s)"><span style="width:${Math.round((c / max) * 100)}%"></span></div></li>`).join('')}</ul>` : '<p class="mut">None in this period.</p>'}</section>`;
 }
 const LABELS_S = { pending: 'Waiting for approval', approved: 'Approved, needs a driver', rejected: 'Rejected', assigned: 'Driver assigned', in_progress: 'On the way', completed: 'Completed', cancelled: 'Cancelled' };
 async function placesPage(msg = '', errors = {}) {

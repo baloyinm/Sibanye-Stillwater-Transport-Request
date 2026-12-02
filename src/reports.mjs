@@ -7,16 +7,21 @@ export function inRange(rides, from, to) {
   return rides.filter((r) => { const c = Date.parse(r.created_at); return c >= f && c <= t; });
 }
 
+/** Counts as a list, biggest first, for bar charts. */
+const sortCount = (o) => Object.entries(o).map(([name, n]) => ({ name, n })).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
+
 export function summarise(rides) {
   const by_status = Object.fromEntries(STATUSES.map((s) => [s, 0]));
-  const by_vehicle = {}; let passengers = 0; let km = 0; let decided = 0; let waitMs = 0;
+  const by_vehicle = {}; const by_site = {}; const by_driver = {}; let passengers = 0; let km = 0; let decided = 0; let waitMs = 0;
   for (const r of rides) {
     by_status[r.status] = (by_status[r.status] ?? 0) + 1;
     by_vehicle[r.vehicle_type] = (by_vehicle[r.vehicle_type] ?? 0) + 1;
+    const site = r.pickup_address || 'No pickup site'; by_site[site] = (by_site[site] ?? 0) + 1;
+    if (r.driver_name) { const d = (by_driver[r.driver_name] ??= { trips: 0, completed: 0 }); d.trips++; if (r.status === 'completed') d.completed++; }
     if (r.status === 'completed') { passengers += Number(r.passenger_count) || 0; km += parseFloat(r.distance_text) || 0; }
     if (r.approved_at) { decided++; waitMs += Date.parse(r.approved_at) - Date.parse(r.created_at); }
   }
-  return { total: rides.length, by_status, by_vehicle, completed_passengers: passengers, completed_km_straight_line: Math.round(km * 10) / 10,
+  return { total: rides.length, by_status, by_vehicle, by_site: sortCount(by_site), by_driver: Object.entries(by_driver).map(([name, v]) => ({ name, ...v })).sort((a, b) => b.trips - a.trips || a.name.localeCompare(b.name)), completed_passengers: passengers, completed_km_straight_line: Math.round(km * 10) / 10,
     avg_minutes_to_approve: decided ? Math.round(waitMs / decided / 60000) : null };
 }
 

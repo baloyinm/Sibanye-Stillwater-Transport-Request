@@ -81,10 +81,12 @@ export function createApp(store, cfg = {}, fetchFn = fetch) {
       return saved ? reply(path === '/api/places' ? 201 : 200, { place: saved }) : reply(404, { error: 'That place was not found.' });
     }
     if (method === 'GET' && (path === '/api/reports/summary' || path === '/api/reports/trips.csv')) {
-      if (!roleIs('admin')) return reply(403, { error: 'Only the controller can see reports.' });
+      // The supervisor may view the summary (read only); the trip list download and the message log stay with the controller.
+      const csv = path.endsWith('.csv');
+      if (!(csv ? roleIs('admin') : roleIs('admin', 'supervisor'))) return reply(403, { error: csv ? 'Only the controller can download trips.' : 'Only the controller and supervisor can see reports.' });
       for (const k of ['from', 'to']) if (req.query?.[k] && Number.isNaN(Date.parse(req.query[k]))) return reply(422, { errors: { [k]: 'Enter a valid date.' } });
       const rides = inRange(await store.listRides(user), req.query?.from, req.query?.to);
-      return path.endsWith('.csv') ? { status: 200, csv: toCsv(rides), setCookie: cookie() } : reply(200, { summary: summarise(rides) });
+      return csv ? { status: 200, csv: toCsv(rides), setCookie: cookie() } : reply(200, { summary: summarise(rides) });
     }
 
     if (method === 'GET' && path === '/api/rides') {

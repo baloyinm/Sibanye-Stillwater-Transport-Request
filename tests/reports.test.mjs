@@ -54,3 +54,17 @@ test('retention: only old finished trips are due, minimum 30 days, anonymise rem
   assert.equal(await store.anonymiseRides([first.id]), 1);
   const after = await store.getRide(first.id); assert.equal(after.pickup_address, '[removed]'); assert.equal(after.purpose, null);
 });
+test('supervisor views the summary (by status, site, driver) but not the csv or message log; requester and driver refused', async () => {
+  const app = createApp(await createDemoStore());
+  const s = await login(app, 'supervisor@example.test'), u = await login(app, 'requester1@example.test'), d = await login(app, 'driver1@example.test');
+  const r = await s('GET', '/api/reports/summary'); assert.equal(r.status, 200);
+  assert.equal(r.body.summary.total, 2); assert.ok(Array.isArray(r.body.summary.by_site) && r.body.summary.by_site.length > 0); assert.ok(Array.isArray(r.body.summary.by_driver));
+  assert.equal((await s('GET', '/api/reports/trips.csv')).status, 403); assert.equal((await s('GET', '/api/outbox')).status, 403);
+  assert.equal((await u('GET', '/api/reports/summary')).status, 403); assert.equal((await d('GET', '/api/reports/summary')).status, 403);
+});
+test('summarise groups trips by pickup site and by driver, biggest first', () => {
+  const mk = (st, site, drv) => ({ status: st, vehicle_type: 'Sedan', pickup_address: site, driver_name: drv, created_at: '2026-12-01T10:00:00Z' });
+  const s = summarise([mk('completed', 'Gate A', 'Ann'), mk('pending', 'Gate A', null), mk('assigned', 'Shaft 1', 'Ann'), mk('completed', 'Gate A', 'Bo')]);
+  assert.deepEqual(s.by_site, [{ name: 'Gate A', n: 3 }, { name: 'Shaft 1', n: 1 }]);
+  assert.deepEqual(s.by_driver, [{ name: 'Ann', trips: 2, completed: 1 }, { name: 'Bo', trips: 1, completed: 1 }]);
+});

@@ -22,5 +22,6 @@ with sync_playwright() as p:
             a = as_('Demo Controller'); a.goto(BASE + '#/trip/' + tid); a.reload(); a.click('button[data-a=approve]'); a.wait_for_selector('text=Approved, needs a driver'); a.wait_for_selector('#dv'); a.click('button[data-a=assign]'); a.wait_for_selector('text=Offered to the driver')
             d = as_('Demo Driver One'); d.goto(BASE + '#/trip/' + tid); d.reload(); d.click('button[data-a=accept]'); d.wait_for_selector('button[data-a=start]'); d.click('button[data-a=start]'); d.wait_for_selector('button[data-a=complete]'); d.click('button[data-a=complete]'); d.wait_for_selector('text=Completed')
             u.goto(BASE); u.reload(); u.wait_for_selector('text=Messages'); sideways(u, 'list'); a.goto(BASE + '#/reports'); a.reload(); a.wait_for_selector('text=By status'); sideways(a, 'reports')
+            s.goto(BASE + '#/'); s.reload(); s.click('#rep'); s.wait_for_selector('text=By site'); s.wait_for_selector('text=By driver'); assert s.locator('#csv').count() == 0, 'supervisor must not see the CSV download'; sideways(s, 'supervisor reports')
             print(w, scheme, 'ok')
     print('errors', errs); sys.exit(1 if errs else 0)
