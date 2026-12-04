@@ -1,6 +1,6 @@
-# Sibanye-Stillwater-Transport-Request
+# TripDesk (Sibanye-Stillwater-Transport-Request repo)
 
-Transport Hub: an application to manage transport and rotables department requests (trip requests, approval, drivers, vehicles) for EM Group on the Sibanye-Stillwater sites.
+TripDesk: an application to manage transport and rotables department requests (trip requests, approval, drivers, vehicles) for EM Group on the Sibanye-Stillwater sites.
 
 ## Try it (demo data only)
 `npm start`, open http://127.0.0.1:3000, tap a demo account. Everything shown is made up. `npm test` runs the checks. See `PLAN.md` (plan and questions) and `MIGRATION.md` (how real data goes in later).

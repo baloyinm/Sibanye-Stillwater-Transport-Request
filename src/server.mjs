@@ -38,5 +38,5 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   let store;
   if (cfg.mode === 'live') { const { createLiveStore } = await import('./live-store.mjs'); store = createLiveStore(cfg.db); await store.listPlaces(); } // fails fast if the database cannot be reached
   else store = await createDemoStore();
-  buildServer(createApp(store, cfg)).listen(cfg.port, cfg.host, () => console.log(`Transport Hub (${cfg.mode.toUpperCase()} DATA) on http://${cfg.host}:${cfg.port}`));
+  buildServer(createApp(store, cfg)).listen(cfg.port, cfg.host, () => console.log(`TripDesk (${cfg.mode.toUpperCase()} DATA) on http://${cfg.host}:${cfg.port}`));
 }

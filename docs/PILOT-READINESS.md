@@ -1,4 +1,4 @@
-# Pilot readiness: Transport Hub
+# Pilot readiness: TripDesk
 
 Written 2 Dec 2026. Only checked items are stated as working. No secrets here.
 

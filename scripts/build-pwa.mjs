@@ -4,7 +4,7 @@ import { writeFileSync } from 'node:fs';
 import { makeServiceWorker } from './make-sw.mjs';
 import { makeManifest } from './make-manifest.mjs';
 export const FILES = ['index.html', 'app.js', 'app.css', 'pwa.js', 'pwa-config.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'icon-180.png'];
-const m = makeManifest({ name: 'Transport Hub', shortName: 'Transport', themeColor: '#0b5cad', backgroundColor: '#f6f7f9', description: 'Request, approve, dispatch and track trips.',
+const m = makeManifest({ name: 'TripDesk', shortName: 'TripDesk', themeColor: '#0b5cad', backgroundColor: '#f6f7f9', description: 'Request, approve, dispatch and track trips.',
   icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png' }, { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] });
 writeFileSync('public/manifest.webmanifest', typeof m === 'string' ? m : JSON.stringify(m, null, 2));
 const sw = makeServiceWorker({ root: 'public', files: FILES, prefix: 'transport-hub', shell: 'index.html' });

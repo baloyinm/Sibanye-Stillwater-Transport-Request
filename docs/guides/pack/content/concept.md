@@ -1,6 +1,6 @@
 # Concept
-## What the Transport Hub is for
-The Transport Hub lets people on the sites ask for a vehicle, lets a controller approve the trip and send a driver, and lets everyone see where the trip stands. It replaces phone calls and paper requests with one record per trip.
+## What the TripDesk is for
+The TripDesk lets people on the sites ask for a vehicle, lets a controller approve the trip and send a driver, and lets everyone see where the trip stands. It replaces phone calls and paper requests with one record per trip.
 
 ## How it works
 1. A requester asks for a trip (people, or parts when switched on).

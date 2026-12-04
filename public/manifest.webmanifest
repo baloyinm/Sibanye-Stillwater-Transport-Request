@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Transport Hub",
-  "short_name": "Transport",
+  "name": "TripDesk",
+  "short_name": "TripDesk",
   "description": "Request, approve, dispatch and track trips.",
   "start_url": "./",
   "scope": "./",

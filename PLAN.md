@@ -1,4 +1,4 @@
-# Plan: Transport Hub (request, approve, dispatch, track)
+# Plan: TripDesk (request, approve, dispatch, track)
 
 **Purpose.** Let people on the sites ask for a vehicle, let a controller approve it and send a driver, and let everyone see where the trip stands.
 

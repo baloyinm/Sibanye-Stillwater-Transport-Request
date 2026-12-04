@@ -14,7 +14,7 @@ export function tripSheetHtml(ride, events, org, now = new Date()) {
   const isParts = ride.kind === 'parts';
   const done = ['completed', 'cancelled', 'rejected'].includes(ride.status);
   const spec = buildJobCard({
-    meta: { docNo: `TRH-TRP-${now.getUTCFullYear()}-${String(ride.id).replace(/\D/g, '').padStart(6, '0').slice(-6)}`, title: isParts ? 'Parts transport sheet' : 'Trip sheet', date: now.toISOString().slice(0, 10), author: 'Transport Hub', generatedAt: now.toISOString(), status: done ? 'ISSUED' : 'DRAFT', personalInfo: true },
+    meta: { docNo: `TRH-TRP-${now.getUTCFullYear()}-${String(ride.id).replace(/\D/g, '').padStart(6, '0').slice(-6)}`, title: isParts ? 'Parts transport sheet' : 'Trip sheet', date: now.toISOString().slice(0, 10), author: 'TripDesk', generatedAt: now.toISOString(), status: done ? 'ISSUED' : 'DRAFT', personalInfo: true },
     title: isParts ? 'Parts transport sheet' : 'Trip sheet', site: ride.pickup_address, technician: ride.driver_name ?? 'Not yet assigned', customer: ride.requester, jobType: isParts ? 'Parts' : 'Passengers', priority: LABELS[ride.status] ?? ride.status,
     facts: [['Destination', ride.destination_address], ['Vehicle type', ride.vehicle_type ?? ''], ['Passengers', isParts ? '' : String(ride.passenger_count ?? '')], ['Cost centre', ride.cost_centre ?? ''], ['Distance', ride.distance_text ?? ''], ['Planned', when(ride.scheduled_at)]],
     items: [], showPrices: false, banner: done ? undefined : 'Trip not finished: this sheet shows the position when it was printed.',

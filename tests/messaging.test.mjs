@@ -49,7 +49,7 @@ test('NOTIFY=inapp sends nothing outside the app; /api/outbox says disabled', as
   const r = await call('GET', '/api/outbox'); assert.equal(r.body.enabled, false); assert.equal(r.body.entries.length, 0);
 });
 test('kit checkers pass for the trip message in every channel used (no PROBLEM lines)', () => {
-  const org = loadOrg({}); const msg = templates.notification(org, { recipient: { name: 'Demo Requester', email: 'requester1@example.test', phone: '+27000000021' }, sender: { name: 'Transport Hub', designation: 'Transport controller' }, date: '2026-11-27', reference: 'r-101' },
+  const org = loadOrg({}); const msg = templates.notification(org, { recipient: { name: 'Demo Requester', email: 'requester1@example.test', phone: '+27000000021' }, sender: { name: 'TripDesk', designation: 'Transport controller' }, date: '2026-11-27', reference: 'r-101' },
     { title: 'Transport trip update', text: 'Your trip from Demo Gate A to Demo Shaft 1 was approved.', action: { label: 'Open the trip', url: 'https://transport.example.invalid/' }, subject: 'Transport trip update', short: 'Your trip was approved.' });
   const problems = checkBundle(org, renderBundle(org, msg, ['email', 'sms', 'push', 'inapp'])).filter((i) => i.severity === 'PROBLEM');
   assert.deepEqual(problems, []);

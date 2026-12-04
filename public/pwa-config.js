@@ -1,1 +1,1 @@
-window.PWA_CONFIG = { appName: 'Transport Hub' };
+window.PWA_CONFIG = { appName: 'TripDesk' };

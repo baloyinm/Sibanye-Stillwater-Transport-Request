@@ -3,9 +3,9 @@
 import { readFileSync } from 'node:fs';
 
 const DEFAULT_ORG = {
-  legalName: 'Transport Hub Operator (Pty) Ltd', tradingName: 'Transport Hub', shortName: 'TransportHub',
+  legalName: 'Transport Hub Operator (Pty) Ltd', tradingName: 'TripDesk', shortName: 'TripDesk',
   registrationNo: '2000/000000/07', vatNo: '4000000000',
-  logo: { primary: 'https://transport.example.invalid/icon-192.png', alt: 'Transport Hub' },
+  logo: { primary: 'https://transport.example.invalid/icon-192.png', alt: 'TripDesk' },
   address: { street: ['1 Sample Street', 'Exampleton', '0001'], country: 'South Africa' },
   contacts: { tel: '010 000 0000', email: 'transport@example.invalid', web: 'https://transport.example.invalid', enquiriesEmail: 'transport@example.invalid' },
   colours: { ink: '#1b2430', primary: '#0b5c8a', accent: '#8a5a00', muted: '#5a6572', rule: '#d5dae0', danger: '#b00020', ok: '#1b7a3d' },
@@ -17,7 +17,7 @@ const DEFAULT_ORG = {
   personalInfoText: 'This document contains personal information protected by the Protection of Personal Information Act 4 of 2013. Use it only for the trip it was issued for.',
   footerText: 'Transport Hub Operator (Pty) Ltd',
   vatRate: 0.15, allowAbridged: true, signatories: [],
-  messaging: { fromName: 'Transport Hub', replyTo: 'transport@example.invalid', logoUrl: 'https://transport.example.invalid/icon-192.png', logoWidth: 48, logoHeight: 48, linkDomains: ['transport.example.invalid'], sms: { senderId: 'TransportHb' } },
+  messaging: { fromName: 'TripDesk', replyTo: 'transport@example.invalid', logoUrl: 'https://transport.example.invalid/icon-192.png', logoWidth: 48, logoHeight: 48, linkDomains: ['transport.example.invalid'], sms: { senderId: 'TripDesk' } },
 };
 
 export function loadOrg(env = process.env) {
