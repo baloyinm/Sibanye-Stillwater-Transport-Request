@@ -1,4 +1,4 @@
--- DEMO DATA ONLY: invented people (example.test addresses), made-up places and trips. Password for every demo account: demo-password-001 (public on purpose).
+-- DEMO DATA ONLY: invented people (example.test addresses), made-up places and trips. The hashes below are the OLD retired demo password; after seeding, set the current one with an update of password_hash (hash made by lib/auth_guard.mjs hashPassword) from the host DEMO_LOGIN_PASSWORD.
 -- Hashes are the app's own scrypt-style hashes (lib/auth_guard.mjs). Safe to re-run (inserts skip rows that exist). Run by the project owner's SQL access, not from the app.
 insert into public.transport_users (id, email, password_hash, user_type, phone) values
   ('u-1','requester1@example.test','scrypt$16384$8$1$iwgt8ADiTwOnZzPs3hYroQ==$QPzbXCjbgPK0Eo+umNrKOJriKng2TCJQady8hkpBupU=','user',null),

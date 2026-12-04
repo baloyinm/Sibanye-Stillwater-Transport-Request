@@ -7,7 +7,7 @@ import { randomUUID } from 'node:crypto';
 import { distanceKm } from '../lib/geo_distance.mjs';
 import { BUSY } from './workflow.mjs';
 
-export const DEMO_PASSWORD = 'demo-password-001'; // made up; the demo accounts are rows in transport_users (see database/supabase/demo_seed.sql)
+// The demo accounts are rows in transport_users (see database/supabase/demo_seed.sql). Their shared password is the host setting DEMO_LOGIN_PASSWORD, never in code.
 const DEMO_ACCOUNTS = [
   { email: 'requester1@example.test', role: 'user', name: 'Demo Requester One' },
   { email: 'requester2@example.test', role: 'user', name: 'Demo Requester Two' },
@@ -43,7 +43,7 @@ export function createSupabaseStore(cfg, fetchFn = fetch) {
   const shape = (r) => { if (!r) return null; const { p, d, ...rest } = r; return { ...rest, requester: full(p) ?? r.user_id, driver_name: full(d) }; };
 
   const store = {
-    mode: 'demo', demoPassword: DEMO_PASSWORD, backend: 'supabase',
+    mode: 'demo', backend: 'supabase',
     demoAccounts: () => DEMO_ACCOUNTS.map((a) => ({ ...a })),
     async close() {},
     // sessions (the guard's get/set/delete): kept in the database because serverless instances share no memory

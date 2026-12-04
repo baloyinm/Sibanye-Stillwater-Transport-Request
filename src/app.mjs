@@ -52,7 +52,18 @@ export function createApp(store, cfg = {}, fetchFn = fetch) {
       if (r.error) return reply(401, { error: 'That email or password is not right.' });
       return reply(200, { user: { ...r.user, name: await store.nameOf(r.user.id) }, mode: store.mode, settings: publicSettings(settings) });
     }
-    if (method === 'GET' && path === '/api/mode') return reply(200, { mode: store.mode, settings: publicSettings(settings), demoAccounts: store.mode === 'demo' ? store.demoAccounts() : undefined, demoPassword: store.mode === 'demo' ? store.demoPassword : undefined });
+    // One-tap demo sign-in: the shared demo password stays on the server. On the hosted demo (supabase store) it is the host setting DEMO_LOGIN_PASSWORD and
+    // the switch DEMO_LOGIN_ENABLED must be on; the in-memory local demo (tests, laptop) has its own made-up one.
+    const demoPassword = () => { if (store.mode !== 'demo') return undefined; if (store.backend === 'supabase') { const e = process.env; return /^(1|true|yes|on)$/i.test(e.DEMO_LOGIN_ENABLED ?? '') ? (e.DEMO_LOGIN_PASSWORD || undefined) : undefined; } return store.demoPassword; };
+    if (method === 'GET' && path === '/api/mode') return reply(200, { mode: store.mode, settings: publicSettings(settings), demoAccounts: demoPassword() ? store.demoAccounts() : undefined });
+    if (method === 'POST' && path === '/api/demo-login') {
+      const pw = demoPassword(); const acct = pw ? store.demoAccounts().find((a) => a.email === b.email) : null;
+      if (!acct) return reply(404, { error: 'Demo sign-in is switched off or that demo person does not exist.' });
+      const r = await guard.login(session, store, acct.email, pw, auth, deps, req.ip ?? '');
+      if (r.error === 'throttled') return reply(429, { error: 'Too many tries. Wait 15 minutes and try again.' });
+      if (r.error) return reply(401, { error: 'Demo sign-in failed. The demo accounts may need resetting.' });
+      return reply(200, { user: { ...r.user, name: await store.nameOf(r.user.id) }, mode: store.mode, settings: publicSettings(settings) });
+    }
     if (method === 'POST' && path === '/api/logout') { await guard.logout(session, auth, deps); return reply(200, { ok: true }); }
 
     const user = await guard.user(session, store, auth);

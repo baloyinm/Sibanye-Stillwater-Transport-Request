@@ -22,8 +22,8 @@ function signIn(m, error = '') {
   <form id="f"><label for="e">Email</label><input id="e" type="email" autocomplete="username" required>
   <label for="p">Password</label><input id="p" type="password" autocomplete="current-password" required>
   <p><button class="primary">Sign in</button></p></form></div>
-  ${m.demoAccounts ? `<div class="card"><h2>Demo sign-in (demo only)</h2><p class="mut">Made-up accounts. One tap fills the form. Shared demo password.</p><ul class="plain">${m.demoAccounts.map((a) => `<li><button class="link" data-e="${esc(a.email)}">${esc(a.name)} (${esc({ user: 'requester', admin: 'controller', driver: 'driver', supervisor: 'supervisor' }[a.role])})</button></li>`).join('')}</ul></div>` : ''}`;
-  document.querySelectorAll('[data-e]').forEach((b) => b.onclick = () => { $('#e').value = b.dataset.e; $('#p').value = m.demoPassword; $('#f').requestSubmit(); });
+  ${m.demoAccounts ? `<div class="card"><h2>Demo sign-in (demo only)</h2><p class="mut">Made-up accounts. One tap signs you in; no password to type.</p><ul class="plain">${m.demoAccounts.map((a) => `<li><button class="link" data-e="${esc(a.email)}">${esc(a.name)} (${esc({ user: 'requester', admin: 'controller', driver: 'driver', supervisor: 'supervisor' }[a.role])})</button></li>`).join('')}</ul></div>` : ''}`;
+  document.querySelectorAll('[data-e]').forEach((b) => b.onclick = async () => { b.disabled = true; const r = await api('/api/demo-login', 'POST', { email: b.dataset.e }); b.disabled = false; if (!r.ok) return signIn(m, r.error); me = r.user; draw(...parseHash()); });
   $('#f').onsubmit = async (ev) => { ev.preventDefault(); const r = await api('/api/login', 'POST', { email: $('#e').value, password: $('#p').value }); if (!r.ok) return signIn(m, r.error); me = r.user; draw(...parseHash()); };
 }
 function parseHash() { const m = location.hash.match(/^#\/(new|trip|reports|places|guide)(?:\/([\w-]+))?$/); return m ? [m[1], m[2]] : ['list']; }

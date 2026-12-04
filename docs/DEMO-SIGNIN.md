@@ -1,6 +1,6 @@
 # Demo sign-in (public demo only)
 
-Open the demo address. The sign-in page lists six invented people; tap one and you are signed in. The shared demo password is shown by the page itself and only opens demo data.
+Open the demo address. The sign-in page lists six invented people; tap one and you are signed in. The shared demo password stays on the server; one tap does the sign-in.
 
 | Tap | Role | What to try |
 |---|---|---|
