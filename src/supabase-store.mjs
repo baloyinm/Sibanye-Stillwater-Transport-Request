@@ -8,7 +8,7 @@ import { distanceKm } from '../lib/geo_distance.mjs';
 import { BUSY } from './workflow.mjs';
 
 // The demo accounts are rows in transport_users (see database/supabase/demo_seed.sql). Their shared password is the host setting DEMO_LOGIN_PASSWORD, never in code.
-const DEMO_ACCOUNTS = [
+export const DEMO_ACCOUNTS = [
   { email: 'requester1@example.test', role: 'user', name: 'Demo Requester One' },
   { email: 'requester2@example.test', role: 'user', name: 'Demo Requester Two' },
   { email: 'supervisor@example.test', role: 'supervisor', name: 'Demo Supervisor' },

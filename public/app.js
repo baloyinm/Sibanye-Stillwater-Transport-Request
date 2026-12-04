@@ -12,9 +12,17 @@ const NEXT = { endorsed: { admin: 'Approve or reject this trip.', user: 'Endorse
 const chip = (r) => `<span class="chip ${r.status}">${esc(r.label)}</span>`;
 
 async function boot() {
-  const m = await api('/api/mode'); mode = m.mode; cfg = m.settings ?? cfg; $('#demo-banner').hidden = mode !== 'demo';
-  const r = await api('/api/me');
-  if (!r.ok) return signIn(m); me = r.user; draw(...parseHash());
+  // Library ui/demo-quick-login-panel 1.8.0: the demo people are a static file (public/demo-people.json, written at build time on the demo deployment), so the sign-in page
+  // and its people are drawn at once while the server calls (/api/me, /api/mode: a cold function can take seconds) run in parallel and wake the function.
+  const peopleP = fetch('/demo-people.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const meP = api('/api/me'), modeP = api('/api/mode');
+  const people = await peopleP;
+  let painted = false;
+  if (Array.isArray(people) && people.length) { signIn({ demoAccounts: people }); painted = true; }
+  const [m, r] = await Promise.all([modeP, meP]);
+  mode = m.mode; cfg = m.settings ?? cfg; $('#demo-banner').hidden = mode !== 'demo';
+  if (r.ok) { me = r.user; return draw(...parseHash()); }
+  if (!painted) signIn(m);
 }
 function signIn(m, error = '') {
   $('#who').innerHTML = '';

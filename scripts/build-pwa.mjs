@@ -9,4 +9,10 @@ const m = makeManifest({ name: 'TripDesk', shortName: 'TripDesk', themeColor: '#
 writeFileSync('public/manifest.webmanifest', typeof m === 'string' ? m : JSON.stringify(m, null, 2));
 const sw = makeServiceWorker({ root: 'public', files: FILES, prefix: 'transport-hub', shell: 'index.html' });
 writeFileSync('public/sw.js', typeof sw === 'string' ? sw : sw.src);
+// Library ui/demo-quick-login-panel 1.8.0: on the demo deployment the made-up demo people are a static file, so the sign-in page can draw them at once.
+// Written only when the host switch is on at build time (hosted demo = supabase store); absent file = the page asks the server as before.
+import { existsSync, rmSync } from 'node:fs';
+const demoOn = /^(1|true|yes|on)$/i.test(process.env.DEMO_LOGIN_ENABLED ?? '') && (process.env.DATA_MODE ?? '') === 'supabase';
+if (demoOn) { const { DEMO_ACCOUNTS } = await import('../src/supabase-store.mjs'); writeFileSync('public/demo-people.json', JSON.stringify(DEMO_ACCOUNTS.map(({ email, role, name }) => ({ email, role, name })))); console.log('public/demo-people.json written (' + DEMO_ACCOUNTS.length + ' made-up people).'); }
+else if (existsSync('public/demo-people.json')) rmSync('public/demo-people.json');
 console.log('PWA files written.');
