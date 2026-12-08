@@ -3,8 +3,9 @@
     "name": "TripDesk",
     "short": "TripDesk"
   },
-  "version": "v0.3",
-  "date": "2026-11-27",
+  "costModelFile": "../../COST-MODEL.md",
+  "version": "v0.4",
+  "date": "2026-12-08",
   "author": "TripDesk project",
   "owner": {
     "name": "Ntsakisi Baloyi",

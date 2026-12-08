@@ -32,3 +32,11 @@ No cost model file in this repo. Pointer: Vercel and Supabase demo cost is carri
 
 ## Owner decisions
 See the DECISION-NEEDED lines in `docs/hub/status/transport-hub.md` in baloyinm/jarvis.
+
+## Demo-ready check (2026-12-08)
+- Tests: 39 pass, 2 skipped. Migrations replay clean on an empty Postgres 16; RLS on all 9 tables; tenant isolation probed with set role and JWT claims.
+- gitleaks clean; npm audit clean; ux_audit 0 problems.
+- Guide pack v0.4 built with --strict: 13 documents, 0 PROBLEM, 1 info WARN (S-02 step 3 label empty).
+- NOT RUN: browser guide walk screenshots, ux_render_check at 390 and 1440 (cloud browser limits and low memory), GitHub Actions (BLOCKED, owner: billing).
+- Hosting: Vercel demo exists; not redeployed in this pass; protection untouched.
+- Waiting on owner: Actions billing, go-live decisions. Not live; no real data.
