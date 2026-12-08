@@ -24,3 +24,11 @@ Own hosting for the Node server and a MariaDB or Supabase project: about 25 to 6
 
 ## Value (C5)
 Value is hours saved per month for the controller and requesters. NOT VERIFIED: no baseline measured. Owner to supply how many trip requests a month and minutes saved per request before a payback figure is written.
+
+<!-- cost-summary:start -->
+Build to demo-ready: see "Cost to build" above (estimate, internal). Monthly running cost of the demo: see "Cost to run" above. Figures are estimates, dated 2026-12-08; prices are never changed by the model.
+<!-- cost-summary:end -->
+
+<!-- environments:start -->
+Demo environment: hosted demo on Vercel with made-up data and demo sign-in cards, cost counted in "Cost to run". Test environment: local Node server with the repo's invented seed, no cost. No real people's data is used in either.
+<!-- environments:end -->
