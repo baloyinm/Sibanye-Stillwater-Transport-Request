@@ -33,6 +33,28 @@ test('Q1 two-step approval: supervisor endorses, then controller approves; contr
   assert.equal((await s('POST', `/api/rides/${id}/approve`)).status, 403);          // supervisor cannot give the final yes
   assert.equal((await a('POST', `/api/rides/${id}/approve`)).body.ride.status, 'approved');
 });
+test('Q1 two-step, whole journey with Driver Two: supervisor endorses, controller approves and assigns, only Driver Two drives', async () => {
+  const { as } = await setup({ APPROVAL_CHAIN: 'two' });
+  const u = await as('requester1@example.test'), s = await as('supervisor@example.test'), a = await as('admin@example.test');
+  const d1 = await as('driver1@example.test'), d2 = await as('driver2@example.test');
+  const id = (await u('POST', '/api/rides', { ...trip, vehicle_type: 'Minibus', passenger_count: 9 })).body.ride.id;
+  assert.deepEqual((await s('GET', `/api/rides/${id}`)).body.ride.actions.sort(), ['endorse', 'reject']); // supervisor now has work
+  assert.equal((await s('POST', `/api/rides/${id}/endorse`)).body.ride.status, 'endorsed');
+  assert.equal((await a('POST', `/api/rides/${id}/approve`)).body.ride.status, 'approved');
+  assert.equal((await a('POST', `/api/rides/${id}/assign`, { driver_id: 'd-2' })).body.ride.status, 'assigned');
+  assert.equal((await d1('POST', `/api/rides/${id}/start`)).status, 404);           // Driver One cannot even see Driver Two's trip
+  assert.equal((await d2('POST', `/api/rides/${id}/start`)).body.ride.status, 'in_progress');
+  assert.equal((await d2('POST', `/api/rides/${id}/complete`)).body.ride.status, 'completed');
+  assert.deepEqual((await s('GET', `/api/rides/${id}`)).body.ride.actions, []);
+});
+test('Q1 two-step: supervisor may refuse with a reason, never without one', async () => {
+  const { as } = await setup({ APPROVAL_CHAIN: 'two' });
+  const u = await as('requester1@example.test'), s = await as('supervisor@example.test');
+  const id = (await u('POST', '/api/rides', trip)).body.ride.id;
+  assert.notEqual((await s('POST', `/api/rides/${id}/reject`, {})).status, 200);
+  const r = await s('POST', `/api/rides/${id}/reject`, { reason: 'Not a work trip' });
+  assert.equal(r.body.ride.status, 'rejected'); assert.equal(r.body.ride.rejection_reason, 'Not a work trip');
+});
 test('Q1 default: controller approves directly and supervisor has no step', async () => {
   const { as } = await setup(); const u = await as('requester1@example.test'), s = await as('supervisor@example.test'), a = await as('admin@example.test');
   const id = (await u('POST', '/api/rides', trip)).body.ride.id;
