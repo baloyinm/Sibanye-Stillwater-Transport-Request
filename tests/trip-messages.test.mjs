@@ -113,12 +113,13 @@ test('TRIP_MESSAGES=off: no thread and no writing', async () => {
   assert.equal((await u('POST', `/api/rides/${id}/messages`, { text: 'hello' })).status, 404);
 });
 
-test('retention: an anonymised trip has its message words removed and takes no new ones', async () => {
+test('retention: an anonymised trip has its message words and its notices removed and takes no new ones', async () => {
   const { store, as } = await setup();
   const u = await as('requester1@example.test'), a = await as('admin@example.test');
   const id = await newTrip(u); await u('POST', `/api/rides/${id}/messages`, { text: WORDS }); await a('POST', `/api/rides/${id}/cancel`);
   await store.anonymiseRides([id]);
   const r = await a('GET', `/api/rides/${id}`); assert.equal(r.body.messages[0].text, '[removed]'); assert.equal(r.body.canWrite, false);
+  for (const who of [u, a]) assert.ok(!(await who('GET', '/api/notices')).body.notices.some((n) => n.ride_id === id), 'notices repeat the addresses, so they go too');
   assert.equal((await a('POST', `/api/rides/${id}/messages`, { text: 'Anything?' })).status, 409);
 });
 

@@ -52,6 +52,7 @@ export function createLiveStore(cfg) {
         const res = await c.query(`UPDATE rides SET pickup_address='[removed]', destination_address='[removed]', purpose=NULL, rejection_reason=NULL, destination_latitude=NULL, destination_longitude=NULL, pickup_latitude=NULL, pickup_longitude=NULL, items=NULL, cost_centre=NULL WHERE id IN (${mark}) AND status IN ('completed','rejected','cancelled')`, ids);
         await c.query(`UPDATE ride_events SET note=NULL WHERE ride_id IN (${mark})`, ids);
         await c.query(`UPDATE trip_messages SET text='[removed]' WHERE ride_id IN (${mark})`, ids);
+        await c.query(`DELETE FROM notices WHERE ride_id IN (${mark})`, ids); // notices repeat the addresses
         await c.commit(); return Number(res.affectedRows);
       } catch (e) { await c.rollback(); throw e; } finally { c.release(); }
     },

@@ -70,7 +70,9 @@ export async function createDemoStore(now = () => new Date().toISOString()) {
     async anonymiseRides(ids) {
       let n = 0; for (const r of rides) if (ids.includes(r.id)) { Object.assign(r, { pickup_address: '[removed]', destination_address: '[removed]', purpose: null, rejection_reason: null, destination_latitude: null, destination_longitude: null, pickup_latitude: null, pickup_longitude: null, items: null, cost_centre: null }); n++; }
       for (const e of events) if (ids.includes(e.ride_id)) e.note = null;
-      for (const m of tripMessages) if (ids.includes(m.ride_id)) m.text = '[removed]'; return n;
+      for (const m of tripMessages) if (ids.includes(m.ride_id)) m.text = '[removed]';
+      for (let i = notices.length - 1; i >= 0; i--) if (ids.includes(notices[i].ride_id)) notices.splice(i, 1); // notices repeat the addresses
+      return n;
     },
     async transition(ride, actor, action, to, extra = {}) {
       const r = rides.find((x) => x.id === ride.id); const stamp = now();

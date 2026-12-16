@@ -86,6 +86,7 @@ export function createSupabaseStore(cfg, fetchFn = fetch) {
       await rest('PATCH', 'transport_ride_events', { query: `ride_id=${enc(inList(ids))}`, body: { note: null }, prefer: 'return=minimal' });
       try { await rest('PATCH', 'transport_trip_messages', { query: `ride_id=${enc(inList(ids))}`, body: { text: '[removed]' }, prefer: 'return=minimal' }); }
       catch (e) { if (!missingTable(e)) throw e; } // 003 not applied yet: there are no trip messages to blank
+      await rest('DELETE', 'transport_notices', { query: `ride_id=${enc(inList(ids))}`, prefer: 'return=minimal' }); // notices repeat the addresses
       return r.rows.length;
     },
     async listRides(user) {

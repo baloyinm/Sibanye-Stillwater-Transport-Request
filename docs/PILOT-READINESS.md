@@ -25,7 +25,7 @@ This app has no automatic demo reset. The pilot must use its own store, never th
 First line: the owner. Guides: in-app User guide and 13 PDFs (`docs/guides/`).
 
 ## Data and POPIA
-Trips hold names, employee numbers, sites, pickup and destination addresses and phone numbers. A retention script exists (dry run first). Needed before real data: Information Officer review, privacy notice, a decision on who may see which trips. The repository is public and carries a client name; see the DECISION-NEEDED line.
+Trips hold names, employee numbers, sites, pickup and destination addresses and phone numbers. A retention script exists (dry run first). Needed before real data: Information Officer review of the draft `docs/POPIA-PACK.md` (records of processing, retention, privacy notice wording), a decision on who may see which trips. The repository is public and carries a client name; see the DECISION-NEEDED line.
 
 ## Cost
 No cost model file in this repo. Pointer: Vercel and Supabase demo cost is carried in the shared demo cost line (see `docs/COST-MODEL.md` in the EEMS repo for the shared demo estimate).

@@ -14,7 +14,7 @@ Written 16 Dec 2026. A client's data lives only in the client's own store: their
 | 8. Retention | Schedule `node scripts/retention.mjs` (dry run first) with `RETENTION_DAYS` as agreed. | Same, from any scheduler that can run Node. |
 
 ## Before go-live (client side)
-- Privacy notice and Information Officer review (POPIA) for the people list, trip history and any tracking.
+- Privacy notice and Information Officer review (POPIA) for the people list, trip history and any tracking: draft in `docs/POPIA-PACK.md`.
 - Passwords on any previous system rotated before data is moved.
 - Who holds the controller (admin) and supervisor roles, in writing.
 
