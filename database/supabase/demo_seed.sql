@@ -22,9 +22,11 @@ insert into public.transport_places (id, name, latitude, longitude, active) valu
   ('gate','Demo Gate A',-26.5200,27.6100,true),('shaft','Demo Shaft 1',-26.5000,27.6500,true),
   ('hostel','Demo Hostel',-26.5400,27.5800,true),('depot','Demo Rotables Depot',-26.5100,27.6000,true)
 on conflict (id) do nothing;
-do $$
+-- The demo trips as a function, so database/supabase/002_demo_reset.sql can put them back. Adds nothing if they exist.
+create or replace function public.transport_demo_seed_rides() returns int
+language plpgsql security definer set search_path = '' as $$
 begin
-  if exists (select 1 from public.transport_rides where id like 'demo-r-%') then return; end if;
+  if exists (select 1 from public.transport_rides where id like 'demo-r-%') then return 0; end if;
   insert into public.transport_rides (id,user_id,driver_id,pickup_address,pickup_latitude,pickup_longitude,destination_address,destination_latitude,destination_longitude,vehicle_type,status,distance_text,passenger_count,purpose,approved_by,approved_at,accepted_at,completed_at,cancelled_at,rejection_reason,created_at) values
    ('demo-r-1','u-1',null,'Demo Gate A',-26.52,27.61,'Demo Shaft 1',-26.50,27.65,'Minibus','pending','4.9 km (straight line)',6,'Demo: team to shaft',null,null,null,null,null,null,now()-interval '20 minutes'),
    ('demo-r-2','u-2',null,'Demo Rotables Depot',-26.51,27.60,'Demo Hostel',-26.54,27.58,'Bakkie','approved','4.0 km (straight line)',1,'Demo: parts to hostel store','a-1',now()-interval '10 minutes',null,null,null,null,now()-interval '1 hour'),
@@ -39,4 +41,7 @@ begin
    ('demo-r-4','u-2','requested',null,now()-interval '1 day 4 hours'),('demo-r-4','a-1','approve',null,now()-interval '1 day 3 hours'),('demo-r-4','a-1','assign','Demo Driver One',now()-interval '1 day 2 hours'),('demo-r-4','d-1','start',null,now()-interval '1 day 1 hour'),('demo-r-4','d-1','complete',null,now()-interval '1 day'),
    ('demo-r-5','u-1','requested',null,now()-interval '2 days'),('demo-r-5','a-1','reject','Demo: no truck available that day',now()-interval '2 days'),
    ('demo-r-6','u-2','requested',null,now()-interval '3 days 1 hour'),('demo-r-6','u-2','cancel',null,now()-interval '3 days');
+  return 6;
 end $$;
+revoke all on function public.transport_demo_seed_rides() from public, anon, authenticated;
+select public.transport_demo_seed_rides();
