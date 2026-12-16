@@ -85,7 +85,7 @@ async function newTrip(errors = {}, v = {}) {
   <label for="pk">Pick up from</label>${free ? `<input id="pk" value="${esc(v.pk ?? '')}" maxlength="300" autocomplete="off">` : `<select id="pk">${opt(v.pk)}</select>`}${e('pickup_latitude')}${e('pickup_address')}
   <label for="ds">Going to</label>${free ? `<input id="ds" value="${esc(v.ds ?? '')}" maxlength="300" autocomplete="off">` : `<select id="ds">${opt(v.ds ?? pl[1]?.key)}</select>`}${e('destination_address')}
   <label for="vt">Vehicle needed</label><select id="vt">${cfg.vehicleTypes.map((t) => `<option ${v.vt === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>${e('vehicle_type')}
-  ${parts ? `<label for="it">Parts to move (one per line)</label><textarea id="it" rows="4" maxlength="2200">${esc(v.it ?? '')}</textarea>${e('items')}`
+  ${parts ? partsRows(v.rows ?? [{}], e('items'))
     : `<label for="pc">Number of passengers</label><input id="pc" type="number" min="1" max="60" value="${esc(v.pc ?? 1)}" inputmode="numeric">${e('passenger_count')}`}
   ${cfg.costCentre !== 'off' ? `<label for="cc">Cost centre${cfg.costCentre === 'optional' ? ' (optional)' : ''}</label><input id="cc" value="${esc(v.cc ?? '')}" maxlength="50">${e('cost_centre')}` : ''}
   <label for="sa">When (leave empty for as soon as possible)</label><input id="sa" type="datetime-local" value="${esc(v.sa ?? '')}">${e('scheduled_at')}
@@ -93,14 +93,25 @@ async function newTrip(errors = {}, v = {}) {
   <p class="row"><button class="primary">Send request</button><button type="button" id="back">Back to my trips</button></p></form>`;
   $('#back').onclick = () => render();
   $('#kd')?.addEventListener('change', () => newTrip({}, { ...grab(), kind: $('#kd').value }));
-  const grab = () => ({ kind: $('#kd')?.value ?? 'people', pk: $('#pk').value, ds: $('#ds').value, vt: $('#vt').value, pc: $('#pc')?.value, it: $('#it')?.value, cc: $('#cc')?.value, sa: $('#sa').value, pu: $('#pu').value });
+  const grab = () => ({ kind: $('#kd')?.value ?? 'people', pk: $('#pk').value, ds: $('#ds').value, vt: $('#vt').value, pc: $('#pc')?.value, rows: [...document.querySelectorAll('[data-row]')].map((r) => ({ qty: r.querySelector('[name=q]').value, description: r.querySelector('[name=d]').value, ref: r.querySelector('[name=r]').value })), cc: $('#cc')?.value, sa: $('#sa').value, pu: $('#pu').value });
+  $('#addp')?.addEventListener('click', () => { const f = grab(); newTrip({}, { ...f, rows: [...f.rows, {}] }).then(() => $(`#iq${f.rows.length}`)?.focus()); });
+  document.querySelectorAll('[data-rm]').forEach((b) => b.onclick = () => { const f = grab(); f.rows.splice(Number(b.dataset.rm), 1); newTrip({}, f); });
   $('#f').onsubmit = async (ev) => {
     ev.preventDefault(); const form = grab(); const a = pl.find((p) => p.key === form.pk), d = pl.find((p) => p.key === form.ds);
-    const body = { kind: form.kind, vehicle_type: form.vt, passenger_count: form.pc, items: form.it, cost_centre: form.cc, scheduled_at: form.sa ? new Date(form.sa).toISOString() : '', purpose: form.pu };
+    const body = { kind: form.kind, vehicle_type: form.vt, passenger_count: form.pc, items: form.kind === 'parts' ? form.rows : undefined, cost_centre: form.cc, scheduled_at: form.sa ? new Date(form.sa).toISOString() : '', purpose: form.pu };
     Object.assign(body, free ? { pickup_address: form.pk, destination_address: form.ds } : { pickup_address: a?.name, pickup_latitude: a?.lat, pickup_longitude: a?.lng, destination_address: d?.name, destination_latitude: d?.lat, destination_longitude: d?.lng });
     const r = await api('/api/rides', 'POST', body);
     if (!r.ok) return newTrip(r.errors ?? { vehicle_type: r.error }, form); render('trip', r.ride.id);
   };
+}
+// Parts list: one row per part (how many, which part, optional reference). Checked on the server by src/items.mjs.
+function partsRows(rows, err) {
+  return `<fieldset class="parts"><legend>Parts to move</legend><p class="mut">One row per part: how many, which part, and its reference if it has one.</p>
+  ${rows.map((x, i) => `<div class="part-row" data-row="${i}"><div><label for="iq${i}">How many</label><input id="iq${i}" name="q" type="number" min="1" max="999" inputmode="numeric" value="${esc(x.qty ?? '')}"></div>
+  <div><label for="id${i}">Part ${i + 1}</label><input id="id${i}" name="d" maxlength="100" autocomplete="off" value="${esc(x.description ?? '')}"></div>
+  <div><label for="ir${i}">Reference (optional)</label><input id="ir${i}" name="r" maxlength="30" autocomplete="off" value="${esc(x.ref ?? '')}"></div>
+  ${rows.length > 1 ? `<p><button type="button" class="link" data-rm="${i}">Remove part ${i + 1}</button></p>` : ''}</div>`).join('')}
+  ${rows.length < 20 ? '<p><button type="button" id="addp">Add another part</button></p>' : '<p class="mut">20 parts is the most for one trip.</p>'}${err}</fieldset>`;
 }
 async function tripPage(id, msg = '', errors = {}) {
   const r = await api('/api/rides/' + id); if (!r.ok) { $('#app').innerHTML = `<p class="err">${esc(r.error)}</p><button id="b">Back</button>`; $('#b').onclick = () => render(); return; }

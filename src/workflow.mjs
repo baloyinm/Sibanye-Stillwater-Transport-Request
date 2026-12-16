@@ -1,4 +1,5 @@
 // Pure rules for a transport request: who may do what, and what comes next. No database here.
+import { checkItems } from './items.mjs';
 export const STATUSES = ['pending', 'endorsed', 'approved', 'rejected', 'offered', 'assigned', 'in_progress', 'completed', 'cancelled'];
 export const LABELS = { pending: 'Waiting for approval', endorsed: 'Endorsed, waiting for the controller', approved: 'Approved, needs a driver', rejected: 'Rejected', offered: 'Offered to the driver', assigned: 'Driver assigned', in_progress: 'On the way', completed: 'Completed', cancelled: 'Cancelled' };
 export const BUSY = ['offered', 'assigned', 'in_progress'];
@@ -76,10 +77,9 @@ export function validateNewRide(b, now = Date.now(), settings = DEFAULTS) {
   v.vehicle_type = String(b.vehicle_type ?? '').trim();
   if (!settings.vehicleTypes.includes(v.vehicle_type)) errors.vehicle_type = 'Choose a vehicle type.';
   if (v.kind === 'parts') {
-    const lines = String(b.items ?? '').split('\n').map((x) => x.trim()).filter(Boolean);
-    if (!lines.length) errors.items = 'List the parts to move, one per line.';
-    else if (lines.length > 20 || lines.some((l) => l.length > 100)) errors.items = 'List at most 20 parts, each under 100 characters.';
-    v.items = lines.join('\n'); v.passenger_count = 0;
+    const c = checkItems(b.items);
+    if (c.error) errors.items = c.error; else v.items = c.text;
+    v.passenger_count = 0;
   } else {
     v.items = null; v.passenger_count = Number(b.passenger_count ?? 1);
     if (!Number.isInteger(v.passenger_count) || v.passenger_count < 1 || v.passenger_count > 60) errors.passenger_count = 'Enter 1 to 60 passengers.';
