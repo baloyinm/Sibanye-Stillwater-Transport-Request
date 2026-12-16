@@ -1,18 +1,17 @@
 // Messages to people (NOTIFY=messages). One message is written once with email/message-channels-kit, checked, and handed to a
 // sender wrapped in the integrations/email-sms-messaging delivery mode. COMMS_MODE decides where it goes: off, redirect (the
-// default: only to the test inbox / number), allowlist, live (refused outside production). No real provider is connected here:
-// the base sender only records. Nothing reaches a real person until the owner says yes and a provider is wired in.
+// default: only to the test inbox / number), allowlist, live (refused outside production). The provider slot (src/providers.mjs, EMAIL_PROVIDER /
+// SMS_PROVIDER) is 'none' by default: the base sender only records. Nothing reaches a real person until the owner says yes and a provider is wired in.
 import { templates, renderBundle, assertMessageOk } from '../lib/message-channels-kit/index.js';
+import { providerFor } from './providers.mjs';
 import { MemoryOutbox, guardEmailSender, guardSmsSender, assertCommsConfig, startupLine } from '../lib/email-sms-messaging/delivery-mode.js';
-
-const recorder = (name) => ({ name, async send() { return { status: 'sent', providerId: `${name}-not-connected` }; } });
 
 export function createMessenger({ org, env = process.env, appUrl = env.APP_URL || 'https://transport.example.invalid', now = () => new Date(), emailProvider, smsProvider }) {
   assertCommsConfig(env, ['email', 'sms']);
   const outbox = new MemoryOutbox();
   const opts = { env, outbox: outbox.log, now };
-  const email = guardEmailSender(emailProvider ?? recorder('email-recorder'), opts);
-  const sms = guardSmsSender(smsProvider ?? recorder('sms-recorder'), opts);
+  const email = guardEmailSender(emailProvider ?? providerFor('email', env), opts);
+  const sms = guardSmsSender(smsProvider ?? providerFor('sms', env), opts);
   const sender = { name: org.messaging?.fromName ?? org.shortName, designation: 'Transport controller' };
   return {
     outbox: outbox.entries, startupLine: () => startupLine(env, ['email', 'sms']),

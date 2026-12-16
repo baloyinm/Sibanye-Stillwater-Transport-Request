@@ -18,6 +18,9 @@ export const DEMO_ACCOUNTS = [
 ];
 const enc = encodeURIComponent;
 const full = (o) => (o ? `${o.name ?? ''} ${o.surname ?? ''}`.trim() : null);
+// PostgREST answers 404 (PGRST205) when a table is not in its schema cache, i.e. a migration has not been applied yet.
+const missingTable = (e) => e?.status === 404 || /PGRST205|42P01/.test(String(e?.message));
+const notSetUp = async (fn) => { try { return await fn(); } catch (e) { if (missingTable(e)) throw Object.assign(new Error('Trip messages are not set up on this server yet (apply database/supabase/003_trip_messages.sql).'), { code: 'NOT_SET_UP' }); throw e; } };
 const inList = (ids) => `in.(${ids.map((i) => `"${String(i).replace(/"/g, '')}"`).join(',')})`;
 
 export function createSupabaseStore(cfg, fetchFn = fetch) {
@@ -81,6 +84,8 @@ export function createSupabaseStore(cfg, fetchFn = fetch) {
       if (!ids.length) return 0;
       const r = await rest('PATCH', 'transport_rides', { query: `id=${enc(inList(ids))}&status=in.(completed,rejected,cancelled)`, body: { pickup_address: '[removed]', destination_address: '[removed]', purpose: null, rejection_reason: null, destination_latitude: null, destination_longitude: null, pickup_latitude: null, pickup_longitude: null, items: null, cost_centre: null }, prefer: 'return=representation' });
       await rest('PATCH', 'transport_ride_events', { query: `ride_id=${enc(inList(ids))}`, body: { note: null }, prefer: 'return=minimal' });
+      try { await rest('PATCH', 'transport_trip_messages', { query: `ride_id=${enc(inList(ids))}`, body: { text: '[removed]' }, prefer: 'return=minimal' }); }
+      catch (e) { if (!missingTable(e)) throw e; } // 003 not applied yet: there are no trip messages to blank
       return r.rows.length;
     },
     async listRides(user) {
@@ -128,7 +133,21 @@ export function createSupabaseStore(cfg, fetchFn = fetch) {
     async contactOf(id) { const r = await one('transport_users', `id=eq.${enc(id)}&select=email,phone`); return r ? { name: await store.nameOf(id), email: r.email, phone: r.phone ?? null } : null; },
     async addNotice(userId, rideId, text) { await rest('POST', 'transport_notices', { body: { user_id: userId, ride_id: rideId, text }, prefer: 'return=minimal' }); },
     async listNotices(userId) { return get('transport_notices', `user_id=eq.${enc(userId)}&select=id,ride_id,text,created_at,read_at&order=id.desc&limit=20`); },
-    async markNoticesRead(userId) { await rest('PATCH', 'transport_notices', { query: `user_id=eq.${enc(userId)}&read_at=is.null`, body: { read_at: new Date().toISOString() }, prefer: 'return=minimal' }); },
+    async markNoticesRead(userId, rideId = null) { await rest('PATCH', 'transport_notices', { query: `user_id=eq.${enc(userId)}&read_at=is.null${rideId ? `&ride_id=eq.${enc(rideId)}` : ''}`, body: { read_at: new Date().toISOString() }, prefer: 'return=minimal' }); },
+    async unreadNotices(userId) { return (await rest('GET', 'transport_notices', { query: `user_id=eq.${enc(userId)}&read_at=is.null&select=id&limit=1`, count: true })).count; },
+    // trip messages (database/supabase/003_trip_messages.sql). Until 003 is applied the table is missing and these throw with code NOT_SET_UP.
+    async addTripMessage(rideId, authorId, text) {
+      const rows = await notSetUp(() => rest('POST', 'transport_trip_messages', { body: { ride_id: rideId, author_id: authorId, text }, prefer: 'return=representation' }));
+      const m = rows.rows[0]; return { id: m.id, ride_id: m.ride_id, author_id: m.author_id, text: m.text, created_at: m.created_at, author: await store.nameOf(authorId) };
+    },
+    async listTripMessages(rideId, limit = 200) {
+      const rows = (await notSetUp(() => rest('GET', 'transport_trip_messages', { query: `ride_id=eq.${enc(rideId)}&select=id,ride_id,author_id,text,created_at&order=id.desc&limit=${Number(limit)}` }))).rows.reverse();
+      const ids = [...new Set(rows.map((m) => m.author_id))]; const names = {};
+      if (ids.length) for (const t of ['transport_profiles', 'transport_drivers']) for (const r of await get(t, `id=${enc(inList(ids))}&select=id,name,surname`)) names[r.id] = full(r);
+      return rows.map((m) => ({ ...m, author: names[m.author_id] ?? m.author_id }));
+    },
+    async countTripMessages(rideId) { return (await notSetUp(() => rest('GET', 'transport_trip_messages', { query: `ride_id=eq.${enc(rideId)}&select=id&limit=1`, count: true }))).count; },
+    async userIdsOfType(types) { return (await get('transport_users', `user_type=in.(${types.map(enc).join(',')})&select=id`)).map((u) => u.id); },
     async findDriverByReg(reg) { return one('transport_drivers', `registration_number=eq.${enc(reg)}&select=*`); },
     async listDrivers() { return get('transport_drivers', 'select=*&order=name'); },
     async getDriver(id) { return one('transport_drivers', `id=eq.${enc(id)}&select=*`); },

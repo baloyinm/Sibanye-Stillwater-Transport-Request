@@ -51,6 +51,7 @@ export function createLiveStore(cfg) {
         await c.beginTransaction();
         const res = await c.query(`UPDATE rides SET pickup_address='[removed]', destination_address='[removed]', purpose=NULL, rejection_reason=NULL, destination_latitude=NULL, destination_longitude=NULL, pickup_latitude=NULL, pickup_longitude=NULL, items=NULL, cost_centre=NULL WHERE id IN (${mark}) AND status IN ('completed','rejected','cancelled')`, ids);
         await c.query(`UPDATE ride_events SET note=NULL WHERE ride_id IN (${mark})`, ids);
+        await c.query(`UPDATE trip_messages SET text='[removed]' WHERE ride_id IN (${mark})`, ids);
         await c.commit(); return Number(res.affectedRows);
       } catch (e) { await c.rollback(); throw e; } finally { c.release(); }
     },
@@ -102,7 +103,20 @@ export function createLiveStore(cfg) {
     async contactOf(id) { const r = await one(`SELECT email, phone FROM users WHERE id = ?`, [id]); return r ? { name: await store.nameOf(id), email: r.email, phone: r.phone ?? null } : null; },
     async addNotice(userId, rideId, text) { await q('INSERT INTO notices (user_id, ride_id, text) VALUES (?,?,?)', [userId, rideId, text]); },
     async listNotices(userId) { return q('SELECT id, ride_id, text, created_at, read_at FROM notices WHERE user_id = ? ORDER BY id DESC LIMIT 20', [userId]); },
-    async markNoticesRead(userId) { await q('UPDATE notices SET read_at = UTC_TIMESTAMP() WHERE user_id = ? AND read_at IS NULL', [userId]); },
+    async markNoticesRead(userId, rideId = null) { await q(`UPDATE notices SET read_at = UTC_TIMESTAMP() WHERE user_id = ? AND read_at IS NULL${rideId ? ' AND ride_id = ?' : ''}`, rideId ? [userId, rideId] : [userId]); },
+    async unreadNotices(userId) { return Number((await one('SELECT COUNT(*) AS n FROM notices WHERE user_id = ? AND read_at IS NULL', [userId])).n); },
+    // trip messages (database/005_trip_messages.sql)
+    async addTripMessage(rideId, authorId, text) {
+      const res = await q('INSERT INTO trip_messages (ride_id, author_id, text) VALUES (?,?,?)', [rideId, authorId, text]);
+      const m = await one('SELECT id, ride_id, author_id, text, created_at FROM trip_messages WHERE id = ?', [Number(res.insertId)]);
+      return { ...m, author: await store.nameOf(authorId) };
+    },
+    async listTripMessages(rideId, limit = 200) {
+      return (await q(`SELECT m.id, m.ride_id, m.author_id, m.text, m.created_at, COALESCE((SELECT TRIM(CONCAT(name,' ',COALESCE(surname,''))) FROM profiles WHERE id = m.author_id), (SELECT TRIM(CONCAT(name,' ',COALESCE(surname,''))) FROM drivers WHERE id = m.author_id), m.author_id) AS author
+        FROM trip_messages m WHERE m.ride_id = ? ORDER BY m.id DESC LIMIT ?`, [rideId, Number(limit)])).reverse();
+    },
+    async countTripMessages(rideId) { return Number((await one('SELECT COUNT(*) AS n FROM trip_messages WHERE ride_id = ?', [rideId])).n); },
+    async userIdsOfType(types) { return (await q(`SELECT id FROM users WHERE user_type IN (${types.map(() => '?').join(',')})`, types)).map((u) => u.id); },
     async findDriverByReg(reg) { const d = await one('SELECT * FROM drivers WHERE registration_number = ?', [reg]); return d ? { ...d, is_available: !!d.is_available } : null; },
     async listDrivers() { return (await q('SELECT * FROM drivers ORDER BY name')).map((d) => ({ ...d, is_available: !!d.is_available })); },
     async getDriver(id) { const d = await one('SELECT * FROM drivers WHERE id = ?', [id]); return d ? { ...d, is_available: !!d.is_available } : null; },

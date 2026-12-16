@@ -6,3 +6,15 @@ part · closest component · USE / MODIFY / BUILD · why
 - two-step approval proof · business/approval-gate-chain-rule 1.0.0 · USE (not ported) · the app's own `src/workflow.mjs` already holds the two-gate table; only tests were added, no second rule engine
 - client install checklist · rules/user-guide-template (deployment section) · USE · plain document, no code
 - demo reset (`database/supabase/002_demo_reset.sql`, seed trips as `transport_demo_seed_rides()`) · data/seed-once-marker-helper 1.1.0 + ui/test-tools-gate · MODIFY · the seed already ran once; the reset needs a demo-only guard (refuse when any real address exists) and the seed trips as a callable function
+
+## Night 2 (16 Dec 2026, evening): messaging
+Library checked again: re-usable-component CATALOG.md and NAMING.md (wip/build-2026-12-16 3197d65); `tools/find.py` not run (reading the catalog was enough to place each part).
+
+part · closest component · USE / MODIFY / BUILD · why
+- trip message thread (store, API, who may read and write) · ui/client-portal-widgets 1.3.0 (message thread) + data/checklist-engine-schema (notes thread) · BUILD · both are React or tied to their own schema; TripDesk is plain JavaScript with three stores (demo, Supabase, MariaDB) and its own "people on the trip" rule, so the thread is a small app part on the existing `transport_*` pattern
+- notice to the others on the trip, words kept behind the sign-in · email/message-channels-kit 1.3.0 + integrations/email-sms-messaging delivery mode (already pinned in lib/) · USE · the existing `notify()` sends the in-app notice and, with NOTIFY=messages, the kit's notification template through COMMS_MODE; only the wording is new (no message text in any notice, email or SMS: rule E3)
+- email and SMS provider slot, off by default · integrations/email-sms-messaging 1.9.0 `src/providers.ts` (provider registry, not-configured falls back) · MODIFY (port) · the registry pattern ported to plain JavaScript in `src/providers.mjs` with only `none` wired; no real provider ported because the choice is the owner's (PLAN.md Q5); the library has no plain-JS registry yet
+- send-once on a double press · integrations/email-sms-messaging send-once (claim before send) · USE (as a method) · same idea at the message level: the same writer and words within 30 s returns the first message and tells nobody again
+- unread notices per trip, mark one trip read · ui/notification-inbox-panel 1.0.0 · USE (as a method, not ported) · React panel; the vanilla page keeps its notice card and gains an unread count and per-trip mark-read on the same API shape (unread count, mark read)
+- recorded-not-sent label in the message log · ui/failed-messages-view 1.0.0 · USE (as a method) · the log marks messages from the `none` provider as "Test: not sent", so a recording is never read as a delivery
+- 003 migration (Supabase) and 005 (MariaDB) · the app's own 001 / 003_settings pattern · USE · same RLS (server writes, admin reads), same idempotent style; proved on local Postgres (tests/trip-messages-sql.test.mjs)

@@ -10,7 +10,7 @@ const SITES = { // fake pickup points near a made-up mine area; coordinates are 
 
 export async function createDemoStore(now = () => new Date().toISOString()) {
   const hash = await hashPassword(DEMO_PASSWORD);
-  const users = []; const profiles = []; const drivers = []; const rides = []; const events = []; const notices = [];
+  const users = []; const profiles = []; const drivers = []; const rides = []; const events = []; const notices = []; const tripMessages = [];
   let seq = 100;
   const nid = (p) => `${p}-${++seq}`;
   const addUser = (id, email, type, name, surname, extra = {}) => {
@@ -69,7 +69,8 @@ export async function createDemoStore(now = () => new Date().toISOString()) {
     },
     async anonymiseRides(ids) {
       let n = 0; for (const r of rides) if (ids.includes(r.id)) { Object.assign(r, { pickup_address: '[removed]', destination_address: '[removed]', purpose: null, rejection_reason: null, destination_latitude: null, destination_longitude: null, pickup_latitude: null, pickup_longitude: null, items: null, cost_centre: null }); n++; }
-      for (const e of events) if (ids.includes(e.ride_id)) e.note = null; return n;
+      for (const e of events) if (ids.includes(e.ride_id)) e.note = null;
+      for (const m of tripMessages) if (ids.includes(m.ride_id)) m.text = '[removed]'; return n;
     },
     async transition(ride, actor, action, to, extra = {}) {
       const r = rides.find((x) => x.id === ride.id); const stamp = now();
@@ -86,7 +87,13 @@ export async function createDemoStore(now = () => new Date().toISOString()) {
     async contactOf(id) { const u = users.find((x) => x.id === id); return u ? { name: nameOf(id), email: u.email, phone: u.phone ?? null } : null; },
     async addNotice(user_id, ride_id, text) { notices.push({ id: nid('n'), user_id, ride_id, text, created_at: now(), read_at: null }); },
     async listNotices(user_id) { return notices.filter((n) => n.user_id === user_id).slice(-20).reverse(); },
-    async markNoticesRead(user_id) { for (const n of notices) if (n.user_id === user_id && !n.read_at) n.read_at = now(); },
+    async markNoticesRead(user_id, ride_id = null) { for (const n of notices) if (n.user_id === user_id && !n.read_at && (!ride_id || n.ride_id === ride_id)) n.read_at = now(); },
+    async unreadNotices(user_id) { return notices.filter((n) => n.user_id === user_id && !n.read_at).length; },
+    // trip messages: a short thread on each trip for the people on it (database/supabase/003_trip_messages.sql)
+    async addTripMessage(ride_id, author_id, text) { const m = { id: ++seq, ride_id, author_id, text, created_at: now() }; tripMessages.push(m); return { ...m, author: nameOf(author_id) }; },
+    async listTripMessages(ride_id, limit = 200) { return tripMessages.filter((m) => m.ride_id === ride_id).slice(-limit).map((m) => ({ ...m, author: nameOf(m.author_id) })); },
+    async countTripMessages(ride_id) { return tripMessages.filter((m) => m.ride_id === ride_id).length; },
+    async userIdsOfType(types) { return users.filter((u) => types.includes(u.user_type)).map((u) => u.id); },
     async findDriverByReg(reg) { const d = drivers.find((x) => x.registration_number === reg); return d ? { ...d } : null; },
     async listDrivers() { return drivers.map((d) => ({ ...d })); },
     async getDriver(id) { const d = dr(id); return d ? { ...d } : null; },
