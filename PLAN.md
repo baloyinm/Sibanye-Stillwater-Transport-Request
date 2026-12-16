@@ -19,7 +19,7 @@
 | History list | ui/audit-trail-panel 1.0.0 | BUILD (small) | Same reason (framework) |
 | Page shell, forms, states | ui/white-label-ui-kit | BUILD (small) | Kit is React; no front-end source here yet. Move to the kit when the front end is rebuilt |
 
-## Questions for Ntsakisi (one per line, terms explained)
+## Questions for the owner (one per line, terms explained)
 1. Who approves a trip: one controller per site, or a chain (supervisor then controller)? (Approval chain = more than one person must say yes.)
 2. Do requesters pick from a fixed list of places, or type any address? (Geocoding turns an address into map coordinates and needs a map service account.)
 3. Which vehicle types exist, and does a request need a cost centre (the budget code the trip is charged to)?

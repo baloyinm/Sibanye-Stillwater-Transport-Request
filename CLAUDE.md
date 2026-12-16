@@ -1,4 +1,4 @@
-# CLAUDE.md: sibanye-stillwater-transport-request
+# CLAUDE.md: TripDesk
 
 <!-- reuse-rule:start v1.22.0 — managed by baloyinm/Re-usable-Component/rules/reuse-rule.md; update it there, not here -->
 ## Re-usable components: check, reuse or modify, then build (Jarvis rule)
