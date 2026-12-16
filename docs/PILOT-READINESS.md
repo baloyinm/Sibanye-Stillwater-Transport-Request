@@ -11,7 +11,7 @@ Written 2 Dec 2026. Only checked items are stated as working. No secrets here.
 - GAP: the supervisor has no open work by default. The supervisor endorse step only exists when the two-step approval setting is on (default: one step). Proof of supervisor endorse and of Driver Two are NOT VERIFIED.
 - NOT VERIFIED: reports and places admin on the live demo; live MariaDB mode on a real server (only on a local MariaDB).
 - NOT RUN: role-by-role browser walk of the live address in this pass.
-- Not built: real email and SMS providers (redirect mode, messages off in the demo); porting the PHP site to the pilot host.
+- Not built: real email and SMS providers (the provider slot is `none`: record only; the choice is the owner's, docs/MESSAGING.md). Trip messages are built and need database 003 / 005 applied; porting the PHP site to the pilot host.
 
 ## Setting up a real organisation
 1. Real data runs on its own hosted store, not the demo database. Set the organisation brand file and places (admin, Places), then users (requester, supervisor, controller, driver) are invited by the controller or admin.

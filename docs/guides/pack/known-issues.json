@@ -2,7 +2,7 @@
   {
     "id": "K-01",
     "area": "Messages",
-    "what": "Email and SMS messages are built and checked, but no sending service is connected: with NOTIFY=messages every message is only recorded, and in redirect mode would go to a test inbox. WhatsApp is not built.",
+    "what": "Email and SMS messages are built and checked, but no sending service is connected (EMAIL_PROVIDER and SMS_PROVIDER are 'none'): with NOTIFY=messages every message is only recorded, and in redirect mode would go to a test inbox. Which provider to use is the owner's choice. WhatsApp is not built.",
     "status": "Waiting for the owner",
     "workaround": "Messages inside the app work now. Controllers phone the requester for urgent changes."
   },
@@ -40,5 +40,12 @@
     "what": "The older PHP site is not part of this app and has not been ported.",
     "status": "Not built",
     "workaround": "Use the Node app (docs/DEPLOYMENT.md)."
+  },
+  {
+    "id": "K-07",
+    "area": "Messages",
+    "what": "Messages on a trip need the database change 003_trip_messages (Supabase) or 005_trip_messages (MariaDB), which has not been applied on the hosted demo. Until then the trip page says trip messages are not set up.",
+    "status": "Waiting for the owner",
+    "workaround": "Phone the controller, or use the trip's reason field."
   }
 ]

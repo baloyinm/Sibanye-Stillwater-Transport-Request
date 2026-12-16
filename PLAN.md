@@ -24,7 +24,7 @@
 2. Do requesters pick from a fixed list of places, or type any address? (Geocoding turns an address into map coordinates and needs a map service account.)
 3. Which vehicle types exist, and does a request need a cost centre (the budget code the trip is charged to)?
 4. Should a driver have to accept an assignment, or is it automatic? (Built: automatic.)
-5. What should the requester be told by SMS or email, and when? (Nothing is sent until you say yes.)
+5. What should the requester be told by SMS or email, and when? (Nothing is sent until you say yes.) Built so far: in-app notices, messages on each trip, and an email/SMS provider slot that only records until you choose a provider (docs/MESSAGING.md).
 6. Do you want road distance and arrival time? That needs a routing service (a paid map service); today it is straight-line only.
 7. How are drivers' positions shared in practice: their phone browser, or a tracker in the vehicle?
 8. Should the live site run on the existing PHP and MariaDB server, or the Node app? (Today only the Node app exists in this repo.)
