@@ -2,7 +2,7 @@
 import * as guard from '../lib/auth_guard.mjs';
 import { distanceKm } from '../lib/geo_distance.mjs';
 import { inRange, summarise, toCsv } from './reports.mjs';
-import { LABELS, allowedActions, validateNewRide, buildActions } from './workflow.mjs';
+import { LABELS, allowedActions, validateNewRide, buildActions, workOrder } from './workflow.mjs';
 import { loadSettings, publicSettings } from './settings.mjs';
 import { roadRoute } from '../lib/routing.mjs';
 import { timingSafeEqual } from 'node:crypto';
@@ -147,7 +147,7 @@ export function createApp(store, cfg = {}, fetchFn = fetch) {
 
     if (method === 'GET' && path === '/api/rides') {
       const rides = await store.listRides(user);
-      return reply(200, { rides: rides.map((r) => view(store, user, r)) });
+      return reply(200, { rides: workOrder(rides.map((r) => view(store, user, r))) });
     }
     if (method === 'POST' && path === '/api/rides') {
       if (!roleIs('user')) return reply(403, { error: 'Only a requester can ask for a trip.' });

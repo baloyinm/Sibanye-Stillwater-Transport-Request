@@ -76,3 +76,16 @@ test('import: template passes, bad rows are named, SQL has hashes not passwords'
   const bad = checkPeople(parseCsv('email,user_type,name,surname,z_number,mining_operation,specific_site,car_type,registration_number\nnotanemail,boss,,,Z1,,,,\n')); assert.equal(bad.problems.length, 3);
   const { sql, temps } = await buildSql(ok.people); assert.match(sql, /scrypt\$/); const pw = temps.split('\n')[1].split(',')[1]; assert.ok(!sql.includes(pw));
 });
+test('"My work": the controller sees trips to approve or assign first; the driver sees the trip to start first', async () => {
+  const { as } = await setup();
+  const u = (await as('requester1@example.test')).call, a = (await as('admin@example.test')).call, d = (await as('driver1@example.test')).call;
+  const id = (await u('POST', '/api/rides', trip)).body.ride.id;
+  const mine = (await a('GET', '/api/rides')).body.rides;
+  const firstOther = mine.findIndex((r) => !r.needs_me);
+  assert.ok(firstOther === -1 || mine.slice(firstOther).every((r) => !r.needs_me), 'needs-me trips are grouped at the top');
+  assert.ok(mine[0].needs_me);
+  assert.ok(mine.find((r) => r.id === id).needs_me, 'a new request needs the controller');
+  assert.ok(!(await u('GET', '/api/rides')).body.rides.some((r) => r.needs_me), 'a requester only waits (cancel is not work)');
+  await a('POST', `/api/rides/${id}/approve`); await a('POST', `/api/rides/${id}/assign`, { driver_id: 'd-1' });
+  const dr = (await d('GET', '/api/rides')).body.rides; assert.equal(dr[0].id, id); assert.equal(dr[0].needs_me, true);
+});

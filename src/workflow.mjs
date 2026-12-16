@@ -43,6 +43,17 @@ export function allowedActions(user, ride, actions = ACTIONS) {
   return out;
 }
 
+/** "My work" order (rule W3): trips that need this person now come first, late ones first, then by when they are due
+ *  (as soon as possible = when asked); the rest keep their order (newest first). Adds needs_me and late to each trip. */
+const WAITING = ['pending', 'endorsed', 'approved', 'offered', 'assigned'];
+const ROUTINE = ['cancel', 'unassign']; // always possible, never "work"
+export function workOrder(rides, now = Date.now()) {
+  const due = (r) => Date.parse(r.scheduled_at ?? r.created_at) || 0;
+  const out = rides.map((r, i) => ({ ...r, needs_me: (r.actions ?? []).some((a) => !ROUTINE.includes(a)), late: !!r.scheduled_at && WAITING.includes(r.status) && Date.parse(r.scheduled_at) < now, _i: i }));
+  out.sort((a, b) => (b.needs_me - a.needs_me) || (a.needs_me ? (b.late - a.late) || (due(a) - due(b)) : a._i - b._i));
+  return out.map(({ _i, ...r }) => r);
+}
+
 /** Check a new request body. Returns { value } or { errors: { field: 'what to do' } }. */
 export function validateNewRide(b, now = Date.now(), settings = DEFAULTS) {
   const errors = {}; const v = {};

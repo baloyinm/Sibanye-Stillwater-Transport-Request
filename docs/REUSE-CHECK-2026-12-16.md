@@ -18,3 +18,5 @@ part · closest component · USE / MODIFY / BUILD · why
 - unread notices per trip, mark one trip read · ui/notification-inbox-panel 1.0.0 · USE (as a method, not ported) · React panel; the vanilla page keeps its notice card and gains an unread count and per-trip mark-read on the same API shape (unread count, mark read)
 - recorded-not-sent label in the message log · ui/failed-messages-view 1.0.0 · USE (as a method) · the log marks messages from the `none` provider as "Test: not sent", so a recording is never read as a delivery
 - 003 migration (Supabase) and 005 (MariaDB) · the app's own 001 / 003_settings pattern · USE · same RLS (server writes, admin reads), same idempotent style; proved on local Postgres (tests/trip-messages-sql.test.mjs)
+- "My work" order and Needs you now section · rules/workflow-operation-rule (W3) + business/approval-gate-chain-rule · USE (as the rule) · the order is a 10-line pure function over the app's own action table (`workOrder` in `src/workflow.mjs`); no library component sorts a role's list
+- docs/WORKFLOW-MAP.md · rules/workflow-operation-rule (W2 template) · USE · document only

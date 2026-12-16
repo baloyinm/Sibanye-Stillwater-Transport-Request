@@ -1,0 +1,27 @@
+# Workflow map: TripDesk (rule W2)
+
+One workflow: a trip request. Built from `src/workflow.mjs` (`buildActions`), the settings it reads (`APPROVAL_CHAIN`,
+`DRIVER_ACCEPT`) and the "My work" order (`workOrder`). "Task" here means: the trip moves to the top of that person's list
+under **Needs you now** with a primary **Open trip** button and a "Next:" line, and (with `NOTIFY` on) a notice.
+Time allowed is not set for any step: how fast each step must happen is an owner decision (PLAN.md Q1). A trip whose
+chosen time has passed while it still waits is marked **Late** and goes to the top.
+
+| # | Step | Role | Button | From → to | Next step, who | Task for the next person |
+|---|---|---|---|---|---|---|
+| 1 | Ask for a trip | requester | Send request | (new) → pending | approve (controller), or endorse (supervisor) when `APPROVAL_CHAIN=two` | yes: Needs you now for the controller (or supervisor); requester gets a notice |
+| 2a | Endorse (two-step only) | supervisor | Endorse trip | pending → endorsed | approve, controller | yes: controller; requester notice |
+| 2b | Approve | controller | Approve trip | pending (endorsed when two-step) → approved | assign, controller | yes: stays with the controller (assign); requester notice |
+| 2c | Reject (reason required) | controller, supervisor (two-step) | Reject trip | pending / endorsed → rejected | none, closed | requester notice with the reason |
+| 3 | Assign a driver (nearest free first) | controller | Assign a driver | approved → assigned, or offered when `DRIVER_ACCEPT=accept` | start (driver), or accept / decline (driver) | yes: Needs you now for the driver; driver and requester notices |
+| 3a | Accept (accept mode) | driver | Accept this trip | offered → assigned | start, driver | yes: stays with the driver; requester notice |
+| 3b | Decline (accept mode) | driver | Decline this trip | offered → approved | assign, controller | yes: Needs you now for the controller; requester notice |
+| 4 | Start | driver | Start the trip | assigned → in_progress | complete, driver | yes: stays with the driver; requester notice |
+| 5 | Complete | driver | Mark trip complete | in_progress → completed | none, closed | requester notice |
+| - | Remove driver | controller | Remove driver | offered / assigned → approved | assign, controller | yes: controller; driver and requester notices |
+| - | Cancel | controller, requester (own trip) | Cancel trip | any open status before the trip starts → cancelled | none, closed | requester and driver notices |
+| - | Write a message | anyone on the trip | Send message | (no change) | the others read it | notice to the others on the trip (never the words); see docs/MESSAGING.md |
+
+Checks (rule W5): `tests/app.test.mjs` ("My work" order per role), `tests/workflow.test.mjs` (who may do what, order),
+`tests/settings.test.mjs` (two-step and accept mode end to end), `tests/trip-messages.test.mjs` (who is told).
+Not built: a supervisor team view with reassign; a step deadline per status (owner decision); browser walk per role with
+screenshots for this round (NOT RUN: no browser in the cloud workspace).
