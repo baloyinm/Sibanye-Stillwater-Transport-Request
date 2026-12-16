@@ -50,12 +50,12 @@ function draw(view = 'list', id) {
 async function list() {
   const r = await api('/api/rides'); const rides = r.rides ?? [];
   const title = { user: 'My trips', admin: 'All trips', supervisor: 'All trips', driver: 'My assigned trips' }[me.user_type];
-  const nt = (await api('/api/notices')).notices ?? [];
+  const nr = await api('/api/notices'); const nt = nr.notices ?? []; const unreadTrips = new Set(nt.filter((n) => !n.read_at && n.ride_id).map((n) => n.ride_id));
   $('#app').innerHTML = `<h2>${title}</h2>${me.user_type === 'user' ? '<p><button class="primary" id="new">Request a trip</button></p>' : ''}
   <p class="row">${me.user_type === 'admin' ? '<button id="rep">Reports</button><button id="plc">Places</button>' : me.user_type === 'supervisor' ? '<button id="rep">Reports</button>' : ''}<button id="gd">User guide</button></p>
   ${me.user_type === 'driver' ? driverPanel() : ''}
-  ${nt.length ? `<div class="card"><h2>Messages</h2><ul class="plain">${nt.slice(0, 5).map((n) => `<li>${n.read_at ? '' : '<strong>New: </strong>'}${esc(n.text)}</li>`).join('')}</ul>${nt.some((n) => !n.read_at) ? '<p><button id="nr">Mark messages as read</button></p>' : ''}</div>` : ''}
-  ${rides.length ? rides.map((x) => `<div class="card"><div class="row" style="justify-content:space-between"><strong>${esc(x.pickup_address)} to ${esc(x.destination_address)}</strong>${chip(x)}</div>
+  ${nt.length ? `<div class="card"><h2>Notices${nr.unread ? ` <span class="chip pending">${nr.unread} new</span>` : ''}</h2><ul class="plain notices">${nt.slice(0, 5).map((n) => `<li>${n.read_at ? '' : '<strong>New: </strong>'}${esc(n.text)} <span class="mut">${when(n.created_at)}</span>${n.ride_id ? ` <button class="link" data-id="${esc(n.ride_id)}">Open trip</button>` : ''}</li>`).join('')}</ul>${nr.unread ? '<p><button id="nr">Mark all notices as read</button></p>' : ''}</div>` : ''}
+  ${rides.length ? rides.map((x) => `<div class="card"><div class="row" style="justify-content:space-between"><strong>${esc(x.pickup_address)} to ${esc(x.destination_address)}</strong><span class="row">${unreadTrips.has(x.id) ? '<span class="chip pending">New notice</span>' : ''}${chip(x)}</span></div>
     <div class="mut">${esc(x.requester)} · ${esc(x.vehicle_type)} · ${x.kind === 'parts' ? 'parts' : x.passenger_count + ' passenger(s)'}${x.scheduled_at ? ' · ' + when(x.scheduled_at) : ''}</div>
     <p><button data-id="${esc(x.id)}">Open trip</button></p></div>`).join('') : `<div class="card"><p>No trips yet.</p><p class="mut">${me.user_type === 'user' ? 'Choose "Request a trip" to ask for one.' : me.user_type === 'admin' ? 'New requests will appear here.' : 'Trips assigned to you will appear here.'}</p></div>`}`;
   $('#nr')?.addEventListener('click', async () => { await api('/api/notices/read', 'POST'); list(); });
@@ -118,15 +118,41 @@ async function tripPage(id, msg = '', errors = {}) {
   ${x.actions.includes('reject') ? `<label for="rs">Reason for rejecting</label><input id="rs" maxlength="300">${errors.reason ? `<div class="err">${esc(errors.reason)}</div>` : ''}` : ''}
   ${x.actions.includes('assign') ? `<label for="dv">Driver (nearest free first)</label><select id="dv">${drivers.map((d) => `<option value="${esc(d.id)}" ${d.is_available ? '' : 'disabled'}>${esc(d.name)} · ${esc(d.car_type)}${d.km_to_pickup != null ? ' · ' + d.km_to_pickup + ' km away' : ''}${d.is_available ? '' : d.busy ? ' (on a trip)' : ' (off duty)'}</option>`).join('')}</select>` : ''}
   <p class="row">${x.actions.map((a) => `<button data-a="${a}" class="${['approve', 'endorse', 'accept', 'assign', 'start', 'complete'].includes(a) ? 'primary' : ''}">${BTN[a]}</button>`).join('')}</p></div>
+  ${threadCard(r)}
   <div class="card"><h2>History</h2><p><a class="btn" href="/api/rides/${esc(id)}/sheet" target="_blank" rel="noopener">Print trip sheet</a></p><ol class="tl">${r.events.map((e) => `<li>${esc(LABEL[e.type] ?? e.type)} by ${esc(e.actor)}${e.note ? ' (' + esc(e.note) + ')' : ''} <span class="mut">${when(e.at)}</span></li>`).join('')}</ol></div>`;
   $('#b').onclick = () => render();
+  bindThread(id, msg);
+  api('/api/notices/read', 'POST', { ride_id: id }); // opening the trip reads its notices
   document.querySelectorAll('[data-a]').forEach((b) => b.onclick = async () => {
     const a = b.dataset.a; const body = a === 'reject' ? { reason: $('#rs').value } : a === 'assign' ? { driver_id: $('#dv').value } : {};
     if (a === 'cancel' && !confirm('Cancel this trip? This cannot be undone.')) return;
     const res = await api(`/api/rides/${id}/${a}`, 'POST', body);
     tripPage(id, res.ok ? 'Done.' : '', res.ok ? {} : { ...(res.errors ?? {}), error: res.error });
   });
-  if (['assigned', 'in_progress'].includes(x.status)) { clearInterval(timer); timer = setInterval(() => document.hidden || tripPage(id, msg), 10000); };
+  // refresh for live position and new messages, but never while a message is being written
+  const typing = () => !!$('#mt')?.value || document.activeElement?.id === 'mt';
+  if (!['completed', 'rejected', 'cancelled'].includes(x.status)) { clearInterval(timer); timer = setInterval(() => document.hidden || typing() || tripPage(id, msg), ['assigned', 'in_progress'].includes(x.status) ? 10000 : 20000); };
+}
+// Trip messages: the people on this trip write to each other here. The others get a notice that does not carry the words.
+function threadCard(r, err = '') {
+  if (r.messages === null || r.messages === undefined) return r.messagesNote ? `<div class="card"><h2>Messages</h2><p class="mut">${esc(r.messagesNote)}</p></div>` : '';
+  const list = r.messages.length ? `<ol class="plain thread">${r.messages.map((m) => `<li class="${m.author_id === me.id ? 'mine' : ''}"><div class="mut"><strong>${esc(m.author_id === me.id ? 'You' : m.author)}</strong> · ${when(m.created_at)}</div><p>${esc(m.text).replace(/\n/g, '<br>')}</p></li>`).join('')}</ol>`
+    : '<p class="mut">No messages yet. Write here to tell the people on this trip something, for example where to wait.</p>';
+  const form = r.canWrite ? `<form id="mf"><label for="mt">Write a message</label><textarea id="mt" rows="3" maxlength="1000" aria-describedby="mt-hint${err ? ' mt-err' : ''}"></textarea>
+    <p id="mt-hint" class="mut">Seen only by the people on this trip. Others are told there is a message, not what it says.</p>${err ? `<div class="err" id="mt-err" role="alert">${esc(err)}</div>` : ''}
+    <p><button class="primary" id="ms">Send message</button></p></form>` : '<p class="mut">This trip is closed and its details removed, so no new messages can be added.</p>';
+  return `<div class="card" id="thread"><h2>Messages</h2>${list}${form}</div>`;
+}
+function bindThread(id, msg) {
+  const f = $('#mf'); if (!f) return;
+  f.onsubmit = async (ev) => {
+    ev.preventDefault(); const btn = $('#ms'); if (btn.disabled) return;
+    btn.disabled = true; btn.textContent = 'Sending…';
+    const res = await api(`/api/rides/${id}/messages`, 'POST', { text: $('#mt').value });
+    if (!res.ok) { btn.disabled = false; btn.textContent = 'Send message'; const r = await api('/api/rides/' + id); $('#thread').outerHTML = threadCard(r, res.errors?.text ?? res.error ?? 'The message was not sent. Try again.'); bindThread(id, msg); return; }
+    const told = res.told ?? [];
+    tripPage(id, res.duplicate ? 'That message was already sent.' : told.length ? `Message sent. ${res.notified ? 'Told' : 'They will see it when they open the trip'}: ${told.join(', ')}.` : 'Message sent.');
+  };
 }
 async function guidePage() {
   const r = await api('/api/guide'); const files = r.files ?? [];
@@ -148,7 +174,7 @@ async function reportsPage(from = '', to = '') {
   ${bars('By driver (all trips, completed in brackets)', s.by_driver.map((x) => [x.name, x.trips, x.completed]))}
   <p>Completed: ${s.completed_passengers} passenger(s), ${s.completed_km_straight_line} km (straight line).</p>
   <p>Average time to approve: ${s.avg_minutes_to_approve == null ? 'no approved trips yet' : s.avg_minutes_to_approve + ' minute(s)'}.</p></div>` : ''}
-  ${ctl ? `<div class="card"><h2>Messages sent</h2>${ob.enabled ? `<p class="mut">${esc(ob.line)}. In redirect mode a message goes only to the test inbox, never to the real person.</p>${ob.entries.length ? `<table><caption class="mut">Latest messages</caption><thead><tr><th scope="col">When</th><th scope="col">Channel</th><th scope="col">What happened</th></tr></thead><tbody>${ob.entries.slice(0, 10).map((e) => `<tr><td>${when(e.at)}</td><td>${esc(e.channel)}</td><td>${esc(e.action === 'block' ? 'Not sent: ' + e.reason : e.redirected ? 'Sent to the test inbox only' : 'Sent')}</td></tr>`).join('')}</tbody></table>` : '<p>No messages yet.</p>'}` : '<p>Email and SMS messages are switched off (setting NOTIFY).</p>'}</div>` : '<p class="mut">You can view these figures. The trip download and message log are for the controller.</p>'}`;
+  ${ctl ? `<div class="card"><h2>Messages sent</h2>${ob.enabled ? `<p class="mut">${esc(ob.line)}. In redirect mode a message goes only to the test inbox, never to the real person.</p>${ob.entries.length ? `<table><caption class="mut">Latest messages</caption><thead><tr><th scope="col">When</th><th scope="col">Channel</th><th scope="col">What happened</th></tr></thead><tbody>${ob.entries.slice(0, 10).map((e) => `<tr><td>${when(e.at)}</td><td>${esc(e.channel)}</td><td>${esc(e.action === 'block' ? 'Not sent: ' + e.reason : e.recorded ? 'Test: not sent (no provider connected)' : e.redirected ? 'Sent to the test inbox only' : 'Sent')}</td></tr>`).join('')}</tbody></table>` : '<p>No messages yet.</p>'}` : '<p>Email and SMS messages are switched off (setting NOTIFY).</p>'}</div>` : '<p class="mut">You can view these figures. The trip download and message log are for the controller.</p>'}`;
   $('#b').onclick = () => render();
   $('#rf').onsubmit = (ev) => { ev.preventDefault(); reportsPage($('#rfrom').value ? $('#rfrom').value + 'T00:00:00+02:00' : '', $('#rto').value ? $('#rto').value + 'T23:59:59+02:00' : ''); };
 }
