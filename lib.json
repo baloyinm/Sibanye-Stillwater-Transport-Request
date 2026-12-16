@@ -1,5 +1,5 @@
 {
-  "note": "Pinned copies of library components (baloyinm/Re-usable-Component). Do not edit here; change the component in the library.",
+  "note": "Pinned copies of library components (Re-usable-Component). Do not edit here; change the component in the library.",
   "components": {
     "data/php-session-auth-guard": {
       "version": "1.1.0",

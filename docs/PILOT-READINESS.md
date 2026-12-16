@@ -28,10 +28,10 @@ First line: the owner. Guides: in-app User guide and 13 PDFs (`docs/guides/`).
 Trips hold names, employee numbers, sites, pickup and destination addresses and phone numbers. A retention script exists (dry run first). Needed before real data: Information Officer review, privacy notice, a decision on who may see which trips. The repository is public and carries a client name; see the DECISION-NEEDED line.
 
 ## Cost
-No cost model file in this repo. Pointer: Vercel and Supabase demo cost is carried in the Hydr8 demo line (see `docs/COST-MODEL.md` in the EEMS repo for the shared demo estimate).
+No cost model file in this repo. Pointer: Vercel and Supabase demo cost is carried in the shared demo cost line (see `docs/COST-MODEL.md` in the EEMS repo for the shared demo estimate).
 
 ## Owner decisions
-See the DECISION-NEEDED lines in `docs/hub/status/transport-hub.md` in baloyinm/jarvis.
+See the DECISION-NEEDED lines in `docs/hub/status/transport-hub.md` in jarvis.
 
 ## Demo-ready check (2026-12-08)
 - Tests: 39 pass, 2 skipped. Migrations replay clean on an empty Postgres 16; RLS on all 9 tables; tenant isolation probed with set role and JWT claims.
