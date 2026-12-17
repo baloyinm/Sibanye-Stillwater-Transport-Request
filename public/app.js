@@ -113,6 +113,9 @@ function partsRows(rows, err) {
   ${rows.length > 1 ? `<p><button type="button" class="link" data-rm="${i}">Remove part ${i + 1}</button></p>` : ''}</div>`).join('')}
   ${rows.length < 20 ? '<p><button type="button" id="addp">Add another part</button></p>' : '<p class="mut">20 parts is the most for one trip.</p>'}${err}</fieldset>`;
 }
+// What happened and who moves next, shown after a step (rule W4). Says nothing about messages being sent.
+const DONE = { approve: 'Approved. Next: the controller assigns a driver.', endorse: 'Endorsed. Next: the controller approves or rejects it.', reject: 'Rejected with your reason. The trip is closed.', accept: 'Accepted. Next: you start the trip when you leave.', decline: 'Declined. Next: the controller assigns another driver.', unassign: 'Driver removed. Next: assign another driver.', start: 'Trip started. Next: mark it complete at the destination.', complete: 'Trip complete. Nothing more is needed.', cancel: 'Trip cancelled. Nothing more is needed.' };
+function doneLine(a, status) { return a === 'assign' ? (status === 'offered' ? 'Offered to the driver. Next: the driver accepts or declines it.' : 'Driver assigned. Next: the driver starts the trip.') : DONE[a] ?? 'Done.'; }
 async function tripPage(id, msg = '', errors = {}) {
   const r = await api('/api/rides/' + id); if (!r.ok) { $('#app').innerHTML = `<p class="err">${esc(r.error)}</p><button id="b">Back</button>`; $('#b').onclick = () => render(); return; }
   const x = r.ride, tr = r.track; const next = NEXT[x.status]?.[me.user_type];
@@ -137,8 +140,9 @@ async function tripPage(id, msg = '', errors = {}) {
   document.querySelectorAll('[data-a]').forEach((b) => b.onclick = async () => {
     const a = b.dataset.a; const body = a === 'reject' ? { reason: $('#rs').value } : a === 'assign' ? { driver_id: $('#dv').value } : {};
     if (a === 'cancel' && !confirm('Cancel this trip? This cannot be undone.')) return;
+    const all = [...document.querySelectorAll('[data-a]')]; all.forEach((x) => { x.disabled = true; }); b.textContent = 'Saving…'; // one press, busy state (rule W4)
     const res = await api(`/api/rides/${id}/${a}`, 'POST', body);
-    tripPage(id, res.ok ? 'Done.' : '', res.ok ? {} : { ...(res.errors ?? {}), error: res.error });
+    tripPage(id, res.ok ? doneLine(a, res.ride?.status) : '', res.ok ? {} : { ...(res.errors ?? {}), error: res.error });
   });
   // refresh for live position and new messages, but never while a message is being written
   const typing = () => !!$('#mt')?.value || document.activeElement?.id === 'mt';
