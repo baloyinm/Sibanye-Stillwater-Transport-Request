@@ -2,7 +2,7 @@
 import * as guard from '../lib/auth_guard.mjs';
 import { distanceKm } from '../lib/geo_distance.mjs';
 import { inRange, summarise, toCsv } from './reports.mjs';
-import { LABELS, allowedActions, validateNewRide, buildActions, workOrder } from './workflow.mjs';
+import { LABELS, allowedActions, validateNewRide, buildActions, workOrder, canSeeRide as canSee, dutyConflict } from './workflow.mjs';
 import { loadSettings, publicSettings } from './settings.mjs';
 import { roadRoute } from '../lib/routing.mjs';
 import { timingSafeEqual } from 'node:crypto';
@@ -18,7 +18,7 @@ const json = (status, body, extra = {}) => ({ status, body, ...extra });
 export function createApp(store, cfg = {}, fetchFn = fetch) {
   const settings = cfg.settings ?? loadSettings({});
   const ACTIONS = buildActions(settings);
-  const view = (store, user, ride) => ({ ...ride, label: LABELS[ride.status], actions: allowedActions(user, ride, ACTIONS) });
+  const view = (store, user, ride, events = null) => ({ ...ride, label: LABELS[ride.status], actions: allowedActions(user, ride, ACTIONS, events) });
   const org = cfg.org ?? loadOrg(cfg.env ?? process.env);
   const messenger = settings.notify === 'messages' ? (cfg.messenger ?? createMessenger({ org, env: cfg.env ?? process.env })) : null;
   const notify = async (userId, rideId, text) => {
@@ -215,7 +215,8 @@ export function createApp(store, cfg = {}, fetchFn = fetch) {
         km_to_pickup: distanceKm(d.current_latitude, d.current_longitude, ride.pickup_latitude, ride.pickup_longitude),
         km_to_destination: distanceKm(d.current_latitude, d.current_longitude, ride.destination_latitude, ride.destination_longitude),
         vehicle: `${d.car_type ?? ''} ${d.registration_number ?? ''}`.trim() } : null;
-      return reply(200, { ride: view(store, user, ride), events: await store.rideEvents(ride.id), track, ...(await threadOf(ride)) });
+      const events = await store.rideEvents(ride.id);
+      return reply(200, { ride: view(store, user, ride, events), events, track, ...(await threadOf(ride)) });
     }
     m = path.match(/^\/api\/rides\/([\w-]+)\/messages$/);
     if (m && (method === 'GET' || method === 'POST')) {
@@ -236,6 +237,8 @@ export function createApp(store, cfg = {}, fetchFn = fetch) {
       const ride = await store.getRide(m[1]); const action = m[2]; const a = ACTIONS[action];
       if (!ride || !canSee(user, ride)) return reply(404, { error: 'That trip was not found.' });
       if (!a.from.includes(ride.status)) return reply(409, { error: `This trip is "${LABELS[ride.status]}", so that step is not available.` });
+      const duty = dutyConflict(user, ride, action, await store.rideEvents(ride.id));
+      if (duty) return reply(403, { error: duty });
       if (!allowedActions(user, ride, ACTIONS).includes(action)) return reply(403, { error: 'You do not have permission for that step on this trip.' });
       const extra = {};
       if (a.needs === 'reason') { extra.reason = String(b.reason ?? '').trim(); if (!extra.reason) return reply(422, { errors: { reason: 'Say why it is rejected so the requester knows.' } }); if (extra.reason.length > 300) return reply(422, { errors: { reason: 'Keep the reason under 300 characters.' } }); }
@@ -255,7 +258,4 @@ export function createApp(store, cfg = {}, fetchFn = fetch) {
     }
     return reply(404, { error: 'Not found.' });
   };
-}
-function canSee(user, ride) {
-  return ['admin', 'supervisor'].includes(user.user_type) || (user.user_type === 'user' && ride.user_id === user.id) || (user.user_type === 'driver' && ride.driver_id === user.id);
 }

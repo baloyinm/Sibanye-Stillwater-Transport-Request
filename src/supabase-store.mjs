@@ -5,7 +5,7 @@
 //   SUPABASE_URL, SUPABASE_ANON_KEY (the publishable key), TRANSPORT_SERVER_EMAIL, TRANSPORT_SERVER_PASSWORD.
 import { randomUUID } from 'node:crypto';
 import { distanceKm } from '../lib/geo_distance.mjs';
-import { BUSY } from './workflow.mjs';
+import { BUSY, rideScope } from './workflow.mjs';
 
 // The demo accounts are rows in transport_users (see database/supabase/demo_seed.sql). Their shared password is the host setting DEMO_LOGIN_PASSWORD, never in code.
 export const DEMO_ACCOUNTS = [
@@ -90,7 +90,8 @@ export function createSupabaseStore(cfg, fetchFn = fetch) {
       return r.rows.length;
     },
     async listRides(user) {
-      const f = user.user_type === 'user' ? `&user_id=eq.${enc(user.id)}` : user.user_type === 'driver' ? `&driver_id=eq.${enc(user.id)}` : '';
+      const sc = rideScope(user); if (sc.none) return []; // closed by default: an unknown role lists nothing
+      const f = sc.user_id !== undefined ? `&user_id=eq.${enc(sc.user_id)}` : sc.driver_id !== undefined ? `&driver_id=eq.${enc(sc.driver_id)}` : '';
       return (await get('transport_rides', `${RIDE_SEL}${f}&order=created_at.desc&limit=500`)).map(shape);
     },
     async getRide(id) { return shape(await one('transport_rides', `${RIDE_SEL}&id=eq.${enc(id)}`)); },
@@ -125,7 +126,11 @@ export function createSupabaseStore(cfg, fetchFn = fetch) {
       if (action === 'complete') set.completed_at = now;
       if (action === 'cancel') set.cancelled_at = now;
       // the status in the filter makes the change atomic: if someone else moved the trip first, no row matches
-      const res = await rest('PATCH', 'transport_rides', { query: `id=eq.${enc(ride.id)}&status=eq.${enc(ride.status)}&select=id`, body: set, prefer: 'return=representation' });
+      // 004_one_busy_trip_per_driver.sql adds a unique index, so of two assigns of one driver at the same moment the
+      // database refuses the second (409, code 23505): that is the same "not free" answer, not a server error.
+      let res;
+      try { res = await rest('PATCH', 'transport_rides', { query: `id=eq.${enc(ride.id)}&status=eq.${enc(ride.status)}&select=id`, body: set, prefer: 'return=representation' }); }
+      catch (e) { if (e.status === 409 || /23505/.test(String(e.message))) throw conflict('That driver is not free.'); throw e; }
       if (res.rows.length !== 1) throw conflict('This trip was changed by someone else.');
       const note = extra.reason ?? (extra.driver_id ? await store.nameOf(extra.driver_id) : null);
       await rest('POST', 'transport_ride_events', { body: { ride_id: ride.id, actor_id: actor.id, type: action, note }, prefer: 'return=minimal' });

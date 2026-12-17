@@ -3,7 +3,7 @@
 import mariadb from 'mariadb';
 import { randomUUID } from 'node:crypto';
 import { distanceKm } from '../lib/geo_distance.mjs';
-import { BUSY } from './workflow.mjs';
+import { BUSY, rideScope } from './workflow.mjs';
 const BUSY_SQL = BUSY.map((x) => `'${x}'`).join(',');
 
 const iso = (d) => (d instanceof Date ? d.toISOString() : d ?? null);
@@ -60,8 +60,9 @@ export function createLiveStore(cfg) {
       } catch (e) { await c.rollback(); throw e; } finally { c.release(); }
     },
     async listRides(user) {
-      const where = user.user_type === 'user' ? 'WHERE r.user_id = ?' : user.user_type === 'driver' ? 'WHERE r.driver_id = ?' : '';
-      return q(`${RIDE_SELECT} ${where} ORDER BY r.created_at DESC LIMIT 500`, where ? [user.id] : []);
+      const sc = rideScope(user); if (sc.none) return []; // closed by default: an unknown role lists nothing
+      const where = sc.user_id !== undefined ? 'WHERE r.user_id = ?' : sc.driver_id !== undefined ? 'WHERE r.driver_id = ?' : '';
+      return q(`${RIDE_SELECT} ${where} ORDER BY r.created_at DESC LIMIT 500`, where ? [sc.user_id ?? sc.driver_id] : []);
     },
     async getRide(id) { return fixRide(await one(`${RIDE_SELECT} WHERE r.id = ?`, [id])); },
     async rideEvents(id) { return q(`SELECT e.id, e.ride_id, e.actor_id, e.type, e.note, e.at, COALESCE((SELECT TRIM(CONCAT(name,' ',COALESCE(surname,''))) FROM profiles WHERE id = e.actor_id), (SELECT TRIM(CONCAT(name,' ',COALESCE(surname,''))) FROM drivers WHERE id = e.actor_id), e.actor_id) AS actor FROM ride_events e WHERE e.ride_id = ? ORDER BY e.at, e.id`, [id]); },

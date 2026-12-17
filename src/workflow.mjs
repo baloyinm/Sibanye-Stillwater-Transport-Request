@@ -1,5 +1,6 @@
 // Pure rules for a transport request: who may do what, and what comes next. No database here.
 import { checkItems } from './items.mjs';
+import { wholeNumber } from './numbers.mjs';
 export const STATUSES = ['pending', 'endorsed', 'approved', 'rejected', 'offered', 'assigned', 'in_progress', 'completed', 'cancelled'];
 export const LABELS = { pending: 'Waiting for approval', endorsed: 'Endorsed, waiting for the controller', approved: 'Approved, needs a driver', rejected: 'Rejected', offered: 'Offered to the driver', assigned: 'Driver assigned', in_progress: 'On the way', completed: 'Completed', cancelled: 'Cancelled' };
 export const BUSY = ['offered', 'assigned', 'in_progress'];
@@ -31,11 +32,41 @@ export function buildActions(settings = DEFAULTS) {
 }
 export const ACTIONS = buildActions();
 
-/** Which actions this person may take on this ride right now (used for the buttons and for the server check). */
-export function allowedActions(user, ride, actions = ACTIONS) {
+/** Which trips a person may list and open. Closed by default (the read rule of business/object-access-policy-rule):
+ *  controller and supervisor see every trip, a requester only their own, a driver only the trips given to them, and any
+ *  other or unknown role (or a person with no id) sees nothing. The three stores and the trip page all use this. */
+export const SEE_ALL = ['admin', 'supervisor'];
+export function rideScope(user) {
+  if (SEE_ALL.includes(user?.user_type)) return { all: true };
+  if (user?.id == null || user.id === '') return { none: true };
+  if (user.user_type === 'user') return { user_id: user.id };
+  if (user.user_type === 'driver') return { driver_id: user.id };
+  return { none: true };
+}
+export function canSeeRide(user, ride) {
+  const s = rideScope(user);
+  return !!ride && (!!s.all || (s.user_id !== undefined && ride.user_id === s.user_id) || (s.driver_id !== undefined && ride.driver_id === s.driver_id));
+}
+
+/** Separation of duties (business/approval-gate-chain-rule): the person who asked for a trip never decides it
+ *  (endorse, approve or reject; they withdraw it with cancel), and in the two-step chain the person who endorsed a
+ *  trip does not also approve it. events = the trip's history; without it only the first check runs.
+ *  Returns the sentence to show when refused, or null. */
+export const DECISIONS = ['endorse', 'approve', 'reject'];
+export function dutyConflict(user, ride, action, events = null) {
+  if (!DECISIONS.includes(action)) return null;
+  if (user?.id == null || ride.user_id === user.id) return 'You asked for this trip, so someone else must decide it. Use Cancel to withdraw it.';
+  if (action === 'approve' && (events ?? []).some((e) => e.type === 'endorse' && e.actor_id === user.id)) return 'You endorsed this trip, so another person must approve it.';
+  return null;
+}
+
+/** Which actions this person may take on this ride right now (used for the buttons and for the server check).
+ *  Pass the trip's events when you have them, so the endorser does not get an Approve button. */
+export function allowedActions(user, ride, actions = ACTIONS, events = null) {
   const out = [];
   for (const [name, a] of Object.entries(actions)) {
     if (!a.from.includes(ride.status)) continue;
+    if (dutyConflict(user, ride, name, events)) continue;
     const ok = a.who.some((w) => (w === 'admin' && user.user_type === 'admin') || (w === 'supervisor' && user.user_type === 'supervisor')
       || (w === 'owner' && ride.user_id === user.id && user.user_type === 'user')
       || (w === 'driver' && user.user_type === 'driver' && ride.driver_id === user.id));
@@ -81,7 +112,7 @@ export function validateNewRide(b, now = Date.now(), settings = DEFAULTS) {
     if (c.error) errors.items = c.error; else v.items = c.text;
     v.passenger_count = 0;
   } else {
-    v.items = null; v.passenger_count = Number(b.passenger_count ?? 1);
+    v.items = null; v.passenger_count = wholeNumber(b.passenger_count ?? 1);
     if (!Number.isInteger(v.passenger_count) || v.passenger_count < 1 || v.passenger_count > 60) errors.passenger_count = 'Enter 1 to 60 passengers.';
   }
   const cc = String(b.cost_centre ?? '').trim();

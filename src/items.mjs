@@ -3,6 +3,7 @@
 // ("2 x Seal kit", "Seal kit x 2", "2 off Seal kit", "Seal kit qty: 2"): nothing is guessed, a missing quantity stays
 // missing. Stored in the trip's existing `items` text column, one canonical line per part, so no database change is needed:
 //   "2 x Seal kit [ref SK-01]"
+import { wholeNumber } from './numbers.mjs';
 export const MAX_ITEMS = 20, MAX_DESC = 100, MAX_QTY = 999, MAX_REF = 30;
 const REF_OK = /^[\w./ -]+$/;
 
@@ -32,7 +33,7 @@ export const itemsOf = (stored) => String(stored ?? '').split('\n').map((l) => l
 export function checkItems(input) {
   const fromForm = Array.isArray(input);
   const rows = fromForm
-    ? input.map((x) => ({ description: String(x?.description ?? '').replace(/\s+/g, ' ').trim(), qty: x?.qty === '' || x?.qty == null ? null : Number(x.qty), ref: String(x?.ref ?? '').trim() || null }))
+    ? input.map((x) => ({ description: String(x?.description ?? '').replace(/\s+/g, ' ').trim(), qty: x?.qty === '' || x?.qty == null ? null : wholeNumber(x.qty), ref: String(x?.ref ?? '').trim() || null }))
         .filter((x) => x.description || x.qty != null || x.ref)
     : String(input ?? '').split('\n').map((l) => l.trim()).filter(Boolean).map(readItemLine);
   if (!rows.length) return { error: 'List the parts to move: a quantity and the part for each line.' };

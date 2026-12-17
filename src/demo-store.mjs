@@ -1,7 +1,7 @@
 // DEMO data store: in memory, fake people and places, lost on restart. Everything here is made up.
 import { hashPassword } from '../lib/auth_guard.mjs';
 import { distanceKm } from '../lib/geo_distance.mjs';
-import { BUSY } from './workflow.mjs';
+import { BUSY, rideScope } from './workflow.mjs';
 
 export const DEMO_PASSWORD = 'demo-password-001';   // made up; works only in demo mode
 const SITES = { // fake pickup points near a made-up mine area; coordinates are rough and not real addresses
@@ -47,9 +47,10 @@ export async function createDemoStore(now = () => new Date().toISOString()) {
     demoAccounts() { return users.map((u) => ({ email: u.email, role: u.user_type, name: nameOf(u.id) })); },
     places: Object.entries(SITES).map(([k, [name, lat, lng]]) => ({ key: k, name, lat, lng, active: true })),
     async listRides(user) {
+      const sc = rideScope(user); if (sc.none) return []; // closed by default: an unknown role lists nothing
       let r = rides;
-      if (user.user_type === 'user') r = r.filter((x) => x.user_id === user.id);
-      else if (user.user_type === 'driver') r = r.filter((x) => x.driver_id === user.id);
+      if (sc.user_id !== undefined) r = r.filter((x) => x.user_id === sc.user_id);
+      else if (sc.driver_id !== undefined) r = r.filter((x) => x.driver_id === sc.driver_id);
       return r.slice().sort((a, b) => b.created_at.localeCompare(a.created_at)).map((x) => ({ ...x, requester: nameOf(x.user_id), driver_name: x.driver_id ? nameOf(x.driver_id) : null }));
     },
     async getRide(id) { const x = rides.find((r) => r.id === id); return x ? { ...x, requester: nameOf(x.user_id), driver_name: x.driver_id ? nameOf(x.driver_id) : null } : null; },
@@ -76,6 +77,11 @@ export async function createDemoStore(now = () => new Date().toISOString()) {
     },
     async transition(ride, actor, action, to, extra = {}) {
       const r = rides.find((x) => x.id === ride.id); const stamp = now();
+      // same guard as the live stores: the move only happens from the status the caller read, so two presses (or two
+      // controllers) cannot both approve, or both assign a driver; and a driver who became busy meanwhile is refused
+      const conflict = (m) => Object.assign(new Error(m), { code: 'CONFLICT' });
+      if (!r || r.status !== ride.status) throw conflict('This trip was changed by someone else.');
+      if (action === 'assign' && (!dr(extra.driver_id)?.is_available || rides.some((x) => x.driver_id === extra.driver_id && BUSY.includes(x.status)))) throw conflict('That driver is not free.');
       r.status = to;
       if (action === 'approve') { r.approved_by = actor.id; r.approved_at = stamp; }
       if (action === 'reject') r.rejection_reason = extra.reason;
