@@ -20,6 +20,9 @@ Three parts, from the inside out. Nothing in this file needs a provider key, and
 - With `NOTIFY=inapp` or `messages`, the people on a trip get a notice at each workflow step, and when someone writes a
   message (who wrote, on which trip, never the words). Who is told: the requester and the assigned driver; the controller
   when someone else writes; the supervisor too while a trip waits for endorsement (`APPROVAL_CHAIN=two`).
+- Hand-off notices (17 Dec): when the next step belongs to a role, everyone in that role is told, never the person who
+  acted. New request: the controllers (or the supervisors when `APPROVAL_CHAIN=two`). Endorsed: the controllers. Driver
+  declined: the controllers. Requester cancelled: the controllers. Tests: `tests/handoff.test.mjs`.
 - The trip list shows the unread count, an **Open trip** link on each notice and a **New notice** chip on the trip.
   Opening a trip reads its notices; **Mark all notices as read** reads the rest.
 - With `NOTIFY=off` (default) there are no notices; messages are still on the trip page.

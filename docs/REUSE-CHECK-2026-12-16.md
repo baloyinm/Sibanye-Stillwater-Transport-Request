@@ -23,3 +23,9 @@ part · closest component · USE / MODIFY / BUILD · why
 - parts (rotables) list: how many, which part, reference · data/item-list-intake-script 1.0.1 (`split_line`, "nothing guessed") + ui/step-form-wizard 1.1.0 (repeat groups) · MODIFY (port) · the line reader is ported to plain JavaScript in `src/items.mjs` (same rules: "2 x", "x 2", "2 off", "qty: 2"; a size like 3x2 is not a quantity; a missing quantity stays missing); the wizard is React, so its repeat-group idea is drawn as plain rows with Add another part / Remove part. No database change: canonical lines in the existing `items` column
 - POPIA pack (records of processing, table list, retention, privacy notice draft) · data/popia-ropa-and-data-dictionary-generator 1.0.0 · USE (as the method, not vendored) · its TypeScript imports a folder path plain Node cannot load and needs a database read; the pack is written by hand from the SQL files and `tests/popia-pack.test.mjs` keeps its one guarantee (no table without a stated purpose). ui/popia-request-screens and business/popia-request-clock are named for a later build (decision)
 - retention also removes trip notices · data/popia-retention-and-access-request 1.1.0 (clear personal fields after the period) · USE (as the rule) · the app's own anonymiseRides in three stores; notices repeat the addresses, so they are deleted
+
+## Night 3 (17 Dec 2026)
+Library checked again: re-usable-component CATALOG.md and NAMING.md (3197d65).
+
+part · closest component · USE / MODIFY / BUILD · why
+- hand-off notices to the next role (new request, endorsed, declined, requester cancelled) · rules/workflow-operation-rule (W2) + the app's own `notify()` on email/message-channels-kit and the delivery mode · USE · a role lookup and four lines of wording on the existing notice path; no new sender, no second notice system (data/pipeline-board-schema notifies assignees but is a SQL board, not this app's flow)

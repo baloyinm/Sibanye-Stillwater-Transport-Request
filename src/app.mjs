@@ -63,6 +63,26 @@ export function createApp(store, cfg = {}, fetchFn = fetch) {
     for (const id of parties.keys()) await notify(id, ride.id, `New message from ${me.name} on the trip from ${ride.pickup_address} to ${ride.destination_address}. Open the trip to read it.`);
     return reply(201, { message, told: [...new Set(parties.values())], notified: settings.notify !== 'off' });
   };
+  // Hand-off notices (rule W2): when a step leaves the next move to a role rather than one person, everyone in that role is told
+  // (never the person who acted). Requester and driver notices stay as they were; these only add the controller / supervisor side.
+  const notifyRole = async (types, rideId, text, exceptId) => {
+    if (settings.notify === 'off') return [];
+    const ids = (await store.userIdsOfType(types)).filter((id) => id !== exceptId);
+    for (const id of ids) await notify(id, rideId, text);
+    return ids;
+  };
+  const tripWords = (ride) => `the trip from ${ride.pickup_address} to ${ride.destination_address}`;
+  const handOff = async (action, ride, actor, actorName) => {
+    const two = settings.approvalChain === 'two';
+    const T = {
+      request: two ? [['supervisor'], `New trip request from ${actorName}: ${tripWords(ride)} waits for your endorsement.`]
+        : [['admin'], `New trip request from ${actorName}: ${tripWords(ride)} waits for your approval.`],
+      endorse: [['admin'], `${actorName} endorsed ${tripWords(ride)}. It waits for your approval.`],
+      decline: [['admin'], `${actorName} declined ${tripWords(ride)}. It needs another driver.`],
+      cancel: actor.user_type === 'user' ? [['admin'], `${actorName} cancelled ${tripWords(ride)}. Nothing more is needed.`] : null,
+    }[action];
+    return T ? notifyRole(T[0], ride.id, T[1], actor.id) : [];
+  };
   const safeEq = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && timingSafeEqual(x, y); };
   const sessions = store.sessionStore ?? guard.memorySessionStore();
   const auth = { ...AUTH, allowed_origins: cfg.allowedOrigins ?? [] };
@@ -159,6 +179,7 @@ export function createApp(store, cfg = {}, fetchFn = fetch) {
       }
       const ride = await store.createRide(user, v.value);
       await notify(user.id, ride.id, 'Your trip request was sent. You will be told when it is decided.');
+      await handOff('request', ride, user, me.name);
       return reply(201, { ride: view(store, user, ride) });
     }
     if (method === 'GET' && path === '/api/drivers') {
@@ -229,6 +250,7 @@ export function createApp(store, cfg = {}, fetchFn = fetch) {
       const what = `Your trip from ${ride.pickup_address} to ${ride.destination_address}`;
       if (NOTE[action] && ride.user_id !== user.id) await notify(ride.user_id, ride.id, `${what} ${NOTE[action]}.`);
       if (['assign', 'unassign', 'cancel'].includes(action) && (extra.driver_id || ride.driver_id) && (extra.driver_id ?? ride.driver_id) !== user.id) await notify(extra.driver_id ?? ride.driver_id, ride.id, `Trip ${ride.pickup_address} to ${ride.destination_address}: ${action === 'assign' ? (settings.driverAccept === 'accept' ? 'please accept or decline it' : 'you are assigned') : 'you are no longer assigned'}.`);
+      await handOff(action, ride, user, me.name);
       return reply(200, { ride: view(store, user, updated) });
     }
     return reply(404, { error: 'Not found.' });
