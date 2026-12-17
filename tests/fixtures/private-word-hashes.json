@@ -9,19 +9,5 @@
     "3cf6fe01342ef09b076253de182e129a3451573424ccc3806d62fb579b037916": "owner surname",
     "a22fdb8dbc999ee11573a35f0f25801ece7d31ceb051ac6f0c917853c62e4e9c": "old host"
   },
-  "known": {
-    "docs/guides/published/01-concept.pdf": "guide pack v0.4 (8 Dec) still prints the owner's name on the cover; remove when the pack is rebuilt",
-    "docs/guides/published/02-operations-guide.pdf": "guide pack v0.4 (8 Dec) still prints the owner's name on the cover; remove when the pack is rebuilt",
-    "docs/guides/published/03-functional-spec.pdf": "guide pack v0.4 (8 Dec) still prints the owner's name on the cover; remove when the pack is rebuilt",
-    "docs/guides/published/04-build-brief.pdf": "guide pack v0.4 (8 Dec) still prints the owner's name on the cover; remove when the pack is rebuilt",
-    "docs/guides/published/05-user-test-guide.pdf": "guide pack v0.4 (8 Dec) still prints the owner's name on the cover; remove when the pack is rebuilt",
-    "docs/guides/published/06-uat-script.pdf": "guide pack v0.4 (8 Dec) still prints the owner's name on the cover; remove when the pack is rebuilt",
-    "docs/guides/published/07-quick-start.pdf": "guide pack v0.4 (8 Dec) still prints the owner's name on the cover; remove when the pack is rebuilt",
-    "docs/guides/published/08-whos-who.pdf": "guide pack v0.4 (8 Dec) still prints the owner's name on the cover; remove when the pack is rebuilt",
-    "docs/guides/published/09-sign-in.pdf": "guide pack v0.4 (8 Dec) still prints the owner's name on the cover; remove when the pack is rebuilt",
-    "docs/guides/published/10-scenarios.pdf": "guide pack v0.4 (8 Dec) still prints the owner's name on the cover; remove when the pack is rebuilt",
-    "docs/guides/published/11-features.pdf": "guide pack v0.4 (8 Dec) still prints the owner's name on the cover; remove when the pack is rebuilt",
-    "docs/guides/published/12-admin-guide.pdf": "guide pack v0.4 (8 Dec) still prints the owner's name on the cover; remove when the pack is rebuilt",
-    "docs/guides/published/13-known-issues.pdf": "guide pack v0.4 (8 Dec) still prints the owner's name on the cover; remove when the pack is rebuilt"
-  }
+  "known": {}
 }

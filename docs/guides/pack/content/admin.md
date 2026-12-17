@@ -4,7 +4,7 @@
 2. PLACES_MODE: list (default) or free.
 3. COST_CENTRE: off (default), optional or required. VEHICLE_TYPES: comma list.
 4. DRIVER_ACCEPT: auto (default) or accept.
-5. NOTIFY: off (default) or inapp.
+5. NOTIFY: off (default), inapp, or messages (inapp plus email and SMS through COMMS_MODE, test inbox only by default). With notices on, the next person is told when a step lands on them: controllers on a new request (supervisors when two-step), on an endorsement, on a driver's decline and when a requester cancels.
 6. ROUTING: straight (default) or road, with ROUTING_URL.
 7. TRACKING: phone (default) or tracker, with TRACKER_TOKEN of 16 or more characters.
 8. ROTABLES: off (default) or on.
