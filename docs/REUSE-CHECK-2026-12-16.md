@@ -32,3 +32,14 @@ part · closest component · USE / MODIFY / BUILD · why
 - private-word guard for the public repo (client name parts, a person's name, the old host) · automations/public-private-split-check-script 1.0.0 (`leakedStrings`) + ui/brand-leak-scan-script 1.0.0 (stale exemptions) · MODIFY (port) · both take the words in plain text, which would publish them again; `scripts/private-words-check.mjs` takes SHA-256 hashes of one- and two-word phrases, reads PDFs with pdftotext when present, and fails on a stale "known" entry
 - guide pack v0.5 rebuild · rules/user-guide-template pack (build_pack.py) + email/document-style-kit + email/document-standard-checker · USE · run unchanged from a temporary copy of the kit; its two PDF packages were borrowed read-only from another local clone (no install)
 - server time zone (trip sheet date and number year, trips CSV "Requested", message date, MariaDB times read back on a non-UTC server) · the shared zone-time helper (src/lib/zoneTime.ts in the recruitment app, proposed to the library as part of email/document-style-kit) · USE (port to .mjs) · same functions in plain JavaScript as src/zone-time.mjs, plus zonedDateTime for the CSV; the library's business/report-distribution-matrix `localParts` does only one part of it
+
+## Night 4 (17 Dec 2026): approval sweep
+Library checked again: re-usable-component CATALOG.md and NAMING.md (8ec11ed).
+
+part · closest component · USE / MODIFY / BUILD · why
+- requester cannot decide their own trip; endorser cannot also approve · business/approval-gate-chain-rule 1.1.0 (separation_of_duties: preparer cannot approve, one person cannot clear two gates) · MODIFY (plain-JS port) · the rule is Python; `dutyConflict` in `src/workflow.mjs` is the same two checks over the app's own event history, returning the sentence to show
+- trip lists closed by default (unknown role sees nothing) · business/object-access-policy-rule 1.1.0 (`decide()` read rule, scopeAll roles, fails closed) · USE (rule ported) · the component is TypeScript with a scope/grant model this app does not have; `rideScope` / `canSeeRide` are its read decision reduced to all / own / assigned / none, used by all three stores and the trip page
+- one live trip per driver in the hosted database · data/dispatch-request-schema 1.0.1 ("one active job per provider", partial unique index) · USE (pattern) · `database/supabase/004_one_busy_trip_per_driver.sql`; the rest of that schema (its own tables and claim RPC) would replace this app's tables, so only the index is taken
+- a move only from the status it was read in (in-memory store) · the app's own live stores (`WHERE status = ?`) · USE · same guard, no new part
+- whole-number input (passenger count, part quantity) · data/item-list-intake-script 1.0.1 (quantities never guessed) · BUILD (5 lines, `src/numbers.mjs`) · no library part reads a count strictly in JavaScript; the money parsers in the catalogue read decimal amounts, not counts
+

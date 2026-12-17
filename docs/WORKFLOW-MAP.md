@@ -21,7 +21,15 @@ chosen time has passed while it still waits is marked **Late** and goes to the t
 | - | Cancel | controller, requester (own trip) | Cancel trip | any open status before the trip starts → cancelled | none, closed | requester and driver notices; controllers get a notice when the requester cancels |
 | - | Write a message | anyone on the trip | Send message | (no change) | the others read it | notice to the others on the trip (never the words); see docs/MESSAGING.md |
 
-Checks (rule W5): `tests/app.test.mjs` ("My work" order per role), `tests/workflow.test.mjs` (who may do what, order),
+Who may decide (separation of duties, `dutyConflict` in `src/workflow.mjs`, from business/approval-gate-chain-rule):
+the person who asked for a trip never endorses, approves or rejects it (they withdraw it with Cancel), and in the two-step
+chain the person who endorsed a trip does not also approve it. Both are refused on the server with a plain sentence, and the
+buttons are not shown. Who sees which trips (`rideScope`): controller and supervisor every trip, a requester their own, a
+driver the trips given to them, any other role none. Each step moves a trip only from the status it was read in, so a
+double press or two controllers at once give one result and one "refresh and try again"; a driver holds one live trip at a
+time (in the hosted database once `database/supabase/004_one_busy_trip_per_driver.sql` is applied).
+
+Checks (rule W5): `tests/approval-sweep.test.mjs` (who may decide, double presses, closed trip lists, strict counts), `tests/app.test.mjs` ("My work" order per role), `tests/workflow.test.mjs` (who may do what, order),
 `tests/settings.test.mjs` (two-step and accept mode end to end), `tests/trip-messages.test.mjs` (who is told about messages),
 `tests/handoff.test.mjs` (hand-off notices to the next role, never to the person who acted, none with `NOTIFY=off`).
 Not built: a supervisor team view with reassign; a step deadline per status (owner decision); browser walk per role with

@@ -14,6 +14,8 @@ Written 2 Dec 2026. Only checked items are stated as working. No secrets here.
 - NOT RUN: role-by-role browser walk of the live address in this pass.
 - Not built: real email and SMS providers (the provider slot is `none`: record only; the choice is the owner's, docs/MESSAGING.md); porting the PHP site to the pilot host.
 - Built, NOT applied on the hosted demo (read-only check 17 Dec: neither the demo-reset functions nor `transport_trip_messages` exist): `database/supabase/002_demo_reset.sql` and `003_trip_messages.sql`. Until 003 is applied the trip page says messages are not set up; everything else works.
+- Built 17 Dec, NOT applied: `database/supabase/004_one_busy_trip_per_driver.sql` (one live trip per driver, enforced by the database). A read-only check on 17 Dec found no driver with two live trips, so it can be applied as is. Until then two controllers assigning one driver at the same second could both succeed on the hosted demo; the MariaDB route already locks the driver row.
+- Approval sweep 17 Dec: nobody decides their own trip, the endorser does not approve, a double press moves a trip once, unknown roles see no trips, counts read strictly (`tests/approval-sweep.test.mjs`).
 
 ## Setting up a real organisation
 1. Real data runs on its own hosted store, not the demo database. Set the organisation brand file and places (admin, Places), then users (requester, supervisor, controller, driver) are invited by the controller or admin.
