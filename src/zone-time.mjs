@@ -19,8 +19,11 @@ export function appTimeZone(env = typeof process === 'undefined' ? {} : process.
 }
 
 /** Year, month, day, hour, minute and second of an instant as a clock in that zone shows them. */
+const PARTS = new Map();   // one formatter per zone: building one costs about 60 µs, using it about 5
 export function zonedParts(at, tz) {
-  const p = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(at);
+  let f = PARTS.get(tz);
+  if (!f) { f = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }); PARTS.set(tz, f); }
+  const p = f.formatToParts(at);
   const g = (t) => Number(p.find((x) => x.type === t)?.value);
   return { year: g('year'), month: g('month'), day: g('day'), hour: g('hour') % 24, minute: g('minute'), second: g('second') };
 }
