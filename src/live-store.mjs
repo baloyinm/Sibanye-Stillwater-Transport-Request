@@ -9,7 +9,10 @@ const BUSY_SQL = BUSY.map((x) => `'${x}'`).join(',');
 const iso = (d) => (d instanceof Date ? d.toISOString() : d ?? null);
 const sqlTime = (s) => (s ? new Date(s).toISOString().slice(0, 19).replace('T', ' ') : null);
 const num = (x) => (typeof x === 'bigint' ? Number(x) : x);
-const clean = (row) => { if (!row) return null; const o = {}; for (const [k, v] of Object.entries(row)) o[k] = v instanceof Date ? v.toISOString() : num(v); return o; };
+/** The pool keeps the session in UTC (initSql below), so a DATETIME or TIMESTAMP holds UTC digits. The driver builds the Date
+ *  from those digits on the server's own clock, which is only right on a UTC server: read the digits back and mark them UTC. */
+export const fromDbTime = (v) => new Date(Date.UTC(v.getFullYear(), v.getMonth(), v.getDate(), v.getHours(), v.getMinutes(), v.getSeconds(), v.getMilliseconds())).toISOString();
+const clean = (row) => { if (!row) return null; const o = {}; for (const [k, v] of Object.entries(row)) o[k] = v instanceof Date ? fromDbTime(v) : num(v); return o; };
 
 const RIDE_SELECT = `SELECT r.*, TRIM(CONCAT(p.name,' ',COALESCE(p.surname,''))) AS requester,
   TRIM(CONCAT(d.name,' ',COALESCE(d.surname,''))) AS driver_name

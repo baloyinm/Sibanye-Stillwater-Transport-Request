@@ -1,5 +1,6 @@
 // Pure report rules: summary counts and a safe CSV. No database here.
 import { STATUSES, LABELS } from './workflow.mjs';
+import { appTimeZone, zonedDateTime } from './zone-time.mjs';
 
 /** Trips created between from and to (ISO strings, both optional). */
 export function inRange(rides, from, to) {
@@ -31,8 +32,9 @@ export function csvCell(v) {
   if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
   return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 }
-export function toCsv(rides) {
+/** The trip list as CSV. "Requested" is the date and time in the deployment's zone (APP_TIME_ZONE), as the controller reads it. */
+export function toCsv(rides, tz = appTimeZone()) {
   const cols = ['id', 'created_at', 'status', 'requester', 'pickup_address', 'destination_address', 'vehicle_type', 'passenger_count', 'driver_name', 'distance_text', 'purpose'];
   const head = ['Trip', 'Requested', 'Status', 'Requester', 'From', 'To', 'Vehicle type', 'Passengers', 'Driver', 'Distance', 'Purpose'];
-  return [head.join(','), ...rides.map((r) => cols.map((c) => csvCell(c === 'status' ? LABELS[r.status] : r[c])).join(','))].join('\r\n') + '\r\n';
+  return [head.join(','), ...rides.map((r) => cols.map((c) => csvCell(c === 'status' ? LABELS[r.status] : c === 'created_at' ? zonedDateTime(r[c], tz) : r[c])).join(','))].join('\r\n') + '\r\n';
 }

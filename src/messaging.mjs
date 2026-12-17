@@ -4,6 +4,7 @@
 // SMS_PROVIDER) is 'none' by default: the base sender only records. Nothing reaches a real person until the owner says yes and a provider is wired in.
 import { templates, renderBundle, assertMessageOk } from '../lib/message-channels-kit/index.js';
 import { providerFor } from './providers.mjs';
+import { appTimeZone, zonedToday } from './zone-time.mjs';
 import { MemoryOutbox, guardEmailSender, guardSmsSender, assertCommsConfig, startupLine } from '../lib/email-sms-messaging/delivery-mode.js';
 
 export function createMessenger({ org, env = process.env, appUrl = env.APP_URL || 'https://transport.example.invalid', now = () => new Date(), emailProvider, smsProvider }) {
@@ -17,7 +18,7 @@ export function createMessenger({ org, env = process.env, appUrl = env.APP_URL |
     outbox: outbox.entries, startupLine: () => startupLine(env, ['email', 'sms']),
     /** contact: { name, email?, phone? }. Returns what happened per channel. Never throws for a failed send. */
     async send(contact, { title, text, reference }) {
-      const msg = templates.notification(org, { recipient: { name: contact.name, email: contact.email, phone: contact.phone }, sender, date: now().toISOString().slice(0, 10), reference },
+      const msg = templates.notification(org, { recipient: { name: contact.name, email: contact.email, phone: contact.phone }, sender, date: zonedToday(appTimeZone(env), now()), reference },
         { title, text, action: { label: 'Open the trip', url: `${appUrl}/#/trip/${reference ?? ''}`.replace(/\/#\/trip\/$/, '/') }, subject: title, short: `${title}. ${text}`.slice(0, 120) });
       const channels = [contact.email ? 'email' : null, contact.phone ? 'sms' : null].filter(Boolean);
       if (!channels.length) return [];
