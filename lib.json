@@ -33,6 +33,12 @@
       "file": "lib/checked-message-sender/checkedSender.js",
       "note": "types stripped, imports pointed at lib/message-channels-kit and lib/email-sms-messaging",
       "library_commit": "b1ecc5f"
+    },
+    "ui/guide-steps-test-runner": {
+      "version": "1.3.0",
+      "file": "lib/guide-steps-test-runner/",
+      "note": "walk-check.mjs, role-walk-core.mjs, role-walk.ts, guide-steps.ts and schemas copied unchanged",
+      "library_commit": "b1ecc5f"
     }
   }
 }

@@ -1,0 +1,74 @@
+{
+ "walk": "TripDesk role walk",
+ "roles": {
+  "G-01": "requester",
+  "G-02": "requester",
+  "G-03": "controller",
+  "G-04": "requester",
+  "G-05": "requester",
+  "G-06": "requester"
+ },
+ "roleOrder": [
+  "requester",
+  "supervisor",
+  "controller",
+  "driver"
+ ],
+ "cards": {
+  "requester": "Demo Requester One",
+  "supervisor": "Demo Supervisor",
+  "controller": "Demo Controller",
+  "driver": "Demo Driver One"
+ },
+ "signIn": {
+  "method": "demo-card",
+  "route": "/"
+ },
+ "roleSettings": {
+  "requester": {
+   "landsOn": "/"
+  },
+  "supervisor": {
+   "landsOn": "/"
+  },
+  "controller": {
+   "landsOn": "/"
+  },
+  "driver": {
+   "landsOn": "/"
+  }
+ },
+ "hooks": {
+  "act": {
+   "G-02/2": {
+    "kind": "click-then-reason",
+    "target": "Reject trip",
+    "reasonLabel": "Reason for rejecting"
+   },
+   "G-06/2": {
+    "kind": "fill",
+    "target": "Write a message",
+    "value": "Please pick me up at the main gate."
+   },
+   "G-06/4": {
+    "kind": "fill",
+    "target": "Write a message",
+    "value": "Noted, the driver will wait at the main gate."
+   }
+  },
+  "roleFlip": {
+   "G-01/3": "controller",
+   "G-01/5": "driver",
+   "G-02/2": "controller",
+   "G-02/3": "requester",
+   "G-04/2": "supervisor",
+   "G-04/3": "controller",
+   "G-04/5": "driver",
+   "G-06/3": "controller"
+  },
+  "flipBy": {
+   "method": "sign-in"
+  },
+  "reason": "No vehicle is free"
+ }
+}

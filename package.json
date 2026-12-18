@@ -17,7 +17,8 @@
     "comms:smoke": "node scripts/comms-smoke.mjs",
     "guide:client:check": "python3 scripts/client-pack-check.py",
     "guide:client": "python3 $LIBRARY/rules/user-guide-template/pack/build_pack.py docs/guides/pack/pack-client.json --strict",
-    "acceptance:script": "node scripts/acceptance-script.mjs"
+    "acceptance:script": "node scripts/acceptance-script.mjs",
+    "guide:role-walk": "node scripts/role-walk.mjs"
   },
   "dependencies": {
     "mariadb": "^3.5.5"
