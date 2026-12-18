@@ -43,3 +43,9 @@ part · closest component · USE / MODIFY / BUILD · why
 - a move only from the status it was read in (in-memory store) · the app's own live stores (`WHERE status = ?`) · USE · same guard, no new part
 - whole-number input (passenger count, part quantity) · data/item-list-intake-script 1.0.1 (quantities never guessed) · BUILD (5 lines, `src/numbers.mjs`) · no library part reads a count strictly in JavaScript; the money parsers in the catalogue read decimal amounts, not counts
 
+
+## Round 30 (18 Dec)
+- provider wiring · integrations/email-sms-messaging 1.11.0 (providers, smoke) + integrations/checked-message-sender 1.0.0 · USE · pinned in lib/, registered in src/providers.mjs, email path through checkedSender
+- client handover documents · rules/user-guide-template 2.4.0 client edition (clientAllowed) · USE · docs/guides/pack/pack-client.json
+- acceptance test script · rules/acceptance-test-script-template 1.1.0 · USE · made from the scenarios by scripts/acceptance-script.mjs
+- role walk data · ui/guide-steps-test-runner 1.3.0 (role map, hooks as data) · USE · tests/e2e/walk/role-map.json; walk files blocked by a library gap (flip-only roles)
