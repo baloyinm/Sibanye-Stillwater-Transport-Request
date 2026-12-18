@@ -18,14 +18,21 @@
       "note": "compiled from TypeScript, logic unchanged"
     },
     "integrations/email-sms-messaging": {
-      "version": "1.6.0",
+      "version": "1.11.0",
       "file": "lib/email-sms-messaging/",
-      "note": "delivery-mode and types, compiled from TypeScript"
+      "note": "delivery-mode.js, providers.js, smoke.js from the library plain build (tools/build-plain-js.mjs); resend.js stripped with mode transform (constructor parameter properties); types.js from 1.6.0",
+      "library_commit": "b1ecc5f"
     },
     "email/document-style-kit": {
       "version": "1.18.0",
       "file": "lib/document-style-kit/",
       "note": "source copied unchanged, run by Node type stripping"
+    },
+    "integrations/checked-message-sender": {
+      "version": "1.0.0",
+      "file": "lib/checked-message-sender/checkedSender.js",
+      "note": "types stripped, imports pointed at lib/message-channels-kit and lib/email-sms-messaging",
+      "library_commit": "b1ecc5f"
     }
   }
 }

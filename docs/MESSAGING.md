@@ -32,9 +32,26 @@ Three parts, from the inside out. Nothing in this file needs a provider key, and
   settings), checked (`assertMessageOk`), then passed through the delivery mode of `integrations/email-sms-messaging`:
   `COMMS_MODE` = `off` | `redirect` (default: test inbox `COMMS_REDIRECT_EMAIL` and test number `COMMS_REDIRECT_PHONE`
   only; blocked when they are empty) | `allowlist` | `live` (refused unless `COMMS_ENVIRONMENT=production`).
+- Email goes through `integrations/checked-message-sender` 1.0.0 (build once, check, then the delivery mode decides). A
+  message that fails the check (an ID number, a password, an unsafe link) never reaches the provider. SMS keeps the
+  delivery-mode guard; the whole bundle is checked before either channel is sent.
 - **Provider slot** (`src/providers.mjs`): `EMAIL_PROVIDER` and `SMS_PROVIDER`, default `none`, which records the message
   and sends nothing. The message log (Reports, Messages sent) labels those as "Test: not sent (no provider connected)".
-  Any other name stops the app at start-up until that provider is wired in.
+  Wired in ready from the library (18 Dec, `integrations/email-sms-messaging` 1.11.0), none of them chosen:
+
+  | Setting | Provider | Reads (names only; values live in the host's secret settings, never in the repo) |
+  |---|---|---|
+  | `EMAIL_PROVIDER=resend` | Resend | `RESEND_API_KEY`, `EMAIL_FROM` (a verified sender) |
+  | `SMS_PROVIDER=twilio` | Twilio | `TWILIO_ACCOUNT_SID`, `TWILIO_API_KEY_SID` + `TWILIO_API_KEY_SECRET` (or `TWILIO_AUTH_TOKEN`), `SMS_FROM` |
+  | `SMS_PROVIDER=clickatell` | Clickatell | `CLICKATELL_API_KEY`, `SMS_FROM` (optional) |
+  | `SMS_PROVIDER=bulksms` | BulkSMS | `BULKSMS_TOKEN` (`id:secret`), `SMS_FROM` (optional) |
+
+  SMS numbers on file are local; `SMS_COUNTRY_CODE` (default 27) makes them full numbers, and a number that cannot be
+  made full is not sent. A chosen provider with a setting missing only records. Any other name stops the app at start-up.
+- **Smoke** (`npm run comms:smoke`): says per channel what would happen and sends nothing. With `--send` it sends one
+  test message per channel through the delivery mode (redirect: test inbox and test number only). Live needs
+  `--allow-live` and your own `--to-email` / `--to-sms`, and is refused outside production. The report never prints an
+  address, number, key or message body; exit 1 means PROBLEM.
 
 ## Owner decisions (PLAN.md Q5)
 1. Which email provider and which SMS provider (or none). Each has a monthly cost and needs an account in the client's
@@ -42,7 +59,14 @@ Three parts, from the inside out. Nothing in this file needs a provider key, and
 2. Which steps should send email or SMS, not only an in-app notice (today: every notice when `NOTIFY=messages`).
 3. Whether trip messages may be read by every controller and supervisor (today) or only the one handling the trip.
 
-## Wiring a provider after the owner has chosen
+## Switching a provider on after the owner has chosen (owner step)
+1. Open the provider account (in the client's name or ours), put its settings from the table above in the host's secret
+   settings, set `EMAIL_PROVIDER` / `SMS_PROVIDER`, keep `COMMS_MODE=redirect` with the test inbox and number set.
+2. `npm run comms:smoke` (plan), then `npm run comms:smoke -- --send`: both lines must say SENT, and the test inbox and
+   phone must get the message. Take the four messaging screenshots then (see docs/guides/pack/walk).
+3. Follow the library's `SWITCH-OVER.md`: `allowlist` with the pilot's own addresses, then `live` on the owner's yes.
+
+## Adding a provider that is not in the table
 1. In `src/providers.mjs`, `registerProvider('email' | 'sms', '<name>', (env) => ...)`. The maker reads its key from the
    environment, never from the repo, and returns `null` when the key is missing (the app then only records). Its
    `send(m)` never throws and answers `{ status: 'sent' | 'failed' | 'not_configured', providerId?, error? }`. Port the
