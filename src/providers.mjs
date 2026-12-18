@@ -9,8 +9,8 @@
 // (never from this file), returns null when that key is missing, and returns { name, async send(m) } where send never throws
 // and answers { status: 'sent' | 'failed' | 'not_configured', providerId?, error? }. Then follow docs/MESSAGING.md.
 
-import { ResendEmailSender } from '../lib/email-sms-messaging/resend.js';
-import { twilioFromEnv, ClickatellSmsSender, BulkSmsSender, normalizePhone } from '../lib/email-sms-messaging/providers.js';
+import { ResendEmailSender } from '../lib/integrations/email-sms-messaging/js/resend.js';
+import { twilioFromEnv, ClickatellSmsSender, BulkSmsSender, normalizePhone } from '../lib/integrations/email-sms-messaging/js/providers.js';
 
 export const RECORDED = 'recorded-not-sent';
 const recorder = (channel) => ({ name: `${channel}-recorder`, async send() { return { status: 'sent', providerId: RECORDED }; } });

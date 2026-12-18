@@ -8,7 +8,7 @@ import { createLiveStore } from '../src/live-store.mjs';
 import { createApp } from '../src/app.mjs';
 import { loadSettings } from '../src/settings.mjs';
 import { dueForAnonymising } from '../src/retention.mjs';
-import { hashPassword } from '../lib/auth_guard.mjs';
+import { hashPassword } from '../lib/data/php-session-auth-guard/node/auth_guard.mjs';
 
 const E = process.env; const run = E.LIVE_TEST_DB && (E.LIVE_TEST_SOCKET || E.LIVE_TEST_HOST);
 const T = { skip: run ? false : 'set LIVE_TEST_DB and LIVE_TEST_SOCKET or LIVE_TEST_HOST to run' };

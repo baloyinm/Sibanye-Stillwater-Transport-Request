@@ -1,8 +1,8 @@
 // Documents: the trip sheet (print HTML) built with email/document-style-kit from the Org settings. No names, numbers or colours here.
 // Real text, real tables, tagged semantic HTML; the browser prints it to PDF. See docs/DOCUMENT-INVENTORY.md.
 import { readFileSync } from 'node:fs';
-import { buildJobCard } from '../lib/document-style-kit/builders/ops.ts';
-import { renderHtml } from '../lib/document-style-kit/html.ts';
+import { buildJobCard } from '../lib/email/document-style-kit/src/builders/ops.ts';
+import { renderHtml } from '../lib/email/document-style-kit/src/html.ts';
 import { LABELS } from './workflow.mjs';
 import { appTimeZone, zonedToday } from './zone-time.mjs';
 

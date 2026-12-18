@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds the role walk for ui/guide-steps-test-runner 1.3.0 (vendored in lib/guide-steps-test-runner) from the
+// Builds the role walk for ui/guide-steps-test-runner 1.5.0 (copied unchanged to lib/ui/guide-steps-test-runner) from the
 // documentation pack, with no browser:
 //   docs/guides/pack/scenarios  ->  tests/e2e/walk/role-map.json  (task -> role, demo cards, hooks as plain data)
 //   walk-check --from-map        ->  tests/e2e/walk/role-walk.json (default server) and role-walk-two.json (two-step server)
@@ -15,7 +15,7 @@ import { spawnSync } from 'node:child_process';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PACK = join(ROOT, 'docs/guides/pack');
 const WALK = join(ROOT, 'tests/e2e/walk');
-const CHECK = join(ROOT, 'lib/guide-steps-test-runner/walk-check.mjs');
+const CHECK = join(ROOT, 'lib/ui/guide-steps-test-runner/walk-check.mjs');
 const TWO_STEP = ['G-04']; // needs APPROVAL_CHAIN=two and DRIVER_ACCEPT=accept (second server)
 const LOCAL_ONLY = ['G-06']; // trip messages: work on the local server; on the hosted demo only after 003 is applied
 
@@ -48,8 +48,8 @@ function fromMap(tasks, map) {
   writeFileSync(m, json({ ...map, roles: keep(map.roles), hooks: { ...map.hooks, act: keep(map.hooks.act), roleFlip: keep(map.hooks.roleFlip) } }));
   const r = spawnSync(process.execPath, [CHECK, '--from-map', t, m, '--out', o], { encoding: 'utf8' });
   const problems = (r.stdout + r.stderr).split('\n').filter((l) => l.startsWith('PROBLEM'));
-  // Library gap (ui/guide-steps-test-runner 1.3.0): a roleFlip may only name a role that has a task of its own, and the
-  // driver and supervisor only ever act part-way through a trip. Those lines are reported as BLOCKED, never hidden.
+  // Since ui/guide-steps-test-runner 1.5.0 a roleFlip may name a role with no task of its own (the driver only acts part-way
+  // through a trip), so nothing should be blocked. Any such line is still reported as BLOCKED, never hidden.
   const blocked = problems.filter((l) => / is not a role of this walk$/.test(l));
   if (problems.length > blocked.length || (r.status !== 0 && !blocked.length)) throw new Error('walk-check --from-map: ' + r.stdout + r.stderr);
   if (blocked.length) return { blocked };
@@ -79,7 +79,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   } else for (const [f, o] of Object.entries(files)) writeFileSync(join(WALK, f), json(o));
   if (blocked.length) {
     console.log(blocked.join('\n'));
-    console.log('role walk: role map written; walk files NOT made until the library runner takes flip-only roles. Browser runner meanwhile: npm run guide:walk (tests/e2e/guide-walk.py, all four roles).');
+    console.log('role walk: role map written; walk files NOT made (the walk checker refused a flip-only role). Browser runner meanwhile: npm run guide:walk (tests/e2e/guide-walk.py, all four roles).');
     process.exit(0);
   }
   for (const f of ['role-walk.json', 'role-walk-two.json']) {

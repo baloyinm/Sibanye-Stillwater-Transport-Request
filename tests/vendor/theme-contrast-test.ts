@@ -20,10 +20,11 @@ export function ruleBody(css: string, selector: string, from = 0): string {
   throw new Error(`unclosed rule: ${selector}`);
 }
 
-/** `--name: value;` declarations in a rule body. */
+/** `--name: value;` declarations in a rule body. 1.2.0: the last one may end without a semicolon, as in minified CSS. */
 export function declarations(body: string): Record<string, string> {
   const out: Record<string, string> = {};
-  for (const m of body.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) out[m[1]] = m[2].trim();
+  const text = body.trim().endsWith(";") ? body : body + ";";
+  for (const m of text.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) out[m[1]] = m[2].trim();
   return out;
 }
 
@@ -58,11 +59,11 @@ export function makeResolver(vars: Record<string, string>): (nameOrExpr: string)
     const e = expr.trim();
     if (e.startsWith("#")) return parseHex(e);
     if (NAMED[e]) return NAMED[e];
-    const v = e.match(/^var\((--[\w-]+)\)$/);
+    const v = e.match(/^var\((--[\w-]+)(?:\s*,\s*([\s\S]+))?\)$/);   // 1.1.0: var(--x, fallback) uses the fallback when --x is not defined
     if (v) {
       const name = v[1];
       if (seen.includes(name)) throw new Error(`cycle at ${name}`);
-      const raw = vars[name];
+      const raw = vars[name] ?? v[2];
       if (raw === undefined) throw new Error(`undefined token ${name}`);
       return colour(raw, [...seen, name]);
     }
@@ -116,4 +117,17 @@ export function failingPairs(get: (n: string) => string, pairs: readonly Pair[])
 /** Text pairs (4.5:1) of every text token on every background token: a handy starting set. */
 export function textOnBackgrounds(texts: readonly string[], backgrounds: readonly string[]): Pair[] {
   return backgrounds.flatMap((bg) => texts.map((fg) => ({ name: `${fg} on ${bg}`, fg, bg })));
+}
+
+/**
+ * 1.2.0: can a brand accent be seen on every background it is drawn on? For a white-label build: a focus ring, a link border or a
+ * chart line in the brand colour needs `min` (3:1, WCAG non-text contrast) on each background. `backgrounds` are colours or tokens
+ * resolved by `get`. Returns null when it passes, else a plain sentence naming the worst background, for the build log.
+ */
+export function accentProblem(accent: string, backgrounds: readonly string[], get: (n: string) => string = (n) => n, min = 3,
+                              label = "accent"): string | null {
+  if (!/^#[0-9a-fA-F]{6}$/.test(accent)) return `The ${label} ${accent} is not a #rrggbb colour.`;
+  const worst = backgrounds.map((b) => ({ bg: get(b), r: contrastRatio(accent, get(b)) })).sort((a, b) => a.r - b.r)[0];
+  if (!worst || worst.r >= min) return null;
+  return `The ${label} ${accent} is too hard to see: ${worst.r.toFixed(2)}:1 on ${worst.bg}, it needs ${min}:1. Choose a ${contrastRatio(worst.bg, "#000000") < contrastRatio(worst.bg, "#ffffff") ? "lighter" : "darker"} colour.`;
 }

@@ -4,7 +4,7 @@
 // security is the lock. No service-role key is used. Settings come from the environment, never from this repo:
 //   SUPABASE_URL, SUPABASE_ANON_KEY (the publishable key), TRANSPORT_SERVER_EMAIL, TRANSPORT_SERVER_PASSWORD.
 import { randomUUID } from 'node:crypto';
-import { distanceKm } from '../lib/geo_distance.mjs';
+import { distanceKm } from '../lib/business/geo-distance-rule/geoDistance.mjs';
 import { BUSY, rideScope } from './workflow.mjs';
 
 // The demo accounts are rows in transport_users (see database/supabase/demo_seed.sql). Their shared password is the host setting DEMO_LOGIN_PASSWORD, never in code.

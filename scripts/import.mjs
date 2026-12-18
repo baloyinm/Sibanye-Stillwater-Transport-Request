@@ -4,7 +4,7 @@
 // Default file: data/import/people.csv (kept out of git). Real data never goes in git; see MIGRATION.md.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { randomBytes, randomUUID } from 'node:crypto';
-import { hashPassword } from '../lib/auth_guard.mjs';
+import { hashPassword } from '../lib/data/php-session-auth-guard/node/auth_guard.mjs';
 
 export function parseCsv(text) {
   const rows = []; let row = [], f = '', q = false;

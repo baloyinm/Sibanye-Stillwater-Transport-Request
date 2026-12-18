@@ -2,7 +2,7 @@
 // Tables: database/schema.mariadb.sql then database/002_request_workflow.sql.
 import mariadb from 'mariadb';
 import { randomUUID } from 'node:crypto';
-import { distanceKm } from '../lib/geo_distance.mjs';
+import { distanceKm } from '../lib/business/geo-distance-rule/geoDistance.mjs';
 import { BUSY, rideScope } from './workflow.mjs';
 const BUSY_SQL = BUSY.map((x) => `'${x}'`).join(',');
 

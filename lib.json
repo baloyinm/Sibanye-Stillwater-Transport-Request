@@ -1,44 +1,50 @@
 {
-  "note": "Pinned copies of library components (Re-usable-Component). Do not edit here; change the component in the library.",
+  "note": "Pinned copies of library components (Re-usable-Component), in the library's own folder layout under lib/ so they are byte-identical (lib/HAND-COPIES.txt, tests/vendor-copies.test.mjs). Do not edit here; change the component in the library.",
   "components": {
     "data/php-session-auth-guard": {
       "version": "1.1.0",
-      "file": "lib/auth_guard.mjs",
-      "library_commit": "ed556b6"
+      "file": "lib/data/php-session-auth-guard/node/auth_guard.mjs",
+      "library_commit": "87d80c5"
     },
     "business/geo-distance-rule": {
-      "version": "1.0.0",
-      "file": "lib/geo_distance.mjs",
-      "note": "plain JavaScript port of geoDistance.ts",
-      "library_commit": "ed556b6"
+      "version": "1.1.0",
+      "file": "lib/business/geo-distance-rule/geoDistance.mjs",
+      "note": "the library's own plain-JS build (was a port of 1.0.0)",
+      "library_commit": "87d80c5"
     },
     "email/message-channels-kit": {
-      "version": "1.2.0",
-      "file": "lib/message-channels-kit/",
-      "note": "compiled from TypeScript, logic unchanged"
+      "version": "1.3.0",
+      "file": "lib/email/message-channels-kit/js/",
+      "note": "the library's plain-JS build",
+      "library_commit": "87d80c5"
     },
     "integrations/email-sms-messaging": {
-      "version": "1.11.0",
-      "file": "lib/email-sms-messaging/",
-      "note": "delivery-mode.js, providers.js, smoke.js from the library plain build (tools/build-plain-js.mjs); resend.js stripped with mode transform (constructor parameter properties); types.js from 1.6.0",
-      "library_commit": "b1ecc5f"
+      "version": "1.13.0",
+      "file": "lib/integrations/email-sms-messaging/js/",
+      "note": "the library's plain-JS build (delivery-mode, providers, resend, smoke, log-only, sms, whatsapp)",
+      "library_commit": "87d80c5"
     },
     "email/document-style-kit": {
-      "version": "1.18.0",
-      "file": "lib/document-style-kit/",
-      "note": "source copied unchanged, run by Node type stripping"
+      "version": "1.21.0",
+      "file": "lib/email/document-style-kit/src/",
+      "note": "the source files the job card needs, run by Node type stripping",
+      "library_commit": "87d80c5"
     },
     "integrations/checked-message-sender": {
-      "version": "1.0.0",
-      "file": "lib/checked-message-sender/checkedSender.js",
-      "note": "types stripped, imports pointed at lib/message-channels-kit and lib/email-sms-messaging",
-      "library_commit": "b1ecc5f"
+      "version": "1.3.0",
+      "file": "lib/integrations/checked-message-sender/js/checkedSender.js",
+      "note": "the library's plain-JS build",
+      "library_commit": "87d80c5"
     },
     "ui/guide-steps-test-runner": {
-      "version": "1.3.0",
-      "file": "lib/guide-steps-test-runner/",
-      "note": "walk-check.mjs, role-walk-core.mjs, role-walk.ts, guide-steps.ts and schemas copied unchanged",
-      "library_commit": "b1ecc5f"
+      "version": "1.5.0",
+      "file": "lib/ui/guide-steps-test-runner/",
+      "library_commit": "87d80c5"
+    },
+    "ui/theme-contrast-test": {
+      "version": "1.2.0",
+      "file": "tests/vendor/theme-contrast-test.ts",
+      "library_commit": "87d80c5"
     }
   }
 }

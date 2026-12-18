@@ -1,6 +1,6 @@
 // Request handling: pure functions of (store, request). server.mjs only wires them to HTTP.
-import * as guard from '../lib/auth_guard.mjs';
-import { distanceKm } from '../lib/geo_distance.mjs';
+import * as guard from '../lib/data/php-session-auth-guard/node/auth_guard.mjs';
+import { distanceKm } from '../lib/business/geo-distance-rule/geoDistance.mjs';
 import { inRange, summarise, toCsv } from './reports.mjs';
 import { LABELS, allowedActions, validateNewRide, buildActions, workOrder, canSeeRide as canSee, dutyConflict } from './workflow.mjs';
 import { loadSettings, publicSettings } from './settings.mjs';

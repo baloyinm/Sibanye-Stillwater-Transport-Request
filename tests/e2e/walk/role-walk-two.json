@@ -1,0 +1,104 @@
+{
+ "walk": "TripDesk role walk",
+ "signIn": {
+  "method": "demo-card",
+  "route": "/"
+ },
+ "shotLayout": "flat",
+ "roles": [
+  {
+   "role": "requester",
+   "card": "Demo Requester One",
+   "landsOn": "/",
+   "tasks": [
+    {
+     "id": "G-04",
+     "title": "S-04 Two-step approval and driver accept",
+     "route": "/",
+     "inDemo": true,
+     "steps": [
+      {
+       "n": 1,
+       "action": "Click Request a trip, fill it in and click Send request",
+       "label": "Send request",
+       "expect": "The trip shows 'Waiting for approval'",
+       "shot": "G-04-1.png"
+      },
+      {
+       "n": 2,
+       "action": "Open the trip and click Endorse trip",
+       "label": "Endorse trip",
+       "expect": "The trip shows 'Endorsed, waiting for the controller'",
+       "shot": "G-04-2.png"
+      },
+      {
+       "n": 3,
+       "action": "Click Approve trip",
+       "label": "Approve trip",
+       "expect": "The trip shows 'Approved, needs a driver'",
+       "shot": "G-04-3.png"
+      },
+      {
+       "n": 4,
+       "action": "Click Assign a driver",
+       "label": "Assign a driver",
+       "expect": "The trip shows 'Offered to the driver'",
+       "shot": "G-04-4.png"
+      },
+      {
+       "n": 5,
+       "action": "Click Accept this trip",
+       "label": "Accept this trip",
+       "expect": "The trip shows 'Driver assigned'",
+       "shot": "G-04-5.png"
+      },
+      {
+       "n": 6,
+       "action": "Click Start the trip",
+       "label": "Start the trip",
+       "expect": "The trip shows 'On the way'",
+       "shot": "G-04-6.png"
+      },
+      {
+       "n": 7,
+       "action": "Click Mark trip complete",
+       "label": "Mark trip complete",
+       "expect": "The trip shows 'Completed'",
+       "shot": "G-04-7.png"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "role": "supervisor",
+   "card": "Demo Supervisor",
+   "landsOn": "/",
+   "tasks": []
+  },
+  {
+   "role": "controller",
+   "card": "Demo Controller",
+   "landsOn": "/",
+   "tasks": []
+  },
+  {
+   "role": "driver",
+   "card": "Demo Driver One",
+   "landsOn": "/",
+   "tasks": []
+  }
+ ],
+ "hooks": {
+  "act": {},
+  "roleFlip": {
+   "G-04/2": "supervisor",
+   "G-04/3": "controller",
+   "G-04/5": "driver"
+  },
+  "flipBy": {
+   "method": "sign-in"
+  },
+  "reason": "No vehicle is free"
+ }
+}

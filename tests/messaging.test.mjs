@@ -5,7 +5,7 @@ import { createApp } from '../src/app.mjs';
 import { loadSettings } from '../src/settings.mjs';
 import { loadOrg } from '../src/org.mjs';
 import { createMessenger } from '../src/messaging.mjs';
-import { templates, renderBundle, checkBundle } from '../lib/message-channels-kit/index.js';
+import { templates, renderBundle, checkBundle } from '../lib/email/message-channels-kit/js/index.js';
 
 const trip = { pickup_address: 'Demo Gate A', pickup_latitude: -26.52, pickup_longitude: 27.61, destination_address: 'Demo Shaft 1', destination_latitude: -26.5, destination_longitude: 27.65, vehicle_type: 'Sedan', passenger_count: 2, scheduled_at: new Date(Date.now() + 3600e3).toISOString() };
 const setup = async (env, extra = {}) => {

@@ -1,6 +1,6 @@
 // DEMO data store: in memory, fake people and places, lost on restart. Everything here is made up.
-import { hashPassword } from '../lib/auth_guard.mjs';
-import { distanceKm } from '../lib/geo_distance.mjs';
+import { hashPassword } from '../lib/data/php-session-auth-guard/node/auth_guard.mjs';
+import { distanceKm } from '../lib/business/geo-distance-rule/geoDistance.mjs';
 import { BUSY, rideScope } from './workflow.mjs';
 
 export const DEMO_PASSWORD = 'demo-password-001';   // made up; works only in demo mode
