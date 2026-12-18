@@ -119,3 +119,18 @@ An agent can stop at any moment (usage limit, credits, server restart). Work tha
 6. Never force-push, never reset away a wip branch. When tests are green and the task is finished, run `finish.sh` (it merges into main, deletes the wip branch and clears the resume note).
 7. Checkpointing does not need credits to decide: it is plain git. Do it even when you are nearly out of budget; it is the last thing to skip.
 <!-- agent-checkpoint:end -->
+
+## Reuse first
+
+Follow the **reuse-first-orchestration** skill for every build round.
+
+1. Before building anything, read `CATALOG.md` and `NAMING.md` in the shared component library (repo `baloyinm/Re-usable-Component`).
+2. List each gap as `part · closest component · USE / MODIFY / BUILD · why`.
+   - USE: a component already does the job; copy or import it unchanged.
+   - MODIFY: a component does most of it; change the library component, not a private copy.
+   - BUILD: nothing close exists.
+3. A part needed by more than one project is built once, as a generic library component, by one owner project. The other projects reuse it and do not build their own.
+4. Never two components for one job. If a similar one exists, extend it.
+5. Commit every new or changed part to the library with a README (header block per NAMING.md), a small working example and a `CATALOG.md` line. Name it `<area>/<subject>-<what-it-is>`.
+6. Build generically: no client or company names, amounts, IDs, passwords, keys or personal details in a component. Put them in settings.
+7. A part only this project needs stays in this project until a second project needs it.
