@@ -9,7 +9,7 @@ The TripDesk lets people on the sites ask for a vehicle, lets a controller appro
 4. The driver starts the trip, shares the vehicle position and completes it.
 5. Everyone sees the status and history. The controller reads reports.
 
-## What is real and what is demo
-All names, places and trips in this pack are made up. The app runs on demo data until the live database is set up and the people list is imported.
+## Practice data and live data
+All names, places and trips in this pack are made up. The practice site runs on made-up data; the live site uses the organisation's own people list once it is imported.
 
 > NOTE Ten business questions are answered by settings, not code. Each has a safe default (see the Administrator Guide).

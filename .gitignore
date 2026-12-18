@@ -21,3 +21,4 @@ out/
 
 # generated at build time on the demo deployment
 public/demo-people.json
+docs/guides/pack/out-client/

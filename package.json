@@ -14,7 +14,10 @@
     "import:check": "node scripts/import.mjs --check",
     "guide:walk": "python3 tests/e2e/guide-walk.py",
     "guide:build": "python3 $LIBRARY/rules/user-guide-template/pack/build_pack.py docs/guides/pack/pack.json --strict",
-    "comms:smoke": "node scripts/comms-smoke.mjs"
+    "comms:smoke": "node scripts/comms-smoke.mjs",
+    "guide:client:check": "python3 scripts/client-pack-check.py",
+    "guide:client": "python3 $LIBRARY/rules/user-guide-template/pack/build_pack.py docs/guides/pack/pack-client.json --strict",
+    "acceptance:script": "node scripts/acceptance-script.mjs"
   },
   "dependencies": {
     "mariadb": "^3.5.5"
