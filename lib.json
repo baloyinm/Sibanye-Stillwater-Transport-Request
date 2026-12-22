@@ -45,6 +45,12 @@
       "version": "1.2.0",
       "file": "tests/vendor/theme-contrast-test.ts",
       "library_commit": "f68026b"
+    },
+    "rules/acceptance-test-script-template": {
+      "version": "1.2.0",
+      "file": "lib/rules/acceptance-test-script-template/generate.mjs",
+      "note": "generator for docs/ACCEPTANCE-TEST-SCRIPT.md from the guide pack; settings in docs/acceptance-settings.json (replaced scripts/acceptance-script.mjs, the source of this generator)",
+      "library_commit": "f68026b"
     }
   }
 }

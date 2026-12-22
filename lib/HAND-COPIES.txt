@@ -37,3 +37,4 @@ a7a01c564eca44bf680f244a90c7d4f326197e94b1743dedbd4fc0b978d4c0f7 | lib/ui/guide-
 8fd23eb6bbb46e1955c87852b7d0516a89fba4bd6b70874602f25ccbb5a21e90 | lib/ui/guide-steps-test-runner/role-walk.ts | ui/guide-steps-test-runner 1.6.0 @ f68026b | ui/guide-steps-test-runner/role-walk.ts
 3f1cf14a09261a8ccbfa85b5a0c56a5b15521ce1db77f81ce5a4822b23e6cc18 | lib/ui/guide-steps-test-runner/walk-check.mjs | ui/guide-steps-test-runner 1.6.0 @ f68026b | ui/guide-steps-test-runner/walk-check.mjs
 5a842a34a7346c4d8b6a112f673f79265d3662df55426dfe53a3ce74c6715ee6 | tests/vendor/theme-contrast-test.ts | ui/theme-contrast-test 1.2.0 @ f68026b | ui/theme-contrast-test/src/theme-contrast-test.ts
+2c77e26b2ba8a570b266dec60b3cc8a7c310a24b4c3361a073cd1bbdbe5d4d42 | lib/rules/acceptance-test-script-template/generate.mjs | rules/acceptance-test-script-template 1.2.0 @ f68026b | rules/acceptance-test-script-template/generate.mjs

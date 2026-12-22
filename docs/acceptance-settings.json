@@ -1,0 +1,60 @@
+{
+ "product": "TripDesk",
+ "intro": "Run on the practice site after the practice data has been put back (the administrator runs the practice reset), with the build named in the sign-off. About 60 minutes for one tester. Every name and trip is made up.",
+ "safety": [
+  {
+   "do": "Sign in as Demo Requester One. Open a trip asked for by someone else by its link.",
+   "expect": "The app says \"That trip was not found\". Nothing about the trip is shown.",
+   "test": "tests/app.test.mjs"
+  },
+  {
+   "do": "A requester who is also a controller opens their own waiting trip.",
+   "expect": "No Approve trip button. Approving through the app is refused.",
+   "test": "tests/approval-sweep.test.mjs"
+  },
+  {
+   "do": "With two-step approval on, the supervisor who endorsed a trip tries to approve it too.",
+   "expect": "Refused: the person who endorsed cannot also approve.",
+   "test": "tests/approval-sweep.test.mjs"
+  },
+  {
+   "do": "The controller presses Assign a driver twice quickly, or assigns one driver to two trips at once.",
+   "expect": "One assignment is kept; the second is refused. A driver has at most one live trip.",
+   "test": "tests/approval-sweep.test.mjs"
+  },
+  {
+   "do": "Sign in as Demo Driver One. Look for trips not assigned to you.",
+   "expect": "Only your own trips are listed; another driver's trip cannot be started.",
+   "test": "tests/app.test.mjs"
+  },
+  {
+   "do": "A person not on a trip opens its Messages.",
+   "expect": "The trip and its messages are not shown.",
+   "test": "tests/trip-messages.test.mjs"
+  },
+  {
+   "do": "With messages on, check where an email or SMS went (Reports > Messages sent).",
+   "expect": "Each line says test inbox or \"not sent (no provider connected)\". Nothing reached a real person.",
+   "test": "tests/messaging.test.mjs, tests/providers.test.mjs"
+  }
+ ],
+ "coverage": [
+  {
+   "suite": "Unit and API",
+   "command": "npm test",
+   "result": "Record counts and date at each run"
+  },
+  {
+   "suite": "Messaging smoke",
+   "command": "npm run comms:smoke",
+   "result": "Plan only until a provider is chosen"
+  },
+  {
+   "suite": "Guide walk (browser)",
+   "command": "npm run guide:walk",
+   "result": "NOT RUN until a browser run is booked"
+  }
+ ],
+ "notCovered": "real email and SMS delivery (no provider chosen), the live database with real people, phones in the field, the Information Officer's privacy review.",
+ "includeNotInDemo": true
+}

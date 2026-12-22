@@ -1,13 +1,16 @@
 // Client handover pack (18 Dec): the acceptance script is made from the guide scenarios and the client edition passes the
-// client word check (rules/user-guide-template 2.4.0 client edition, rules/acceptance-test-script-template 1.1.0).
+// client word check (rules/user-guide-template 2.4.0 client edition; the script by rules/acceptance-test-script-template 1.2.0 generate.mjs, settings in docs/acceptance-settings.json).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { buildScript, SAFETY } from '../scripts/acceptance-script.mjs';
+import { buildScript, readPack, settingsProblems } from '../lib/rules/acceptance-test-script-template/generate.mjs';
+const SETTINGS = JSON.parse(readFileSync('docs/acceptance-settings.json', 'utf8'));
+const SAFETY = SETTINGS.safety.map((r) => [r.do, r.expect, r.test]);
 
 test('the acceptance test script is up to date with the guide scenarios and covers every scenario and safety check', () => {
-  const text = buildScript();
+  assert.deepEqual(settingsProblems(SETTINGS), []);
+  const text = buildScript(readPack('docs/guides/pack'), SETTINGS);
   assert.equal(readFileSync('docs/ACCEPTANCE-TEST-SCRIPT.md', 'utf8'), text, 'run npm run acceptance:script');
   for (const id of ['S-01', 'S-02', 'S-03', 'S-04', 'S-05', 'S-06']) assert.match(text, new RegExp(`## ${id} `));
   assert.equal((text.match(/^\| S\d+ \|/gm) ?? []).length, SAFETY.length);
