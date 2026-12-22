@@ -4,47 +4,47 @@
     "data/php-session-auth-guard": {
       "version": "1.1.0",
       "file": "lib/data/php-session-auth-guard/node/auth_guard.mjs",
-      "library_commit": "87d80c5"
+      "library_commit": "f68026b"
     },
     "business/geo-distance-rule": {
       "version": "1.1.0",
       "file": "lib/business/geo-distance-rule/geoDistance.mjs",
       "note": "the library's own plain-JS build (was a port of 1.0.0)",
-      "library_commit": "87d80c5"
+      "library_commit": "f68026b"
     },
     "email/message-channels-kit": {
-      "version": "1.3.0",
+      "version": "1.3.1",
       "file": "lib/email/message-channels-kit/js/",
       "note": "the library's plain-JS build",
-      "library_commit": "87d80c5"
+      "library_commit": "f68026b"
     },
     "integrations/email-sms-messaging": {
-      "version": "1.13.0",
+      "version": "1.14.0",
       "file": "lib/integrations/email-sms-messaging/js/",
       "note": "the library's plain-JS build (delivery-mode, providers, resend, smoke, log-only, sms, whatsapp)",
-      "library_commit": "87d80c5"
+      "library_commit": "f68026b"
     },
     "email/document-style-kit": {
-      "version": "1.21.0",
+      "version": "1.22.0",
       "file": "lib/email/document-style-kit/src/",
       "note": "the source files the job card needs, run by Node type stripping",
-      "library_commit": "87d80c5"
+      "library_commit": "f68026b"
     },
     "integrations/checked-message-sender": {
       "version": "1.3.0",
       "file": "lib/integrations/checked-message-sender/js/checkedSender.js",
       "note": "the library's plain-JS build",
-      "library_commit": "87d80c5"
+      "library_commit": "f68026b"
     },
     "ui/guide-steps-test-runner": {
-      "version": "1.5.0",
+      "version": "1.6.0",
       "file": "lib/ui/guide-steps-test-runner/",
-      "library_commit": "87d80c5"
+      "library_commit": "f68026b"
     },
     "ui/theme-contrast-test": {
       "version": "1.2.0",
       "file": "tests/vendor/theme-contrast-test.ts",
-      "library_commit": "87d80c5"
+      "library_commit": "f68026b"
     }
   }
 }

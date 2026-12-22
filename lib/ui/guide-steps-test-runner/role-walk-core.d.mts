@@ -18,7 +18,7 @@ export type SignInAction =
 export type HookAction = SignInAction | { signOut: true } | { select: string; value: string } | { choose: string; value: string } | { fill: string; value: string } | { fail: string };
 export type RoleMap = { walk?: string; roles: Record<string, string>; cards?: Record<string, string>; signIn?: RoleWalkSignIn; roleOrder?: string[];
   roleSettings?: Record<string, Partial<Omit<WalkRole, "role" | "tasks">>>; expectOverrides?: Record<string, string[]>; hooks?: WalkHooks; shotLayout?: "flat" | "by-role" };
-export type ShotJob = { task: string; role: string; step: number; file: string; profile: string };
+export type ShotJob = { task: string; role: string; /** 1.6.0: the role that acts at this step (after a hooks.roleFlip) */ actingRole: string; step: number; file: string; profile: string };
 export type RoleSummary = { pass: number; fail: number; skip: number; notRun: number; failed: string[] };
 
 export function checkRoleWalk(walk: unknown): string[];
@@ -39,3 +39,7 @@ export function checkRoleMap(map: unknown): string[];
 export function walkFromRoleMap(guideTasks: GuideTask[], map: RoleMap, opts?: { name?: string }): { walk: RoleWalk | null; unassigned: string[]; problems: string[] };
 export function shotPlan(walk: RoleWalk, opts?: { profiles?: { name: string }[]; expectedShots?: string[]; have?: { playwright: boolean; browser: boolean } }): { jobs: ShotJob[]; problems: string[]; notRun: string[] };
 export function routeWithId(route: string, currentUrl: string): { ok: true; route: string } | { ok: false; problem: string };
+export type DemoSet = { demos: { slug: string; origin: string; walk: RoleWalk }[]; profiles?: { name: string; [k: string]: unknown }[] };
+export type DemoJob = { slug: string; origin: string; walk: RoleWalk; shots: number };
+export function demoSetJobs(set: DemoSet, opts?: { only?: string[] | null }): { jobs: DemoJob[]; skipped: { slug: string; why: string }[]; problems: string[] };
+export function demoJobFiles(job: DemoJob, opts: { runner: string; profiles?: unknown[]; shotOptions?: Record<string, unknown> }): Record<"role-walk.json" | "walk.spec.ts" | "playwright.config.ts", string>;
