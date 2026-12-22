@@ -134,3 +134,12 @@ Follow the **reuse-first-orchestration** skill for every build round.
 5. Commit every new or changed part to the library with a README (header block per NAMING.md), a small working example and a `CATALOG.md` line. Name it `<area>/<subject>-<what-it-is>`.
 6. Build generically: no client or company names, amounts, IDs, passwords, keys or personal details in a component. Put them in settings.
 7. A part only this project needs stays in this project until a second project needs it.
+
+## Use connected plugins first
+
+Before building or scraping anything, check whether a connected plugin or connector already does the job, and use it where it fits:
+- Market data, share prices, company financials and filings: the Financial Datasets connector.
+- Mail, calendar, files: the connected Microsoft 365, Gmail, Google Calendar and Google Drive connectors.
+- Hosting, databases, code: the Vercel, Supabase and GitHub connectors.
+- Anything else: search the connected plugins first.
+Only build your own when no connected plugin or connector covers it, and say why in the plan's reuse check (`part · plugin or component · USE / MODIFY / BUILD · why`). Never put keys or account details in code; use settings.
