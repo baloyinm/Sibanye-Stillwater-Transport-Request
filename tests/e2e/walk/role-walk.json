@@ -1,0 +1,240 @@
+{
+ "walk": "TripDesk role walk",
+ "signIn": {
+  "method": "demo-card",
+  "route": "/"
+ },
+ "shotLayout": "flat",
+ "roles": [
+  {
+   "role": "requester",
+   "card": "Demo Requester One",
+   "landsOn": "/",
+   "tasks": [
+    {
+     "id": "G-01",
+     "title": "S-01 Ask for a trip and complete it",
+     "route": "/",
+     "inDemo": true,
+     "steps": [
+      {
+       "n": 1,
+       "action": "Click Request a trip",
+       "label": "Request a trip",
+       "expect": "The form 'Request a trip' opens",
+       "shot": "G-01-1.png"
+      },
+      {
+       "n": 2,
+       "action": "Choose the places, the vehicle and passengers, then click Send request",
+       "label": "Send request",
+       "expect": "The trip shows 'Waiting for approval'",
+       "shot": "G-01-2.png"
+      },
+      {
+       "n": 3,
+       "action": "Open the trip and click Approve trip",
+       "label": "Approve trip",
+       "expect": "The trip shows 'Approved, needs a driver'",
+       "shot": "G-01-3.png"
+      },
+      {
+       "n": 4,
+       "action": "Choose the nearest free driver and click Assign a driver",
+       "label": "Assign a driver",
+       "expect": "The trip shows 'Driver assigned'",
+       "shot": "G-01-4.png"
+      },
+      {
+       "n": 5,
+       "action": "Open the trip and click Start the trip",
+       "label": "Start the trip",
+       "expect": "The trip shows 'On the way'",
+       "shot": "G-01-5.png"
+      },
+      {
+       "n": 6,
+       "action": "Click Mark trip complete",
+       "label": "Mark trip complete",
+       "expect": "The trip shows 'Completed'",
+       "shot": "G-01-6.png"
+      }
+     ]
+    },
+    {
+     "id": "G-02",
+     "title": "S-02 Reject a trip with a reason",
+     "route": "/",
+     "inDemo": true,
+     "steps": [
+      {
+       "n": 1,
+       "action": "Click Request a trip, fill it in and click Send request",
+       "label": "Send request",
+       "expect": "The trip shows 'Waiting for approval'",
+       "shot": "G-02-1.png"
+      },
+      {
+       "n": 2,
+       "action": "Open the trip, type a reason and click Reject trip",
+       "label": "Reject trip",
+       "expect": "The trip shows 'Rejected'",
+       "shot": "G-02-2.png"
+      },
+      {
+       "n": 3,
+       "action": "Open the trip to read the reason",
+       "label": null,
+       "expect": "The reason 'No vehicle is free' is shown",
+       "shot": "G-02-3.png"
+      }
+     ]
+    },
+    {
+     "id": "G-05",
+     "title": "S-05 Print the trip sheet and find the user guide",
+     "route": "/",
+     "inDemo": true,
+     "steps": [
+      {
+       "n": 1,
+       "action": "Click Request a trip",
+       "label": "Request a trip",
+       "expect": "The form 'Request a trip' opens",
+       "shot": "G-05-1.png"
+      },
+      {
+       "n": 2,
+       "action": "Click Send request",
+       "label": "Send request",
+       "expect": "The 'Next step' box is shown",
+       "shot": "G-05-2.png"
+      },
+      {
+       "n": 3,
+       "action": "Find the Print trip sheet button under History",
+       "label": "Print trip sheet",
+       "expect": "The button 'Print trip sheet' is shown",
+       "shot": "G-05-3.png"
+      },
+      {
+       "n": 4,
+       "action": "Go back to My trips and click User guide",
+       "label": "User guide",
+       "expect": "The page 'User guide' opens",
+       "shot": "G-05-4.png"
+      }
+     ]
+    },
+    {
+     "id": "G-06",
+     "title": "S-06 Write to the people on a trip",
+     "route": null,
+     "inDemo": true,
+     "steps": [
+      {
+       "n": 1,
+       "action": "Click Open trip on a trip",
+       "label": null,
+       "expect": "The trip page with the 'Messages' card opens",
+       "shot": null
+      },
+      {
+       "n": 2,
+       "action": "Type a message in Write a message and click Send message",
+       "label": null,
+       "expect": "'Message sent. Told: the controller.' is shown and the message is in the list",
+       "shot": null
+      },
+      {
+       "n": 3,
+       "action": "On the trips page, click Open trip on the new notice",
+       "label": null,
+       "expect": "The trip opens with the requester's message under Messages",
+       "shot": null
+      },
+      {
+       "n": 4,
+       "action": "Type an answer and click Send message",
+       "label": null,
+       "expect": "'Message sent. Told: the requester.' is shown",
+       "shot": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "role": "controller",
+   "card": "Demo Controller",
+   "landsOn": "/",
+   "tasks": [
+    {
+     "id": "G-03",
+     "title": "S-03 Read reports and keep the places list",
+     "route": "/",
+     "inDemo": true,
+     "steps": [
+      {
+       "n": 1,
+       "action": "Click Reports",
+       "label": "Reports",
+       "expect": "The report 'By status' is shown",
+       "shot": "G-03-1.png"
+      },
+      {
+       "n": 2,
+       "action": "Click Back to trips, then Places",
+       "label": "Places",
+       "expect": "The page 'Places' opens",
+       "shot": "G-03-2.png"
+      },
+      {
+       "n": 3,
+       "action": "Type a name and map position and click Add place",
+       "label": "Add place",
+       "expect": "'Place added.' is shown",
+       "shot": "G-03-3.png"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "role": "driver",
+   "card": "Demo Driver One",
+   "landsOn": "/",
+   "tasks": []
+  }
+ ],
+ "hooks": {
+  "act": {
+   "G-02/2": {
+    "kind": "click-then-reason",
+    "target": "Reject trip",
+    "reasonLabel": "Reason for rejecting"
+   },
+   "G-06/2": {
+    "kind": "fill",
+    "target": "Write a message",
+    "value": "Please pick me up at the main gate."
+   },
+   "G-06/4": {
+    "kind": "fill",
+    "target": "Write a message",
+    "value": "Noted, the driver will wait at the main gate."
+   }
+  },
+  "roleFlip": {
+   "G-01/3": "controller",
+   "G-01/5": "driver",
+   "G-02/2": "controller",
+   "G-02/3": "requester",
+   "G-06/3": "controller"
+  },
+  "flipBy": {
+   "method": "sign-in"
+  },
+  "reason": "No vehicle is free"
+ }
+}

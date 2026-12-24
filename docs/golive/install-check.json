@@ -1,0 +1,12 @@
+{
+ "app_slug": "",
+ "table_schemas": ["public"],
+ "table_like": ["transport\\_%"],
+ "migrations_dir": "../../database/supabase",
+ "migrations_table": "supabase_migrations.schema_migrations",
+ "migrations_column": "name",
+ "migrations_key": "stem",
+ "migrations_like": "%transport%",
+ "demo_email_like": "",
+ "need_admin": false
+}

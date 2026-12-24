@@ -1,0 +1,6 @@
+## demo database migrations (database/supabase vs docs/golive/recorded-live.json)
+1 of 5 repo migration(s) recorded
+NOT RECORDED  002_demo_reset.sql
+NOT RECORDED  003_trip_messages.sql
+NOT RECORDED  004_one_busy_trip_per_driver.sql
+NOT RECORDED  demo_seed.sql

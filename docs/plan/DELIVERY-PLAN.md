@@ -1,6 +1,6 @@
 # Delivery plan (26 Nov 2026). Demo data only; nothing is deployed or sent.
 
-Status key: BUILT = in repo and proven by a test; NEW = built in this delivery; DECISION = needs Ntsakisi (PLAN.md questions); NOT BUILT.
+Status key: BUILT = in repo and proven by a test; NEW = built in this delivery; DECISION = needs the owner (PLAN.md questions); NOT BUILT.
 
 ## Processes and what each still needs
 | # | Process | Exists | Still needed | Acceptance test | Status |
@@ -20,7 +20,7 @@ Status key: BUILT = in repo and proven by a test; NEW = built in this delivery; 
 | P13 | Cost centre, approval chain, road distance, rotables, SMS/email, driver accept, geocoding | none | need answers to PLAN.md Q1 to Q10 | n/a | DECISION |
 | P14 | Live MariaDB store | written, one integration test | run test against a real MariaDB | tests/live-store.test.mjs (skipped without DB) | NOT VERIFIED |
 | P15 | User guide pack (13 documents, screenshots) | none | needs library pack build and walker | n/a | NOT BUILT (library access needed) |
-| P16 | Server hardening of the old PHP site | n/a | passwords and debug scripts on the live server | n/a | Ntsakisi on the server |
+| P16 | Server hardening of the old PHP site | n/a | passwords and debug scripts on the live server | n/a | the owner on the server |
 
 ## Reuse check
 | Part | Closest library component | Decision | Why |
@@ -30,7 +30,7 @@ Status key: BUILT = in repo and proven by a test; NEW = built in this delivery; 
 | Retention | none | BUILD, candidate component | LIBRARY-TODO.md |
 
 ## Delivery result (26 Nov 2026)
-P7, P8, P9, P10, P11 built and proven: `npm test` 17 pass, 0 fail, 1 skipped (live MariaDB test needs a database). Browser walk of Reports and Places at 390 and 1280 px passed. New screens have not been through the three UX gate checks (NOT RUN). Live store SQL for places and retention is NOT VERIFIED (no MariaDB here). Retention is never run automatically: `RETENTION_DAYS=730 node scripts/retention.mjs` is a dry run, `--apply` changes data; the period is Ntsakisi's decision (PLAN.md Q10).
+P7, P8, P9, P10, P11 built and proven: `npm test` 17 pass, 0 fail, 1 skipped (live MariaDB test needs a database). Browser walk of Reports and Places at 390 and 1280 px passed. New screens have not been through the three UX gate checks (NOT RUN). Live store SQL for places and retention is NOT VERIFIED (no MariaDB here). Retention is never run automatically: `RETENTION_DAYS=730 node scripts/retention.mjs` is a dry run, `--apply` changes data; the period is the owner's decision (PLAN.md Q10).
 
 ## Round 2 (26 Nov 2026): the ten questions, each behind a setting
 All settings are in `src/settings.mjs` and `.env.example`; defaults are the simple choice, so his answer is one line. Each is proven by `tests/settings.test.mjs` (demo store) and, for the data paths, by `tests/live-store.test.mjs` on a real MariaDB 10.11 (run locally with a socket: PASS), plus the browser walk `tests/e2e/ui-walk.py` (390 and 1280 px, light and dark, every setting on: PASS).

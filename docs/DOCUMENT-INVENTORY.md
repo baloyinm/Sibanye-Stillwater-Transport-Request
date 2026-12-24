@@ -18,4 +18,7 @@ Every document and message this project produces, its family and what builds it.
 |---|---|---|---|---|
 | Trip update (notification) | `email/message-channels-kit` 1.2.0 `notification` | email (every user), SMS (only a user with a phone number), in-app | every workflow step that tells the requester or driver (`src/app.mjs` notify) | `integrations/email-sms-messaging` 1.6.0 delivery mode, `COMMS_MODE` default `redirect` (test inbox only); blocked when no test inbox is set; `live` refused outside production; no provider is connected, the base sender only records |
 
+| New trip message (notification) | `email/message-channels-kit` `notification` | in-app notice; email and SMS as above with `NOTIFY=messages` | someone on a trip writes in its Messages card (`src/app.mjs` postTripMessage) | as above. The notice names the writer and the trip, **never the words** (they stay behind the sign-in, rule E3); provider slot `EMAIL_PROVIDER` / `SMS_PROVIDER` = `none` records only |
+| Trip message (in-app thread) | none (plain text on the trip page, escaped) | in-app only | the people on the trip | stored in `transport_trip_messages` / `trip_messages` (migrations 003 / 005, not applied); words blanked by retention |
+
 Checkers (`assertMessageOk`) run before every send and in `tests/messaging.test.mjs`. Controllers see the log of attempts (no bodies, no addresses) under Reports, "Messages sent". Marketing messages: none, so no opt-out link is needed. Setting: `NOTIFY=messages`.

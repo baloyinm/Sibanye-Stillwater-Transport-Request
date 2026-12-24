@@ -4,8 +4,8 @@
 // security is the lock. No service-role key is used. Settings come from the environment, never from this repo:
 //   SUPABASE_URL, SUPABASE_ANON_KEY (the publishable key), TRANSPORT_SERVER_EMAIL, TRANSPORT_SERVER_PASSWORD.
 import { randomUUID } from 'node:crypto';
-import { distanceKm } from '../lib/geo_distance.mjs';
-import { BUSY } from './workflow.mjs';
+import { distanceKm } from '../lib/business/geo-distance-rule/geoDistance.mjs';
+import { BUSY, rideScope } from './workflow.mjs';
 
 // The demo accounts are rows in transport_users (see database/supabase/demo_seed.sql). Their shared password is the host setting DEMO_LOGIN_PASSWORD, never in code.
 export const DEMO_ACCOUNTS = [
@@ -18,6 +18,9 @@ export const DEMO_ACCOUNTS = [
 ];
 const enc = encodeURIComponent;
 const full = (o) => (o ? `${o.name ?? ''} ${o.surname ?? ''}`.trim() : null);
+// PostgREST answers 404 (PGRST205) when a table is not in its schema cache, i.e. a migration has not been applied yet.
+const missingTable = (e) => e?.status === 404 || /PGRST205|42P01/.test(String(e?.message));
+const notSetUp = async (fn) => { try { return await fn(); } catch (e) { if (missingTable(e)) throw Object.assign(new Error('Trip messages are not set up on this server yet (apply database/supabase/003_trip_messages.sql).'), { code: 'NOT_SET_UP' }); throw e; } };
 const inList = (ids) => `in.(${ids.map((i) => `"${String(i).replace(/"/g, '')}"`).join(',')})`;
 
 export function createSupabaseStore(cfg, fetchFn = fetch) {
@@ -81,10 +84,14 @@ export function createSupabaseStore(cfg, fetchFn = fetch) {
       if (!ids.length) return 0;
       const r = await rest('PATCH', 'transport_rides', { query: `id=${enc(inList(ids))}&status=in.(completed,rejected,cancelled)`, body: { pickup_address: '[removed]', destination_address: '[removed]', purpose: null, rejection_reason: null, destination_latitude: null, destination_longitude: null, pickup_latitude: null, pickup_longitude: null, items: null, cost_centre: null }, prefer: 'return=representation' });
       await rest('PATCH', 'transport_ride_events', { query: `ride_id=${enc(inList(ids))}`, body: { note: null }, prefer: 'return=minimal' });
+      try { await rest('PATCH', 'transport_trip_messages', { query: `ride_id=${enc(inList(ids))}`, body: { text: '[removed]' }, prefer: 'return=minimal' }); }
+      catch (e) { if (!missingTable(e)) throw e; } // 003 not applied yet: there are no trip messages to blank
+      await rest('DELETE', 'transport_notices', { query: `ride_id=${enc(inList(ids))}`, prefer: 'return=minimal' }); // notices repeat the addresses
       return r.rows.length;
     },
     async listRides(user) {
-      const f = user.user_type === 'user' ? `&user_id=eq.${enc(user.id)}` : user.user_type === 'driver' ? `&driver_id=eq.${enc(user.id)}` : '';
+      const sc = rideScope(user); if (sc.none) return []; // closed by default: an unknown role lists nothing
+      const f = sc.user_id !== undefined ? `&user_id=eq.${enc(sc.user_id)}` : sc.driver_id !== undefined ? `&driver_id=eq.${enc(sc.driver_id)}` : '';
       return (await get('transport_rides', `${RIDE_SEL}${f}&order=created_at.desc&limit=500`)).map(shape);
     },
     async getRide(id) { return shape(await one('transport_rides', `${RIDE_SEL}&id=eq.${enc(id)}`)); },
@@ -119,7 +126,11 @@ export function createSupabaseStore(cfg, fetchFn = fetch) {
       if (action === 'complete') set.completed_at = now;
       if (action === 'cancel') set.cancelled_at = now;
       // the status in the filter makes the change atomic: if someone else moved the trip first, no row matches
-      const res = await rest('PATCH', 'transport_rides', { query: `id=eq.${enc(ride.id)}&status=eq.${enc(ride.status)}&select=id`, body: set, prefer: 'return=representation' });
+      // 004_one_busy_trip_per_driver.sql adds a unique index, so of two assigns of one driver at the same moment the
+      // database refuses the second (409, code 23505): that is the same "not free" answer, not a server error.
+      let res;
+      try { res = await rest('PATCH', 'transport_rides', { query: `id=eq.${enc(ride.id)}&status=eq.${enc(ride.status)}&select=id`, body: set, prefer: 'return=representation' }); }
+      catch (e) { if (e.status === 409 || /23505/.test(String(e.message))) throw conflict('That driver is not free.'); throw e; }
       if (res.rows.length !== 1) throw conflict('This trip was changed by someone else.');
       const note = extra.reason ?? (extra.driver_id ? await store.nameOf(extra.driver_id) : null);
       await rest('POST', 'transport_ride_events', { body: { ride_id: ride.id, actor_id: actor.id, type: action, note }, prefer: 'return=minimal' });
@@ -128,7 +139,21 @@ export function createSupabaseStore(cfg, fetchFn = fetch) {
     async contactOf(id) { const r = await one('transport_users', `id=eq.${enc(id)}&select=email,phone`); return r ? { name: await store.nameOf(id), email: r.email, phone: r.phone ?? null } : null; },
     async addNotice(userId, rideId, text) { await rest('POST', 'transport_notices', { body: { user_id: userId, ride_id: rideId, text }, prefer: 'return=minimal' }); },
     async listNotices(userId) { return get('transport_notices', `user_id=eq.${enc(userId)}&select=id,ride_id,text,created_at,read_at&order=id.desc&limit=20`); },
-    async markNoticesRead(userId) { await rest('PATCH', 'transport_notices', { query: `user_id=eq.${enc(userId)}&read_at=is.null`, body: { read_at: new Date().toISOString() }, prefer: 'return=minimal' }); },
+    async markNoticesRead(userId, rideId = null) { await rest('PATCH', 'transport_notices', { query: `user_id=eq.${enc(userId)}&read_at=is.null${rideId ? `&ride_id=eq.${enc(rideId)}` : ''}`, body: { read_at: new Date().toISOString() }, prefer: 'return=minimal' }); },
+    async unreadNotices(userId) { return (await rest('GET', 'transport_notices', { query: `user_id=eq.${enc(userId)}&read_at=is.null&select=id&limit=1`, count: true })).count; },
+    // trip messages (database/supabase/003_trip_messages.sql). Until 003 is applied the table is missing and these throw with code NOT_SET_UP.
+    async addTripMessage(rideId, authorId, text) {
+      const rows = await notSetUp(() => rest('POST', 'transport_trip_messages', { body: { ride_id: rideId, author_id: authorId, text }, prefer: 'return=representation' }));
+      const m = rows.rows[0]; return { id: m.id, ride_id: m.ride_id, author_id: m.author_id, text: m.text, created_at: m.created_at, author: await store.nameOf(authorId) };
+    },
+    async listTripMessages(rideId, limit = 200) {
+      const rows = (await notSetUp(() => rest('GET', 'transport_trip_messages', { query: `ride_id=eq.${enc(rideId)}&select=id,ride_id,author_id,text,created_at&order=id.desc&limit=${Number(limit)}` }))).rows.reverse();
+      const ids = [...new Set(rows.map((m) => m.author_id))]; const names = {};
+      if (ids.length) for (const t of ['transport_profiles', 'transport_drivers']) for (const r of await get(t, `id=${enc(inList(ids))}&select=id,name,surname`)) names[r.id] = full(r);
+      return rows.map((m) => ({ ...m, author: names[m.author_id] ?? m.author_id }));
+    },
+    async countTripMessages(rideId) { return (await notSetUp(() => rest('GET', 'transport_trip_messages', { query: `ride_id=eq.${enc(rideId)}&select=id&limit=1`, count: true }))).count; },
+    async userIdsOfType(types) { return (await get('transport_users', `user_type=in.(${types.map(enc).join(',')})&select=id`)).map((u) => u.id); },
     async findDriverByReg(reg) { return one('transport_drivers', `registration_number=eq.${enc(reg)}&select=*`); },
     async listDrivers() { return get('transport_drivers', 'select=*&order=name'); },
     async getDriver(id) { return one('transport_drivers', `id=eq.${enc(id)}&select=*`); },

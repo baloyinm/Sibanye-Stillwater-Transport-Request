@@ -1,16 +1,16 @@
-# CLAUDE.md: sibanye-stillwater-transport-request
+# CLAUDE.md: TripDesk
 
-<!-- reuse-rule:start v1.22.1 — managed by baloyinm/Re-usable-Component/rules/reuse-rule.md; update it there, not here -->
+<!-- reuse-rule:start v1.22.1 — managed by Re-usable-Component/rules/reuse-rule.md; update it there, not here -->
 ## Re-usable components: check, reuse or modify, then build (Jarvis rule)
 
-The shared library is the private repo **baloyinm/Re-usable-Component** (`CATALOG.md` lists everything; `NAMING.md` sets names). Goal: more planning, less work. Nothing is built from scratch if a library component already does the job, or can be modified to do it.
+The shared library is the private repo **Re-usable-Component** (same GitHub account as this repo) (`CATALOG.md` lists everything; `NAMING.md` sets names). Goal: more planning, less work. Nothing is built from scratch if a library component already does the job, or can be modified to do it.
 
 **At the start of every session: library notices**
-0. Pull `baloyinm/Re-usable-Component` and read `FIX-NOTICES.md`, `DECISIONS.md` and `WHATS-NEW.md`. For every open fix notice addressed to this project: apply the fix to this project's copy, test it here, then mark the notice done in the library (date, commit) and update this project's line in `USAGE.md`. Follow every decision ("use X, not Y"). Note new components that this project could use.
+0. Pull `Re-usable-Component` and read `FIX-NOTICES.md`, `DECISIONS.md` and `WHATS-NEW.md`. For every open fix notice addressed to this project: apply the fix to this project's copy, test it here, then mark the notice done in the library (date, commit) and update this project's line in `USAGE.md`. Follow every decision ("use X, not Y"). Note new components that this project could use.
 
 **Reuse check: required before building anything (every task, every session)**
 1. Plan first: list the parts the task needs.
-2. Search the library for every part: clone or pull `baloyinm/Re-usable-Component`, run `python3 tools/find.py --plan "<part one>" "<part two>" ...` (it shows the closest components for each part, strong and partial matches), and read `CATALOG.md`. Open the README of every strong or partial match.
+2. Search the library for every part: clone or pull `Re-usable-Component`, run `python3 tools/find.py --plan "<part one>" "<part two>" ...` (it shows the closest components for each part, strong and partial matches), and read `CATALOG.md`. Open the README of every strong or partial match.
 3. Decide each part, in this order:
    - **USE**: a component already does the job. Use it as it is.
    - **MODIFY**: a component does part of the job, or would with a new option or setting. Change that component in the library (keep the projects already using it working, raise its version), then use it.
@@ -49,10 +49,10 @@ W5. Proof before done: an automated walk of every scenario role by role assertin
 **New projects** get this section in their CLAUDE.md on day one, with the shared Jarvis token and model rules.
 
 **Jarvis hub (v1.8.0, 11 Nov 2026): projects report up and take instructions down**
-H1. Start of every session: read your inbox file `docs/hub/inbox/<slug>.md` in `baloyinm/jarvis` (slug from `docs/hub/INDEX.md`). Action each `[OPEN]` line, mark it `[DONE I-nnn]` with the date, and report it in your status file.
-H2. After each piece of work: append one line to `docs/hub/status/<slug>.md` in `baloyinm/jarvis`: `- date time | DONE/OPEN/BLOCKED/DECISION-NEEDED | what | next | waiting on`. Add the same note to the matching Command Deck action. Nothing is assumed done, nothing goes to other people without the owner's OK, and no personal data, passwords or keys go in these files. A project that needs another project writes DECISION-NEEDED naming it; Jarvis turns that into an inbox line after his OK.
-H3. **Learning note (v1.9.0, 11 Nov 2026).** The owner wants to learn everything in development from the work. After each piece of work write a learning note into `docs/hub/learn/<slug>.md` in `baloyinm/jarvis`, in the format of `docs/hub/LEARNING-NOTE.md`: the plain-words version (no technical terms) AND the technical version, the problem solved, the idea and why it was chosen over an alternative, how it works step by step, how the owner can check it, the words explained, and what to learn next. End the status line with `learn: <title>`. Work without a note is not closed.
-H4. **First check-in (v1.11.0, 12 Nov 2026).** The first time a project reads this rule (its status file in `baloyinm/jarvis` has no lines yet, or the rule was only just added), do the check-in before other work: apply H1 (read your inbox), then append your first status line to `docs/hub/status/<slug>.md` even if nothing has changed (`- date time | OPEN | first check-in: <where the project stands in one line> | <next step> | <waiting on> | learn: first check-in`), and write a short learning note into `docs/hub/learn/<slug>.md`. A project that cannot push to `baloyinm/jarvis` writes `BLOCKED: no push access to baloyinm/jarvis` in its own `LIBRARY-LOG.md` and says so in its final summary, never silently skips. Jarvis reads these files because it cannot read project repos directly: no status line means it cannot see the project.
+H1. Start of every session: read your inbox file `docs/hub/inbox/<slug>.md` in `jarvis` (slug from `docs/hub/INDEX.md`). Action each `[OPEN]` line, mark it `[DONE I-nnn]` with the date, and report it in your status file.
+H2. After each piece of work: append one line to `docs/hub/status/<slug>.md` in `jarvis`: `- date time | DONE/OPEN/BLOCKED/DECISION-NEEDED | what | next | waiting on`. Add the same note to the matching Command Deck action. Nothing is assumed done, nothing goes to other people without the owner's OK, and no personal data, passwords or keys go in these files. A project that needs another project writes DECISION-NEEDED naming it; Jarvis turns that into an inbox line after his OK.
+H3. **Learning note (v1.9.0, 11 Nov 2026).** The owner wants to learn everything in development from the work. After each piece of work write a learning note into `docs/hub/learn/<slug>.md` in `jarvis`, in the format of `docs/hub/LEARNING-NOTE.md`: the plain-words version (no technical terms) AND the technical version, the problem solved, the idea and why it was chosen over an alternative, how it works step by step, how the owner can check it, the words explained, and what to learn next. End the status line with `learn: <title>`. Work without a note is not closed.
+H4. **First check-in (v1.11.0, 12 Nov 2026).** The first time a project reads this rule (its status file in `jarvis` has no lines yet, or the rule was only just added), do the check-in before other work: apply H1 (read your inbox), then append your first status line to `docs/hub/status/<slug>.md` even if nothing has changed (`- date time | OPEN | first check-in: <where the project stands in one line> | <next step> | <waiting on> | learn: first check-in`), and write a short learning note into `docs/hub/learn/<slug>.md`. A project that cannot push to `jarvis` writes `BLOCKED: no push access to jarvis` in its own `LIBRARY-LOG.md` and says so in its final summary, never silently skips. Jarvis reads these files because it cannot read project repos directly: no status line means it cannot see the project.
 **Better-way check (v1.10.0, 11 Nov 2026): protect the owner from doing things the hard way**
 B1. Before acting on any prompt that builds, changes, buys, schedules, deletes or sends something (skip pure questions and small edits), run the `better-way-check` skill: say the goal in one line, then ask five things. Is there a simpler way? Is there a built-in feature, library component or existing tool that already does it? Is it the cheapest in usage and money? Is it safe (security, privacy, hard to undo, goes to other people)? Does it solve the real problem or only the stated one?
 B2. If a better way exists, say it FIRST in at most four numbered lines: what the owner asked, the better way, why, and your recommendation, then ask which they want. If their way is fine, write one line, "Checked: no better way", and go ahead. Never quietly do it the weaker way, never lecture, never block: it is the owner's decision once they have been told.
@@ -82,7 +82,7 @@ D4. Legal particulars (tax invoice, credit note, payslip, letter of appointment,
 D5. No screenshot PDFs (html2canvas or a page image pasted into a PDF): text must be real text, fonts embedded, tables real tables. Use the kit's PDF or the HTML path with Chrome for a tagged PDF.
 S1. Security checks must stay green. Before every push run gitleaks on your tree and the dependency audit (`pip-audit` for requirements files, `npm audit --audit-level=high` for package locks). Never push with a finding open.
 S2. Test fixtures must look obviously fake (`test-key-001`, `example-token`), never like a real key (random strings after `key`, `token`, `secret`, `password`). If a scanner still flags a fake value, allow-list that exact literal with a regex in `.gitleaks.toml`, never a whole path. A real secret is rotated and removed, never allowed.
-S3. After each push read the Security scan result. If it is red, fixing it comes before any other work; record it in your status file until green. A scan that keeps failing for the same reason is a rule problem: raise it in baloyinm/Re-usable-Component FIX-NOTICES.md.
+S3. After each push read the Security scan result. If it is red, fixing it comes before any other work; record it in your status file until green. A scan that keeps failing for the same reason is a rule problem: raise it in Re-usable-Component FIX-NOTICES.md.
 **Plan first, then watch the pipeline (v1.18.0, 17 Nov 2026): applies to every task in every project, existing and new; run by the `plan-first-pipeline-check` skill; master `rules/plan-first-and-pipeline-rule`**
 P1. Before the first edit, command or tool call that builds, changes, deletes, sends or deploys, write a plan card of at most 9 lines: goal, parts, reuse check (part · closest component · USE/MODIFY/BUILD · why), how I will know it works, risk and what needs the owner's OK, model and agents, better-way check, cost line (estimated build cost in hours and model usage, and the change to monthly running cost). Skipped only for pure questions, one-line edits and read-only research.
 P2. Unattended runs write the card as their first log line and carry on; only an irreversible step waits for the owner's OK.
@@ -105,7 +105,7 @@ G4. The plan card (P1) carries one more line when the task touches anything a pe
 G5. After building: the UX gate plus a side-by-side look (the built screen at 1440 and 390 next to its board; each difference fixed or written down). The final summary carries one line: `Design: <link> · rounds <n> · side-by-side <done / NOT RUN> · check <result line>`.
 <!-- reuse-rule:end -->
 
-<!-- agent-checkpoint:start v1.0.0 — managed by baloyinm/Re-usable-Component/automations/agent-checkpoint-script/RULE.md; update it there, not here -->
+<!-- agent-checkpoint:start v1.0.0 — managed by Re-usable-Component/automations/agent-checkpoint-script/RULE.md; update it there, not here -->
 ## Save work as you go (checkpoint rule)
 
 An agent can stop at any moment (usage limit, credits, server restart). Work that is not pushed is lost. So:
@@ -119,3 +119,27 @@ An agent can stop at any moment (usage limit, credits, server restart). Work tha
 6. Never force-push, never reset away a wip branch. When tests are green and the task is finished, run `finish.sh` (it merges into main, deletes the wip branch and clears the resume note).
 7. Checkpointing does not need credits to decide: it is plain git. Do it even when you are nearly out of budget; it is the last thing to skip.
 <!-- agent-checkpoint:end -->
+
+## Reuse first
+
+Follow the **reuse-first-orchestration** skill for every build round.
+
+1. Before building anything, read `CATALOG.md` and `NAMING.md` in the shared component library (repo `baloyinm/Re-usable-Component`).
+2. List each gap as `part · closest component · USE / MODIFY / BUILD · why`.
+   - USE: a component already does the job; copy or import it unchanged.
+   - MODIFY: a component does most of it; change the library component, not a private copy.
+   - BUILD: nothing close exists.
+3. A part needed by more than one project is built once, as a generic library component, by one owner project. The other projects reuse it and do not build their own.
+4. Never two components for one job. If a similar one exists, extend it.
+5. Commit every new or changed part to the library with a README (header block per NAMING.md), a small working example and a `CATALOG.md` line. Name it `<area>/<subject>-<what-it-is>`.
+6. Build generically: no client or company names, amounts, IDs, passwords, keys or personal details in a component. Put them in settings.
+7. A part only this project needs stays in this project until a second project needs it.
+
+## Use connected plugins first
+
+Before building or scraping anything, check whether a connected plugin or connector already does the job, and use it where it fits:
+- Market data, share prices, company financials and filings: the Financial Datasets connector.
+- Mail, calendar, files: the connected Microsoft 365, Gmail, Google Calendar and Google Drive connectors.
+- Hosting, databases, code: the Vercel, Supabase and GitHub connectors.
+- Anything else: search the connected plugins first.
+Only build your own when no connected plugin or connector covers it, and say why in the plan's reuse check (`part · plugin or component · USE / MODIFY / BUILD · why`). Never put keys or account details in code; use settings.

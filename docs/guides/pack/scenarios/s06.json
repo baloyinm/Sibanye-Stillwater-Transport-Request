@@ -1,0 +1,69 @@
+{
+  "id": "S-06",
+  "title": "Write to the people on a trip",
+  "workflow": "Trip requests",
+  "summary": "The requester writes a message on a trip; the controller is told there is a message, opens the trip, reads it and answers.",
+  "route": "/",
+  "signInAs": "requester",
+  "menuPath": "My trips > Open trip > Messages; controller: Notices > Open trip > Messages",
+  "captured": [
+    "Message words (up to 1000 characters)"
+  ],
+  "processing": "The message is saved on the trip. The others on the trip get a notice naming the writer and the trip, never the words; with NOTIFY=messages the same line goes by email or SMS through the delivery mode (test inbox by default).",
+  "evaluation": "The controller reads the message and decides whether the trip needs a change.",
+  "decisions": "None in the message itself; any change is made with the trip's own buttons.",
+  "deadlines": "None.",
+  "documents": "None.",
+  "records": "Trip message (writer, time, words); notices for the others on the trip.",
+  "closure": "The thread stays on the trip. When the trip is anonymised, the words become [removed].",
+  "exceptions": [
+    {
+      "when": "The message is empty or longer than 1000 characters",
+      "then": "It is not sent and the box says what to fix."
+    },
+    {
+      "when": "Send is pressed twice",
+      "then": "Only one message is kept and nobody is told twice."
+    },
+    {
+      "when": "The person is not on the trip",
+      "then": "The trip and its messages are not shown (trip not found)."
+    },
+    {
+      "when": "The database change has not been applied",
+      "then": "The trip page says trip messages are not set up on this server yet."
+    }
+  ],
+  "test": "tests/trip-messages.test.mjs; tests/trip-messages-sql.test.mjs",
+  "inDemo": false,
+  "steps": [
+    {
+      "n": 1,
+      "role": "requester",
+      "action": "Click Open trip on a trip",
+      "label": "Open trip",
+      "expect": "The trip page with the 'Messages' card opens"
+    },
+    {
+      "n": 2,
+      "role": "requester",
+      "action": "Type a message in Write a message and click Send message",
+      "label": "Send message",
+      "expect": "'Message sent. Told: the controller.' is shown and the message is in the list"
+    },
+    {
+      "n": 3,
+      "role": "controller",
+      "action": "On the trips page, click Open trip on the new notice",
+      "label": "Open trip",
+      "expect": "The trip opens with the requester's message under Messages"
+    },
+    {
+      "n": 4,
+      "role": "controller",
+      "action": "Type an answer and click Send message",
+      "label": "Send message",
+      "expect": "'Message sent. Told: the requester.' is shown"
+    }
+  ]
+}

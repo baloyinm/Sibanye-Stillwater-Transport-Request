@@ -1,12 +1,13 @@
 // Request handling: pure functions of (store, request). server.mjs only wires them to HTTP.
-import * as guard from '../lib/auth_guard.mjs';
-import { distanceKm } from '../lib/geo_distance.mjs';
+import * as guard from '../lib/data/php-session-auth-guard/node/auth_guard.mjs';
+import { distanceKm } from '../lib/business/geo-distance-rule/geoDistance.mjs';
 import { inRange, summarise, toCsv } from './reports.mjs';
-import { LABELS, allowedActions, validateNewRide, buildActions } from './workflow.mjs';
+import { LABELS, allowedActions, validateNewRide, buildActions, workOrder, canSeeRide as canSee, dutyConflict } from './workflow.mjs';
 import { loadSettings, publicSettings } from './settings.mjs';
 import { roadRoute } from '../lib/routing.mjs';
 import { timingSafeEqual } from 'node:crypto';
 import { createMessenger } from './messaging.mjs';
+import { RECORDED } from './providers.mjs';
 import { loadOrg } from './org.mjs';
 import { tripSheetHtml } from './documents.mjs';
 import { listGuide, guideFile } from './guide.mjs';
@@ -17,13 +18,70 @@ const json = (status, body, extra = {}) => ({ status, body, ...extra });
 export function createApp(store, cfg = {}, fetchFn = fetch) {
   const settings = cfg.settings ?? loadSettings({});
   const ACTIONS = buildActions(settings);
-  const view = (store, user, ride) => ({ ...ride, label: LABELS[ride.status], actions: allowedActions(user, ride, ACTIONS) });
+  const view = (store, user, ride, events = null) => ({ ...ride, label: LABELS[ride.status], actions: allowedActions(user, ride, ACTIONS, events) });
   const org = cfg.org ?? loadOrg(cfg.env ?? process.env);
   const messenger = settings.notify === 'messages' ? (cfg.messenger ?? createMessenger({ org, env: cfg.env ?? process.env })) : null;
   const notify = async (userId, rideId, text) => {
     if (!userId || settings.notify === 'off') return;
     await store.addNotice(userId, rideId, text);
     if (messenger) { try { const c = await store.contactOf(userId); if (c) await messenger.send(c, { title: 'Transport trip update', text, reference: rideId }); } catch (e) { console.warn('message not sent:', e.message); } }
+  };
+  // Trip messages: the people on a trip (requester, controller, assigned driver; supervisor too) write to each other inside the
+  // app. The others are told with a notice that names the trip and the writer but never carries the words; the same short line
+  // goes by email or SMS when NOTIFY=messages, so what was written stays behind the sign-in.
+  const MAX_TEXT = 1000, MAX_PER_TRIP = 200, SAME_WITHIN_MS = 30000;
+  const threadOf = async (ride) => {
+    if (settings.tripMessages !== 'on') return { messages: null, messagesNote: 'Trip messages are switched off.' };
+    try { return { messages: (await store.listTripMessages(ride.id)).map(({ id, author_id, author, text, created_at }) => ({ id, author_id, author, text, created_at })), canWrite: ride.pickup_address !== '[removed]' }; }
+    catch (e) { if (e.code === 'NOT_SET_UP') return { messages: null, messagesNote: 'Trip messages are not set up on this server yet.' }; throw e; }
+  };
+  const ROLE_WORD = { user: 'the requester', admin: 'the controller', supervisor: 'the supervisor', driver: 'the driver' };
+  const partiesOf = async (ride, author) => {
+    const ids = new Map(); // id -> role word
+    if (ride.user_id) ids.set(ride.user_id, ROLE_WORD.user);
+    if (ride.driver_id) ids.set(ride.driver_id, ROLE_WORD.driver);
+    if (author.user_type !== 'admin') for (const id of await store.userIdsOfType(['admin'])) ids.set(id, ROLE_WORD.admin);
+    if (settings.approvalChain === 'two' && ride.status === 'pending' && author.user_type !== 'supervisor') for (const id of await store.userIdsOfType(['supervisor'])) ids.set(id, ROLE_WORD.supervisor);
+    ids.delete(author.id);
+    return ids;
+  };
+  const postTripMessage = async (ride, user, me, b, reply) => {
+    const text = String(b.text ?? '').replace(/\r\n?/g, '\n').trim();
+    if (!text) return reply(422, { errors: { text: 'Write a message before you send it.' } });
+    if (text.length > MAX_TEXT) return reply(422, { errors: { text: `Keep the message under ${MAX_TEXT} characters.` } });
+    if (ride.pickup_address === '[removed]') return reply(409, { error: 'This trip was closed and its details removed, so no new messages can be added.' });
+    let last; let count;
+    try { [last] = (await store.listTripMessages(ride.id, 1)); count = await store.countTripMessages(ride.id); }
+    catch (e) { if (e.code === 'NOT_SET_UP') return reply(503, { error: 'Trip messages are not set up on this server yet. Ask the controller.' }); throw e; }
+    // a second press of Send (same writer, same words, within 30 seconds) returns the first message instead of a copy
+    if (last && last.author_id === user.id && last.text === text && Date.now() - Date.parse(last.created_at) < SAME_WITHIN_MS) {
+      return reply(200, { message: last, duplicate: true, told: [], notified: false });
+    }
+    if (count >= MAX_PER_TRIP) return reply(409, { error: `This trip already has ${MAX_PER_TRIP} messages. Phone the controller instead.` });
+    const message = await store.addTripMessage(ride.id, user.id, text);
+    const parties = await partiesOf(ride, user);
+    for (const id of parties.keys()) await notify(id, ride.id, `New message from ${me.name} on the trip from ${ride.pickup_address} to ${ride.destination_address}. Open the trip to read it.`);
+    return reply(201, { message, told: [...new Set(parties.values())], notified: settings.notify !== 'off' });
+  };
+  // Hand-off notices (rule W2): when a step leaves the next move to a role rather than one person, everyone in that role is told
+  // (never the person who acted). Requester and driver notices stay as they were; these only add the controller / supervisor side.
+  const notifyRole = async (types, rideId, text, exceptId) => {
+    if (settings.notify === 'off') return [];
+    const ids = (await store.userIdsOfType(types)).filter((id) => id !== exceptId);
+    for (const id of ids) await notify(id, rideId, text);
+    return ids;
+  };
+  const tripWords = (ride) => `the trip from ${ride.pickup_address} to ${ride.destination_address}`;
+  const handOff = async (action, ride, actor, actorName) => {
+    const two = settings.approvalChain === 'two';
+    const T = {
+      request: two ? [['supervisor'], `New trip request from ${actorName}: ${tripWords(ride)} waits for your endorsement.`]
+        : [['admin'], `New trip request from ${actorName}: ${tripWords(ride)} waits for your approval.`],
+      endorse: [['admin'], `${actorName} endorsed ${tripWords(ride)}. It waits for your approval.`],
+      decline: [['admin'], `${actorName} declined ${tripWords(ride)}. It needs another driver.`],
+      cancel: actor.user_type === 'user' ? [['admin'], `${actorName} cancelled ${tripWords(ride)}. Nothing more is needed.`] : null,
+    }[action];
+    return T ? notifyRole(T[0], ride.id, T[1], actor.id) : [];
   };
   const safeEq = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && timingSafeEqual(x, y); };
   const sessions = store.sessionStore ?? guard.memorySessionStore();
@@ -71,13 +129,20 @@ export function createApp(store, cfg = {}, fetchFn = fetch) {
     const roleIs = (...r) => guard.roleStatus(user, r, auth) === 200;
     const me = { id: user.id, email: user.email, user_type: user.user_type, name: await store.nameOf(user.id) };
 
-    if (method === 'GET' && path === '/api/notices') return reply(200, { notices: settings.notify !== 'off' ? await store.listNotices(user.id) : [] });
-    if (method === 'POST' && path === '/api/notices/read') { await store.markNoticesRead(user.id); return reply(200, { ok: true }); }
+    if (method === 'GET' && path === '/api/notices') {
+      if (settings.notify === 'off') return reply(200, { notices: [], unread: 0 });
+      return reply(200, { notices: await store.listNotices(user.id), unread: await store.unreadNotices(user.id) });
+    }
+    if (method === 'POST' && path === '/api/notices/read') {
+      const rideId = b.ride_id == null || b.ride_id === '' ? null : String(b.ride_id);
+      if (rideId && !/^[\w-]{1,64}$/.test(rideId)) return reply(422, { errors: { ride_id: 'That trip reference is not valid.' } });
+      await store.markNoticesRead(user.id, rideId); return reply(200, { ok: true });
+    }
     if (method === 'GET' && path === '/api/guide') return reply(200, { files: listGuide(cfg.guideDir) });
     if (method === 'GET' && /^\/api\/guide\/\w[\w.-]*$/.test(path)) { const f = guideFile(cfg.guideDir, path.split('/')[3]); return f ? { status: 200, file: f, setCookie: cookie() } : reply(404, { error: 'That document was not found.' }); }
     if (method === 'GET' && path === '/api/outbox') {
       if (!roleIs('admin')) return reply(403, { error: 'Only the controller can see the message log.' });
-      return reply(200, { enabled: !!messenger, line: messenger?.startupLine() ?? null, entries: (messenger?.outbox ?? []).slice(-50).reverse().map((e) => ({ at: e.at, channel: e.channel, mode: e.mode, action: e.action, outcome: e.outcome, reason: e.reason, redirected: e.redirectedTo.length > 0 })) });
+      return reply(200, { enabled: !!messenger, line: messenger?.startupLine() ?? null, entries: (messenger?.outbox ?? []).slice(-50).reverse().map((e) => ({ at: e.at, channel: e.channel, mode: e.mode, action: e.action, outcome: e.outcome, reason: e.reason, redirected: e.redirectedTo.length > 0, recorded: e.providerId === RECORDED })), providers: { email: settings.emailProvider, sms: settings.smsProvider } });
     }
     if (method === 'GET' && path === '/api/me') return reply(200, { user: me, mode: store.mode });
     if (method === 'GET' && path === '/api/places') return reply(200, { places: await store.listPlaces(roleIs('admin') && req.query?.all === '1') });
@@ -102,7 +167,7 @@ export function createApp(store, cfg = {}, fetchFn = fetch) {
 
     if (method === 'GET' && path === '/api/rides') {
       const rides = await store.listRides(user);
-      return reply(200, { rides: rides.map((r) => view(store, user, r)) });
+      return reply(200, { rides: workOrder(rides.map((r) => view(store, user, r))) });
     }
     if (method === 'POST' && path === '/api/rides') {
       if (!roleIs('user')) return reply(403, { error: 'Only a requester can ask for a trip.' });
@@ -114,6 +179,7 @@ export function createApp(store, cfg = {}, fetchFn = fetch) {
       }
       const ride = await store.createRide(user, v.value);
       await notify(user.id, ride.id, 'Your trip request was sent. You will be told when it is decided.');
+      await handOff('request', ride, user, me.name);
       return reply(201, { ride: view(store, user, ride) });
     }
     if (method === 'GET' && path === '/api/drivers') {
@@ -149,7 +215,16 @@ export function createApp(store, cfg = {}, fetchFn = fetch) {
         km_to_pickup: distanceKm(d.current_latitude, d.current_longitude, ride.pickup_latitude, ride.pickup_longitude),
         km_to_destination: distanceKm(d.current_latitude, d.current_longitude, ride.destination_latitude, ride.destination_longitude),
         vehicle: `${d.car_type ?? ''} ${d.registration_number ?? ''}`.trim() } : null;
-      return reply(200, { ride: view(store, user, ride), events: await store.rideEvents(ride.id), track });
+      const events = await store.rideEvents(ride.id);
+      return reply(200, { ride: view(store, user, ride, events), events, track, ...(await threadOf(ride)) });
+    }
+    m = path.match(/^\/api\/rides\/([\w-]+)\/messages$/);
+    if (m && (method === 'GET' || method === 'POST')) {
+      if (settings.tripMessages !== 'on') return reply(404, { error: 'Trip messages are switched off.' });
+      const ride = await store.getRide(m[1]);
+      if (!ride || !canSee(user, ride)) return reply(404, { error: 'That trip was not found.' });
+      if (method === 'GET') return reply(200, await threadOf(ride));
+      return postTripMessage(ride, user, me, b, reply);
     }
     m = path.match(/^\/api\/rides\/([\w-]+)\/sheet$/);
     if (method === 'GET' && m) {
@@ -162,6 +237,8 @@ export function createApp(store, cfg = {}, fetchFn = fetch) {
       const ride = await store.getRide(m[1]); const action = m[2]; const a = ACTIONS[action];
       if (!ride || !canSee(user, ride)) return reply(404, { error: 'That trip was not found.' });
       if (!a.from.includes(ride.status)) return reply(409, { error: `This trip is "${LABELS[ride.status]}", so that step is not available.` });
+      const duty = dutyConflict(user, ride, action, await store.rideEvents(ride.id));
+      if (duty) return reply(403, { error: duty });
       if (!allowedActions(user, ride, ACTIONS).includes(action)) return reply(403, { error: 'You do not have permission for that step on this trip.' });
       const extra = {};
       if (a.needs === 'reason') { extra.reason = String(b.reason ?? '').trim(); if (!extra.reason) return reply(422, { errors: { reason: 'Say why it is rejected so the requester knows.' } }); if (extra.reason.length > 300) return reply(422, { errors: { reason: 'Keep the reason under 300 characters.' } }); }
@@ -176,11 +253,9 @@ export function createApp(store, cfg = {}, fetchFn = fetch) {
       const what = `Your trip from ${ride.pickup_address} to ${ride.destination_address}`;
       if (NOTE[action] && ride.user_id !== user.id) await notify(ride.user_id, ride.id, `${what} ${NOTE[action]}.`);
       if (['assign', 'unassign', 'cancel'].includes(action) && (extra.driver_id || ride.driver_id) && (extra.driver_id ?? ride.driver_id) !== user.id) await notify(extra.driver_id ?? ride.driver_id, ride.id, `Trip ${ride.pickup_address} to ${ride.destination_address}: ${action === 'assign' ? (settings.driverAccept === 'accept' ? 'please accept or decline it' : 'you are assigned') : 'you are no longer assigned'}.`);
+      await handOff(action, ride, user, me.name);
       return reply(200, { ride: view(store, user, updated) });
     }
     return reply(404, { error: 'Not found.' });
   };
-}
-function canSee(user, ride) {
-  return ['admin', 'supervisor'].includes(user.user_type) || (user.user_type === 'user' && ride.user_id === user.id) || (user.user_type === 'driver' && ride.driver_id === user.id);
 }

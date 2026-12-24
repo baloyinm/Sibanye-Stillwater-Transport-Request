@@ -1,0 +1,188 @@
+{
+  "app": {
+    "name": "TripDesk",
+    "short": "TripDesk"
+  },
+  "costModelFile": "client-cost-model.md",
+  "version": "v0.5",
+  "date": "2026-12-17",
+  "author": "TripDesk project",
+  "owner": {
+    "name": "Project owner",
+    "designation": "Chief Operations Officer"
+  },
+  "status": "DRAFT",
+  "preparedFor": "The client's transport office: requesters, supervisors, controllers, drivers and the administrator",
+  "org": "org/org.json",
+  "contentDir": "content",
+  "rolesFile": "roles.json",
+  "accountsFile": "accounts-client.json",
+  "scenariosDir": "scenarios",
+  "knownIssuesFile": "known-issues.json",
+  "screens": "screens",
+  "out": "out-client",
+  "provisionalNote": "Handover copy for the client. The owner sets status ISSUED and approvedBy before it is sent.",
+  "glossary": [
+    [
+      "Trip",
+      "One journey for people or parts, from request to completion"
+    ],
+    [
+      "Requester",
+      "The person who asks for a trip"
+    ],
+    [
+      "Controller",
+      "The person who approves trips and sends drivers"
+    ],
+    [
+      "Supervisor",
+      "An optional first approver, used only when the two-step setting is on"
+    ],
+    [
+      "Driver",
+      "The person who drives the trip and shares the vehicle position"
+    ],
+    [
+      "Scenario",
+      "One piece of work followed from request to closure"
+    ],
+    [
+      "Cost centre",
+      "The budget code a trip is charged to"
+    ],
+    [
+      "Rotables",
+      "Parts that are moved between sites to be repaired or reused"
+    ]
+  ],
+  "edition": "client",
+  "classification": "Confidential: client handover",
+  "reviewedBy": "",
+  "approvedBy": "",
+  "nextReview": "",
+  "clientAllowed": [
+    "Demo Controller",
+    "Demo Driver One",
+    "Demo Requester One",
+    "Demo Supervisor",
+    "Demo accounts",
+    "Demo person",
+    "Test and demo environments"
+  ],
+  "documents": [
+    {
+      "id": "01-concept",
+      "title": "Concept",
+      "subtitle": "What the system is for and how it looks and operates",
+      "md": [
+        "concept.md"
+      ],
+      "generate": [
+        "flow-overview",
+        "cost-summary"
+      ],
+      "no": 1
+    },
+    {
+      "id": "02-operations-guide",
+      "title": "Operations Guide by Role",
+      "subtitle": "What each person does, level by level",
+      "md": [
+        "operations.md"
+      ],
+      "generate": [
+        "operations-by-role"
+      ],
+      "no": 2
+    },
+    {
+      "id": "06-uat-script",
+      "title": "User Acceptance Test Script",
+      "subtitle": "Do, Expect, Result: every step of every scenario, with sign-off",
+      "md": [],
+      "generate": [
+        "environments",
+        "uat-script",
+        "sign-off"
+      ],
+      "no": 6
+    },
+    {
+      "id": "07-quick-start",
+      "title": "Quick Start",
+      "subtitle": "Sign in and do the first job in ten minutes",
+      "md": [
+        "quick-start.md"
+      ],
+      "generate": [
+        "scenario-index"
+      ],
+      "no": 7
+    },
+    {
+      "id": "08-whos-who",
+      "title": "Who Is Who",
+      "subtitle": "Every user type, what each can and cannot do, and the permissions matrix",
+      "md": [],
+      "generate": [
+        "whos-who",
+        "permissions-matrix"
+      ],
+      "no": 8
+    },
+    {
+      "id": "09-sign-in",
+      "title": "Sign-in Guide",
+      "subtitle": "Practice people, personal accounts and how live sign-in works",
+      "md": [
+        "sign-in.md"
+      ],
+      "generate": [
+        "accounts"
+      ],
+      "no": 9
+    },
+    {
+      "id": "10-scenarios",
+      "title": "End-to-end Scenarios",
+      "subtitle": "Every workflow from capture to closure, step by step",
+      "md": [],
+      "generate": [
+        "scenarios"
+      ],
+      "no": 10
+    },
+    {
+      "id": "11-features",
+      "title": "Features Guide",
+      "subtitle": "What each screen and feature is for",
+      "md": [
+        "features.md"
+      ],
+      "generate": [],
+      "no": 11
+    },
+    {
+      "id": "12-admin-guide",
+      "title": "Administrator Guide",
+      "subtitle": "Users, roles, settings and housekeeping",
+      "md": [
+        "admin.md"
+      ],
+      "generate": [],
+      "no": 12
+    },
+    {
+      "id": "13-known-issues",
+      "title": "Known Limits",
+      "subtitle": "What the system does not do yet, and what to do meanwhile",
+      "md": [],
+      "generate": [
+        "known-issues"
+      ],
+      "no": 13
+    }
+  ],
+  "audience": "client"
+}

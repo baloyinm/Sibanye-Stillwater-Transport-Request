@@ -2,23 +2,41 @@
   {
     "id": "K-01",
     "area": "Messages",
-    "what": "Email and SMS messages are built and checked, but no sending service is connected: with NOTIFY=messages every message is only recorded, and in redirect mode would go to a test inbox. WhatsApp is not built.",
+    "what": "Email and SMS messages are built, checked and wired to the library providers (Resend; Twilio, Clickatell or BulkSMS), but none is chosen (EMAIL_PROVIDER and SMS_PROVIDER are 'none'): with NOTIFY=messages every message is only recorded, and in redirect mode would go to a test inbox. Which provider to use, and its account, are the owner's choice. WhatsApp is not built.",
     "status": "Waiting for the owner",
-    "workaround": "Messages inside the app work now. Controllers phone the requester for urgent changes."
+    "workaround": "Messages inside the app work now. Run npm run comms:smoke once a provider is chosen. Controllers phone the requester for urgent changes.",
+    "client": {
+      "area": "Messages",
+      "what": "Email and text messages are ready but not switched on. Until they are, people see their notices inside the app.",
+      "status": "Switched on at go-live",
+      "workaround": "Open the app to see notices; phone the controller for urgent changes."
+    }
   },
   {
     "id": "K-02",
     "area": "Distance",
     "what": "Road distance and time need a routing service that has not been connected. Distances are straight-line.",
     "status": "Not verified",
-    "workaround": "Treat distances as a guide."
+    "workaround": "Treat distances as a guide.",
+    "client": {
+      "area": "Distance",
+      "what": "Distances are shown as a straight line, not by road.",
+      "status": "Open",
+      "workaround": "Treat distances as a guide."
+    }
   },
   {
     "id": "K-03",
     "area": "Privacy",
     "what": "How long trip details are kept (default 730 days) has not been reviewed by the Information Officer or an attorney.",
     "status": "Open",
-    "workaround": "Do not run the retention script with --apply until reviewed."
+    "workaround": "Do not run the retention script with --apply until reviewed.",
+    "client": {
+      "area": "Privacy",
+      "what": "How long trip details are kept (two years by default) is waiting for the Information Officer's review.",
+      "status": "Under review",
+      "workaround": "Nothing is removed until the review is done."
+    }
   },
   {
     "id": "K-04",
@@ -40,5 +58,18 @@
     "what": "The older PHP site is not part of this app and has not been ported.",
     "status": "Not built",
     "workaround": "Use the Node app (docs/DEPLOYMENT.md)."
+  },
+  {
+    "id": "K-07",
+    "area": "Messages",
+    "what": "Messages on a trip need the database change 003_trip_messages (Supabase) or 005_trip_messages (MariaDB), which has not been applied on the hosted demo. Until then the trip page says trip messages are not set up.",
+    "status": "Waiting for the owner",
+    "workaround": "Phone the controller, or use the trip's reason field.",
+    "client": {
+      "area": "Messages",
+      "what": "Messages on a trip are switched on at go-live.",
+      "status": "Switched on at go-live",
+      "workaround": "Phone the controller, or use the trip's reason field."
+    }
   }
 ]

@@ -1,7 +1,7 @@
 // DEMO data store: in memory, fake people and places, lost on restart. Everything here is made up.
-import { hashPassword } from '../lib/auth_guard.mjs';
-import { distanceKm } from '../lib/geo_distance.mjs';
-import { BUSY } from './workflow.mjs';
+import { hashPassword } from '../lib/data/php-session-auth-guard/node/auth_guard.mjs';
+import { distanceKm } from '../lib/business/geo-distance-rule/geoDistance.mjs';
+import { BUSY, rideScope } from './workflow.mjs';
 
 export const DEMO_PASSWORD = 'demo-password-001';   // made up; works only in demo mode
 const SITES = { // fake pickup points near a made-up mine area; coordinates are rough and not real addresses
@@ -10,7 +10,7 @@ const SITES = { // fake pickup points near a made-up mine area; coordinates are 
 
 export async function createDemoStore(now = () => new Date().toISOString()) {
   const hash = await hashPassword(DEMO_PASSWORD);
-  const users = []; const profiles = []; const drivers = []; const rides = []; const events = []; const notices = [];
+  const users = []; const profiles = []; const drivers = []; const rides = []; const events = []; const notices = []; const tripMessages = [];
   let seq = 100;
   const nid = (p) => `${p}-${++seq}`;
   const addUser = (id, email, type, name, surname, extra = {}) => {
@@ -47,9 +47,10 @@ export async function createDemoStore(now = () => new Date().toISOString()) {
     demoAccounts() { return users.map((u) => ({ email: u.email, role: u.user_type, name: nameOf(u.id) })); },
     places: Object.entries(SITES).map(([k, [name, lat, lng]]) => ({ key: k, name, lat, lng, active: true })),
     async listRides(user) {
+      const sc = rideScope(user); if (sc.none) return []; // closed by default: an unknown role lists nothing
       let r = rides;
-      if (user.user_type === 'user') r = r.filter((x) => x.user_id === user.id);
-      else if (user.user_type === 'driver') r = r.filter((x) => x.driver_id === user.id);
+      if (sc.user_id !== undefined) r = r.filter((x) => x.user_id === sc.user_id);
+      else if (sc.driver_id !== undefined) r = r.filter((x) => x.driver_id === sc.driver_id);
       return r.slice().sort((a, b) => b.created_at.localeCompare(a.created_at)).map((x) => ({ ...x, requester: nameOf(x.user_id), driver_name: x.driver_id ? nameOf(x.driver_id) : null }));
     },
     async getRide(id) { const x = rides.find((r) => r.id === id); return x ? { ...x, requester: nameOf(x.user_id), driver_name: x.driver_id ? nameOf(x.driver_id) : null } : null; },
@@ -69,10 +70,18 @@ export async function createDemoStore(now = () => new Date().toISOString()) {
     },
     async anonymiseRides(ids) {
       let n = 0; for (const r of rides) if (ids.includes(r.id)) { Object.assign(r, { pickup_address: '[removed]', destination_address: '[removed]', purpose: null, rejection_reason: null, destination_latitude: null, destination_longitude: null, pickup_latitude: null, pickup_longitude: null, items: null, cost_centre: null }); n++; }
-      for (const e of events) if (ids.includes(e.ride_id)) e.note = null; return n;
+      for (const e of events) if (ids.includes(e.ride_id)) e.note = null;
+      for (const m of tripMessages) if (ids.includes(m.ride_id)) m.text = '[removed]';
+      for (let i = notices.length - 1; i >= 0; i--) if (ids.includes(notices[i].ride_id)) notices.splice(i, 1); // notices repeat the addresses
+      return n;
     },
     async transition(ride, actor, action, to, extra = {}) {
       const r = rides.find((x) => x.id === ride.id); const stamp = now();
+      // same guard as the live stores: the move only happens from the status the caller read, so two presses (or two
+      // controllers) cannot both approve, or both assign a driver; and a driver who became busy meanwhile is refused
+      const conflict = (m) => Object.assign(new Error(m), { code: 'CONFLICT' });
+      if (!r || r.status !== ride.status) throw conflict('This trip was changed by someone else.');
+      if (action === 'assign' && (!dr(extra.driver_id)?.is_available || rides.some((x) => x.driver_id === extra.driver_id && BUSY.includes(x.status)))) throw conflict('That driver is not free.');
       r.status = to;
       if (action === 'approve') { r.approved_by = actor.id; r.approved_at = stamp; }
       if (action === 'reject') r.rejection_reason = extra.reason;
@@ -86,7 +95,13 @@ export async function createDemoStore(now = () => new Date().toISOString()) {
     async contactOf(id) { const u = users.find((x) => x.id === id); return u ? { name: nameOf(id), email: u.email, phone: u.phone ?? null } : null; },
     async addNotice(user_id, ride_id, text) { notices.push({ id: nid('n'), user_id, ride_id, text, created_at: now(), read_at: null }); },
     async listNotices(user_id) { return notices.filter((n) => n.user_id === user_id).slice(-20).reverse(); },
-    async markNoticesRead(user_id) { for (const n of notices) if (n.user_id === user_id && !n.read_at) n.read_at = now(); },
+    async markNoticesRead(user_id, ride_id = null) { for (const n of notices) if (n.user_id === user_id && !n.read_at && (!ride_id || n.ride_id === ride_id)) n.read_at = now(); },
+    async unreadNotices(user_id) { return notices.filter((n) => n.user_id === user_id && !n.read_at).length; },
+    // trip messages: a short thread on each trip for the people on it (database/supabase/003_trip_messages.sql)
+    async addTripMessage(ride_id, author_id, text) { const m = { id: ++seq, ride_id, author_id, text, created_at: now() }; tripMessages.push(m); return { ...m, author: nameOf(author_id) }; },
+    async listTripMessages(ride_id, limit = 200) { return tripMessages.filter((m) => m.ride_id === ride_id).slice(-limit).map((m) => ({ ...m, author: nameOf(m.author_id) })); },
+    async countTripMessages(ride_id) { return tripMessages.filter((m) => m.ride_id === ride_id).length; },
+    async userIdsOfType(types) { return users.filter((u) => types.includes(u.user_type)).map((u) => u.id); },
     async findDriverByReg(reg) { const d = drivers.find((x) => x.registration_number === reg); return d ? { ...d } : null; },
     async listDrivers() { return drivers.map((d) => ({ ...d })); },
     async getDriver(id) { const d = dr(id); return d ? { ...d } : null; },

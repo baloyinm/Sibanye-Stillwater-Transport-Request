@@ -4,11 +4,11 @@
     "short": "TripDesk"
   },
   "costModelFile": "../../COST-MODEL.md",
-  "version": "v0.4",
-  "date": "2026-12-08",
+  "version": "v0.5",
+  "date": "2026-12-17",
   "author": "TripDesk project",
   "owner": {
-    "name": "Ntsakisi Baloyi",
+    "name": "Project owner",
     "designation": "Chief Operations Officer"
   },
   "status": "DRAFT",

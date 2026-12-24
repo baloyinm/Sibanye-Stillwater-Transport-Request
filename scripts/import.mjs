@@ -4,7 +4,7 @@
 // Default file: data/import/people.csv (kept out of git). Real data never goes in git; see MIGRATION.md.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { randomBytes, randomUUID } from 'node:crypto';
-import { hashPassword } from '../lib/auth_guard.mjs';
+import { hashPassword } from '../lib/data/php-session-auth-guard/node/auth_guard.mjs';
 
 export function parseCsv(text) {
   const rows = []; let row = [], f = '', q = false;
@@ -27,7 +27,7 @@ export function checkPeople(rows) {
     const n = `row ${i + 2}`;
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(r.email ?? '')) problems.push(`${n}: email is missing or not valid.`);
     else if (emails.has(r.email.toLowerCase())) problems.push(`${n}: this email is listed twice.`); else emails.add(r.email.toLowerCase());
-    if (!['user', 'admin', 'driver'].includes(r.user_type)) problems.push(`${n}: user_type must be user, admin or driver.`);
+    if (!['user', 'admin', 'supervisor', 'driver'].includes(r.user_type)) problems.push(`${n}: user_type must be user, admin, supervisor or driver.`);
     if (!r.name) problems.push(`${n}: name is required.`);
     if (r.z_number) { if (zs.has(r.z_number)) problems.push(`${n}: this Z number is listed twice.`); zs.add(r.z_number); }
     if (r.user_type === 'driver' && (!r.car_type || !r.registration_number)) problems.push(`${n}: a driver needs car_type and registration_number.`);

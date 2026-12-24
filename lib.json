@@ -1,31 +1,56 @@
 {
-  "note": "Pinned copies of library components (baloyinm/Re-usable-Component). Do not edit here; change the component in the library.",
+  "note": "Pinned copies of library components (Re-usable-Component), in the library's own folder layout under lib/ so they are byte-identical (lib/HAND-COPIES.txt, tests/vendor-copies.test.mjs). Do not edit here; change the component in the library.",
   "components": {
     "data/php-session-auth-guard": {
       "version": "1.1.0",
-      "file": "lib/auth_guard.mjs",
-      "library_commit": "ed556b6"
+      "file": "lib/data/php-session-auth-guard/node/auth_guard.mjs",
+      "library_commit": "f68026b"
     },
     "business/geo-distance-rule": {
-      "version": "1.0.0",
-      "file": "lib/geo_distance.mjs",
-      "note": "plain JavaScript port of geoDistance.ts",
-      "library_commit": "ed556b6"
+      "version": "1.1.0",
+      "file": "lib/business/geo-distance-rule/geoDistance.mjs",
+      "note": "the library's own plain-JS build (was a port of 1.0.0)",
+      "library_commit": "f68026b"
     },
     "email/message-channels-kit": {
-      "version": "1.2.0",
-      "file": "lib/message-channels-kit/",
-      "note": "compiled from TypeScript, logic unchanged"
+      "version": "1.3.1",
+      "file": "lib/email/message-channels-kit/js/",
+      "note": "the library's plain-JS build",
+      "library_commit": "f68026b"
     },
     "integrations/email-sms-messaging": {
-      "version": "1.6.0",
-      "file": "lib/email-sms-messaging/",
-      "note": "delivery-mode and types, compiled from TypeScript"
+      "version": "1.14.0",
+      "file": "lib/integrations/email-sms-messaging/js/",
+      "note": "the library's plain-JS build (delivery-mode, providers, resend, smoke, log-only, sms, whatsapp)",
+      "library_commit": "f68026b"
     },
     "email/document-style-kit": {
-      "version": "1.18.0",
-      "file": "lib/document-style-kit/",
-      "note": "source copied unchanged, run by Node type stripping"
+      "version": "1.22.0",
+      "file": "lib/email/document-style-kit/src/",
+      "note": "the source files the job card needs, run by Node type stripping",
+      "library_commit": "f68026b"
+    },
+    "integrations/checked-message-sender": {
+      "version": "1.3.0",
+      "file": "lib/integrations/checked-message-sender/js/checkedSender.js",
+      "note": "the library's plain-JS build",
+      "library_commit": "f68026b"
+    },
+    "ui/guide-steps-test-runner": {
+      "version": "1.6.0",
+      "file": "lib/ui/guide-steps-test-runner/",
+      "library_commit": "f68026b"
+    },
+    "ui/theme-contrast-test": {
+      "version": "1.2.0",
+      "file": "tests/vendor/theme-contrast-test.ts",
+      "library_commit": "f68026b"
+    },
+    "rules/acceptance-test-script-template": {
+      "version": "1.2.0",
+      "file": "lib/rules/acceptance-test-script-template/generate.mjs",
+      "note": "generator for docs/ACCEPTANCE-TEST-SCRIPT.md from the guide pack; settings in docs/acceptance-settings.json (replaced scripts/acceptance-script.mjs, the source of this generator)",
+      "library_commit": "f68026b"
     }
   }
 }

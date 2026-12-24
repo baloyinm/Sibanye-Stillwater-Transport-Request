@@ -4,7 +4,7 @@
    always one consistent version. Other websites, non-GET requests and the worker itself are never touched. */
 'use strict';
 const PREFIX = "transport-hub";
-const CACHE = "transport-hub-a45d9741e4";
+const CACHE = "transport-hub-4c0b507012";
 const PRECACHE = ["app.css","app.js","icon-180.png","icon-192.png","icon-512.png","icon-maskable-512.png","index.html","manifest.webmanifest","pwa-config.js","pwa.js"];
 const SHELL = "index.html";
 const NAV_TIMEOUT = 4000;

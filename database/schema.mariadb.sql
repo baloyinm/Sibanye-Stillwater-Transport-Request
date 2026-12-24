@@ -1,4 +1,4 @@
--- Sibanye-Stillwater Ride Sharing Schema for MariaDB
+-- TripDesk transport schema for MariaDB
 
 -- Users Table (Authentication)
 CREATE TABLE IF NOT EXISTS users (

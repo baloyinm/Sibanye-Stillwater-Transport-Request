@@ -1,6 +1,6 @@
 # Library components used by this project
 
-Shared library: private repo `baloyinm/Re-usable-Component` (see its `CATALOG.md`).
+Shared library: private repo `Re-usable-Component` (see its `CATALOG.md`).
 
 | Component | Version | Status here | Use |
 |---|---|---|---|

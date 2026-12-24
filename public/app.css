@@ -18,3 +18,6 @@ ol.tl{padding-left:18px}ul.plain{list-style:none;padding:0;margin:0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 table{width:100%;border-collapse:collapse;margin:6px 0}th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .barlist h3{font-size:1rem;margin:12px 0 6px}.barlist li{margin:0 0 8px}.bar{height:10px;background:var(--bg);border:1px solid var(--line);border-radius:99px;overflow:hidden}.bar span{display:block;height:100%;background:var(--pri)}
+.thread li{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:0 0 8px;background:var(--bg)}.thread li.mine{border-left:4px solid var(--pri)}.thread p{margin:4px 0 0;overflow-wrap:anywhere}.notices li{margin:0 0 6px}
+.sect{font-size:1rem;margin:14px 0 8px}
+fieldset.parts{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:10px 0}fieldset.parts legend{font-weight:600}.part-row{display:grid;grid-template-columns:7rem 1fr 10rem;gap:8px;align-items:end;border-bottom:1px solid var(--line);padding:0 0 8px;margin:0 0 8px}.part-row p{grid-column:1/-1;margin:0}@media (max-width:560px){.part-row{grid-template-columns:1fr}}
