@@ -37,7 +37,7 @@ test('demo reset: puts the demo back, refuses non-admins, never runs on real dat
     psql(db, file('002_demo_reset.sql')); psql(db, file('002_demo_reset.sql')); psql(db, file('demo_seed.sql')); // all safe to re-run
     assert.equal(psql(db, 'select count(*) from public.transport_rides'), '6');
     // the demo is played with: a new trip, an extra event, a notice, a driver taken
-    psql(db, `insert into public.transport_rides (id,user_id,pickup_address,destination_address,vehicle_type) values ('r-new','u-1','Demo Gate A','Demo Shaft 1','Sedan');
+    psql(db, `insert into public.transport_rides (id,user_id,pickup_address,destination_address,vehicle_type) values ('r-new','u-1','Main gate','Shaft 1','Sedan');
       insert into public.transport_ride_events (ride_id, actor_id, type) values ('r-new','u-1','requested');
       update public.transport_rides set status = 'approved' where id = 'demo-r-1';
       insert into public.transport_notices (user_id, ride_id, text) values ('u-1','r-new','Demo notice');

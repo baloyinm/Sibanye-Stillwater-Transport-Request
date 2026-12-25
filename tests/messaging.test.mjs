@@ -7,7 +7,7 @@ import { loadOrg } from '../src/org.mjs';
 import { createMessenger } from '../src/messaging.mjs';
 import { templates, renderBundle, checkBundle } from '../lib/email/message-channels-kit/js/index.js';
 
-const trip = { pickup_address: 'Demo Gate A', pickup_latitude: -26.52, pickup_longitude: 27.61, destination_address: 'Demo Shaft 1', destination_latitude: -26.5, destination_longitude: 27.65, vehicle_type: 'Sedan', passenger_count: 2, scheduled_at: new Date(Date.now() + 3600e3).toISOString() };
+const trip = { pickup_address: 'Main gate', pickup_latitude: -26.52, pickup_longitude: 27.61, destination_address: 'Shaft 1', destination_latitude: -26.5, destination_longitude: 27.65, vehicle_type: 'Sedan', passenger_count: 2, scheduled_at: new Date(Date.now() + 3600e3).toISOString() };
 const setup = async (env, extra = {}) => {
   const store = await createDemoStore(); const settings = loadSettings({ NOTIFY: 'messages', DRIVER_ACCEPT: 'accept', ...extra });
   const messenger = createMessenger({ org: loadOrg({}), env });
@@ -50,7 +50,7 @@ test('NOTIFY=inapp sends nothing outside the app; /api/outbox says disabled', as
 });
 test('kit checkers pass for the trip message in every channel used (no PROBLEM lines)', () => {
   const org = loadOrg({}); const msg = templates.notification(org, { recipient: { name: 'Demo Requester', email: 'requester1@example.test', phone: '+27000000021' }, sender: { name: 'TripDesk', designation: 'Transport controller' }, date: '2026-11-27', reference: 'r-101' },
-    { title: 'Transport trip update', text: 'Your trip from Demo Gate A to Demo Shaft 1 was approved.', action: { label: 'Open the trip', url: 'https://transport.example.invalid/' }, subject: 'Transport trip update', short: 'Your trip was approved.' });
+    { title: 'Transport trip update', text: 'Your trip from Main gate to Shaft 1 was approved.', action: { label: 'Open the trip', url: 'https://transport.example.invalid/' }, subject: 'Transport trip update', short: 'Your trip was approved.' });
   const problems = checkBundle(org, renderBundle(org, msg, ['email', 'sms', 'push', 'inapp'])).filter((i) => i.severity === 'PROBLEM');
   assert.deepEqual(problems, []);
 });

@@ -8,7 +8,7 @@
  "roles": [
   {
    "role": "requester",
-   "card": "Demo Requester One",
+   "card": "Thabo Mokoena",
    "landsOn": "/",
    "tasks": [
     {
@@ -72,19 +72,19 @@
   },
   {
    "role": "supervisor",
-   "card": "Demo Supervisor",
+   "card": "Refilwe Molefe",
    "landsOn": "/",
    "tasks": []
   },
   {
    "role": "controller",
-   "card": "Demo Controller",
+   "card": "Johan van Wyk",
    "landsOn": "/",
    "tasks": []
   },
   {
    "role": "driver",
-   "card": "Demo Driver One",
+   "card": "Sizwe Ndlovu",
    "landsOn": "/",
    "tasks": []
   }

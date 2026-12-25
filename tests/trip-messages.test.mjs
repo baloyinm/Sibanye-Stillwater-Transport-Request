@@ -9,7 +9,7 @@ import { loadOrg } from '../src/org.mjs';
 import { createMessenger } from '../src/messaging.mjs';
 import { createSupabaseStore } from '../src/supabase-store.mjs';
 
-const trip = { pickup_address: 'Demo Gate A', pickup_latitude: -26.52, pickup_longitude: 27.61, destination_address: 'Demo Shaft 1', destination_latitude: -26.5, destination_longitude: 27.65, vehicle_type: 'Sedan', passenger_count: 2 };
+const trip = { pickup_address: 'Main gate', pickup_latitude: -26.52, pickup_longitude: 27.61, destination_address: 'Shaft 1', destination_latitude: -26.5, destination_longitude: 27.65, vehicle_type: 'Sedan', passenger_count: 2 };
 const WORDS = 'The blue folder is at the demo gate office.';
 async function setup(env = {}, cfg = {}) {
   const store = cfg.store ?? await createDemoStore();
@@ -29,12 +29,12 @@ test('requester writes on own trip: the controller is told without the words; ot
   const u = await as('requester1@example.test'), a = await as('admin@example.test'), u2 = await as('requester2@example.test'), d2 = await as('driver2@example.test');
   const id = await newTrip(u);
   const r = await u('POST', `/api/rides/${id}/messages`, { text: WORDS });
-  assert.equal(r.status, 201); assert.equal(r.body.message.text, WORDS); assert.equal(r.body.message.author, 'Demo Requester One');
+  assert.equal(r.status, 201); assert.equal(r.body.message.text, WORDS); assert.equal(r.body.message.author, 'Thabo Mokoena');
   assert.deepEqual(r.body.told, ['the controller']); assert.equal(r.body.notified, true);
   const n = (await a('GET', '/api/notices')).body;
   const note = n.notices.find((x) => x.ride_id === id && x.text.startsWith('New message'));
   assert.ok(note, 'the controller has a notice for this trip'); assert.ok(!note.text.includes('blue folder'), 'the notice never carries the words');
-  assert.match(note.text, /Demo Requester One/); assert.ok(n.unread >= 1);
+  assert.match(note.text, /Thabo Mokoena/); assert.ok(n.unread >= 1);
   const seen = await a('GET', `/api/rides/${id}`); assert.equal(seen.body.messages.length, 1); assert.equal(seen.body.canWrite, true);
   assert.equal((await a('GET', `/api/rides/${id}/messages`)).body.messages[0].text, WORDS);
   for (const other of [u2, d2]) {
@@ -53,7 +53,7 @@ test('controller writes after assigning: requester and driver are told; the driv
   const reply = await d('POST', `/api/rides/${id}/messages`, { text: 'On my way, 10 minutes.' });
   assert.deepEqual(reply.body.told.sort(), ['the controller', 'the requester']);
   const thread = (await u('GET', `/api/rides/${id}`)).body.messages.map((m) => m.author);
-  assert.deepEqual(thread, ['Demo Controller', 'Demo Driver One'], 'oldest first, with names');
+  assert.deepEqual(thread, ['Johan van Wyk', 'Sizwe Ndlovu'], 'oldest first, with names');
   const before = (await u('GET', '/api/notices')).body;
   assert.ok(before.notices.some((n) => n.ride_id === other && !n.read_at));
   assert.equal((await u('POST', '/api/notices/read', { ride_id: id })).status, 200);

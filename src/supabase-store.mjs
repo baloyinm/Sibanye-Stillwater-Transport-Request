@@ -7,20 +7,20 @@ import { randomUUID } from 'node:crypto';
 import { distanceKm } from '../lib/business/geo-distance-rule/geoDistance.mjs';
 import { BUSY, rideScope } from './workflow.mjs';
 
-// The demo accounts are rows in transport_users (see database/supabase/demo_seed.sql). Their shared password is the host setting DEMO_LOGIN_PASSWORD, never in code.
+// The sample accounts are rows in transport_users (see database/supabase/demo_seed.sql). Their shared password is the host setting DEMO_LOGIN_PASSWORD, never in code.
 export const DEMO_ACCOUNTS = [
-  { email: 'requester1@example.test', role: 'user', name: 'Demo Requester One' },
-  { email: 'requester2@example.test', role: 'user', name: 'Demo Requester Two' },
-  { email: 'supervisor@example.test', role: 'supervisor', name: 'Demo Supervisor' },
-  { email: 'admin@example.test', role: 'admin', name: 'Demo Controller' },
-  { email: 'driver1@example.test', role: 'driver', name: 'Demo Driver One' },
-  { email: 'driver2@example.test', role: 'driver', name: 'Demo Driver Two' },
+  { email: 'requester1@example.test', role: 'user', name: 'Thabo Mokoena' },
+  { email: 'requester2@example.test', role: 'user', name: 'Palesa Nkosi' },
+  { email: 'supervisor@example.test', role: 'supervisor', name: 'Refilwe Molefe' },
+  { email: 'admin@example.test', role: 'admin', name: 'Johan van Wyk' },
+  { email: 'driver1@example.test', role: 'driver', name: 'Sizwe Ndlovu' },
+  { email: 'driver2@example.test', role: 'driver', name: 'Kagiso Sithole' },
 ];
 const enc = encodeURIComponent;
 const full = (o) => (o ? `${o.name ?? ''} ${o.surname ?? ''}`.trim() : null);
 // PostgREST answers 404 (PGRST205) when a table is not in its schema cache, i.e. a migration has not been applied yet.
 const missingTable = (e) => e?.status === 404 || /PGRST205|42P01/.test(String(e?.message));
-const notSetUp = async (fn) => { try { return await fn(); } catch (e) { if (missingTable(e)) throw Object.assign(new Error('Trip messages are not set up on this server yet (apply database/supabase/003_trip_messages.sql).'), { code: 'NOT_SET_UP' }); throw e; } };
+const notSetUp = async (fn) => { try { return await fn(); } catch (e) { if (missingTable(e)) throw Object.assign(new Error('Trip messages are not switched on for this site yet.'), { code: 'NOT_SET_UP' }); throw e; } };
 const inList = (ids) => `in.(${ids.map((i) => `"${String(i).replace(/"/g, '')}"`).join(',')})`;
 
 export function createSupabaseStore(cfg, fetchFn = fetch) {

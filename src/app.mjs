@@ -116,15 +116,17 @@ export function createApp(store, cfg = {}, fetchFn = fetch) {
     if (method === 'GET' && path === '/api/mode') return reply(200, { mode: store.mode, settings: publicSettings(settings), demoAccounts: demoPassword() ? store.demoAccounts() : undefined });
     if (method === 'POST' && path === '/api/demo-login') {
       const pw = demoPassword(); const acct = pw ? store.demoAccounts().find((a) => a.email === b.email) : null;
-      if (!acct) return reply(404, { error: 'Demo sign-in is switched off or that demo person does not exist.' });
+      if (!acct) return reply(404, { error: pw ? 'That sample account is not available. Choose another one.' : 'Sample accounts are switched off on this site.' });
       const r = await guard.login(session, store, acct.email, pw, auth, deps, req.ip ?? '');
       if (r.error === 'throttled') return reply(429, { error: 'Too many tries. Wait 15 minutes and try again.' });
-      if (r.error) return reply(401, { error: 'Demo sign-in failed. The demo accounts may need resetting.' });
+      if (r.error) return reply(401, { error: 'We could not sign you in with that sample account just now. Please try again in a minute.' });
       return reply(200, { user: { ...r.user, name: await store.nameOf(r.user.id) }, mode: store.mode, settings: publicSettings(settings) });
     }
     if (method === 'POST' && path === '/api/logout') { await guard.logout(session, auth, deps); return reply(200, { ok: true }); }
 
     const user = await guard.user(session, store, auth);
+    // Signed out is a normal answer for /api/me (no 401, so the sign-in page opens without an error in the browser console).
+    if (!user && method === 'GET' && path === '/api/me') return reply(200, { user: null, mode: store.mode });
     if (!user) return reply(401, { error: 'Sign in to continue.' });
     const roleIs = (...r) => guard.roleStatus(user, r, auth) === 200;
     const me = { id: user.id, email: user.email, user_type: user.user_type, name: await store.nameOf(user.id) };

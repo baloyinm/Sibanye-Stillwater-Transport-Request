@@ -3,7 +3,7 @@
     {
       "id": "requester",
       "name": "Requester",
-      "demoPerson": "Demo Requester One",
+      "demoPerson": "Thabo Mokoena",
       "description": "Asks for a trip and follows it until it is done.",
       "can": [
         "Request a trip for people (and for parts when switched on)",
@@ -20,7 +20,7 @@
     {
       "id": "supervisor",
       "name": "Supervisor",
-      "demoPerson": "Demo Supervisor",
+      "demoPerson": "Refilwe Molefe",
       "description": "First approver, used only when APPROVAL_CHAIN is two. Endorses or rejects pending trips.",
       "can": [
         "See all trips",
@@ -36,7 +36,7 @@
     {
       "id": "controller",
       "name": "Controller",
-      "demoPerson": "Demo Controller",
+      "demoPerson": "Johan van Wyk",
       "description": "Approves trips, chooses the driver and vehicle, and watches every trip. Also keeps the places list and reads reports.",
       "can": [
         "See all trips",
@@ -53,7 +53,7 @@
     {
       "id": "driver",
       "name": "Driver",
-      "demoPerson": "Demo Driver One",
+      "demoPerson": "Sizwe Ndlovu",
       "description": "Drives the trips given to them and shares the vehicle position.",
       "can": [
         "See trips assigned to them",

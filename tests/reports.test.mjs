@@ -36,9 +36,9 @@ test('places: controller adds, hides and edits; requesters see only active; othe
   const a = await login(app, 'admin@example.test'), u = await login(app, 'requester1@example.test');
   assert.equal((await u('POST', '/api/places', { name: 'X', lat: 1, lng: 1 })).status, 403);
   const bad = await a('POST', '/api/places', { name: '', lat: 'abc', lng: 500 }); assert.equal(bad.status, 422); assert.ok(bad.body.errors.name && bad.body.errors.lat && bad.body.errors.lng);
-  const add = await a('POST', '/api/places', { name: 'Demo Gate B', lat: -26.55, lng: 27.62 }); assert.equal(add.status, 201);
+  const add = await a('POST', '/api/places', { name: 'North gate', lat: -26.55, lng: 27.62 }); assert.equal(add.status, 201);
   assert.equal((await u('GET', '/api/places')).body.places.length, 5);
-  const hide = await a('POST', `/api/places/${add.body.place.key}`, { name: 'Demo Gate B', lat: -26.55, lng: 27.62, active: false }); assert.equal(hide.status, 200);
+  const hide = await a('POST', `/api/places/${add.body.place.key}`, { name: 'North gate', lat: -26.55, lng: 27.62, active: false }); assert.equal(hide.status, 200);
   assert.equal((await u('GET', '/api/places')).body.places.length, 4);
   assert.equal((await u('GET', '/api/places', null, { all: '1' })).body.places.length, 4);   // requesters cannot see hidden ones
   assert.equal((await a('GET', '/api/places', null, { all: '1' })).body.places.length, 5);

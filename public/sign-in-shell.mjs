@@ -1,0 +1,138 @@
+// Sign-in page shell (white-label-ui-kit 1.30.0), plain JavaScript with no imports: works in a browser module, in Node
+// at build time (static sites), or as a server template helper. Pair it with sign-in-shell.css.
+//
+//   renderSignInShell(settings)  -> HTML for the whole page body (header, sign-in card, sample panel, welcome panel, footer)
+//   signInShellProblems(settings) -> plain-words list of what is missing or not client-friendly ([] when ready)
+//   setFooterYear(root)           -> writes this year into every [data-si-year] (the server's year is the fallback)
+//   SAMPLE_WORDS                  -> the agreed sample-account wording, the same in every app
+//
+// The form and the sample-account buttons are your own HTML (slots formHtml and sample.html), so sign-in keeps
+// working exactly as it does now; everything else is text and is escaped.
+
+/** The agreed wording for one-tap sample sign-in, the same in every app. */
+export const SAMPLE_WORDS = Object.freeze({
+  heading: "Explore with a sample account",
+  intro: "Choose an account to see the app as that person would. Everything here is sample information.",
+  button: "Continue as {name}",
+  banner: "You are using a sample account. Everything you see is sample information.",
+  chip: "Sample",
+  off: "Sample accounts are switched off on this site.",
+  unknown: "That sample account is not available. Choose another one.",
+  failed: "We could not sign you in with that sample account just now. Please try again in a minute.",
+  switcher: "Switch sample account",
+});
+
+// line icons (same drawings as the kit's Icon), 24 x 24, stroke = currentColor
+const ICONS = {
+  check: '<path d="M20 6L9 17l-5-5"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  shield: '<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/>',
+  chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5.5 6.5-5.5s5.7 2.1 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 010 6.8M18 14.8c1.8.8 3 2.6 3.5 5.2"/>',
+  file: '<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8l-5-5z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  message: '<path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.4A8 8 0 1121 12z"/>',
+  wallet: '<path d="M3 7a2 2 0 012-2h13v4"/><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M16 13.5h2"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+  bell: '<path d="M6 16V11a6 6 0 1112 0v5l2 2H4l2-2z"/><path d="M10 20a2 2 0 004 0"/>',
+  phone: '<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18h2"/>',
+  map: '<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>',
+  truck: '<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+  tool: '<path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.5-2.5 2.5-2.5z"/>',
+  book: '<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2V5z"/><path d="M4 19a2 2 0 012-2h13"/>',
+  home: '<path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9z"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>',
+};
+export const SIGN_IN_ICON_NAMES = Object.freeze(Object.keys(ICONS));
+
+const esc = (v) =>
+  String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+/** A plain inline SVG for one of SIGN_IN_ICON_NAMES (unknown names get the tick). */
+export function signInIcon(name) {
+  const d = ICONS[name] || ICONS.check;
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${d}</svg>`;
+}
+
+const safeHref = (h) => (/^(?:https?:\/\/|mailto:|tel:|\/|#|\.\/)/i.test(String(h || "")) ? String(h) : "#");
+
+/**
+ * The whole sign-in page as HTML. settings:
+ *  appName (required), logoSrc, homeHref ("/"), headerLinks [{label, href}],
+ *  title ("Sign in to {appName}"), description, formHtml (your form, trusted HTML),
+ *  welcome: { eyebrow ("Welcome"), value (one line), lead, features [{icon, title, text}] (3 or 4), audienceTitle ("Who it's for"), audience },
+ *  sample: { heading, intro, html (your one-tap buttons, trusted HTML) } or null to leave the panel out,
+ *  footer: { owner (appName), year (this year), privacyHref, helpHref, helpLabel ("Help"), contactHref, contactLabel ("Contact us"),
+ *            version, poweredBy (true to show "Powered by Hydr8 Africa"), poweredByText }
+ */
+export function renderSignInShell(s = {}) {
+  const name = s.appName || "";
+  const w = s.welcome || {};
+  const f = s.footer || {};
+  const year = f.year || new Date().getFullYear();
+  const owner = f.owner || name;
+  const title = s.title || `Sign in to ${name}`;
+  const links = (s.headerLinks || []).map((l) => `<a href="${esc(safeHref(l.href))}">${esc(l.label)}</a>`).join("");
+  const features = (w.features || [])
+    .map(
+      (x) =>
+        `<li><span class="si-icon">${signInIcon(x.icon)}</span><div><h3>${esc(x.title)}</h3>${x.text ? `<p>${esc(x.text)}</p>` : ""}</div></li>`,
+    )
+    .join("");
+  const sample = s.sample
+    ? `<section class="si-card si-sample" aria-labelledby="si-sample-title"><h2 id="si-sample-title">${esc(s.sample.heading || SAMPLE_WORDS.heading)}</h2><p>${esc(s.sample.intro || SAMPLE_WORDS.intro)}</p>${s.sample.html || ""}</section>`
+    : "";
+  const footLinks = [
+    f.privacyHref ? `<a href="${esc(safeHref(f.privacyHref))}">Privacy</a>` : "",
+    f.helpHref ? `<a href="${esc(safeHref(f.helpHref))}">${esc(f.helpLabel || "Help")}</a>` : "",
+    f.contactHref ? `<a href="${esc(safeHref(f.contactHref))}">${esc(f.contactLabel || "Contact us")}</a>` : "",
+  ].join("");
+  const credit = [f.poweredBy ? esc(f.poweredByText || "Powered by Hydr8 Africa") : "", f.version ? `Version ${esc(f.version)}` : ""]
+    .filter(Boolean)
+    .join(" · ");
+  return `<div class="si-page">
+<a class="si-skip" href="#si-main">Skip to sign-in</a>
+<header class="si-header"><div class="si-wrap"><a class="si-brand" href="${esc(safeHref(s.homeHref || "/"))}">${s.logoSrc ? `<img class="si-logo" src="${esc(s.logoSrc)}" alt="" width="32" height="32">` : ""}<span class="si-name">${esc(name)}</span></a>${links ? `<nav class="si-header-links" aria-label="Site">${links}</nav>` : ""}</div></header>
+<main id="si-main" class="si-main" tabindex="-1"><div class="si-wrap si-grid">
+<div class="si-column">
+<section class="si-card" aria-labelledby="si-title"><h1 id="si-title">${esc(title)}</h1>${s.description ? `<p class="si-desc">${esc(s.description)}</p>` : ""}${s.formHtml || ""}</section>
+${sample}
+</div>
+<section class="si-welcome" aria-labelledby="si-welcome-title"><p class="si-eyebrow">${esc(w.eyebrow || "Welcome")}</p><h2 id="si-welcome-title">${esc(w.value || "")}</h2>${w.lead ? `<p class="si-lead">${esc(w.lead)}</p>` : ""}${features ? `<ul class="si-features">${features}</ul>` : ""}${w.audience ? `<div class="si-audience"><h3>${esc(w.audienceTitle || "Who it’s for")}</h3><p>${esc(w.audience)}</p></div>` : ""}</section>
+</div></main>
+<footer class="si-footer"><div class="si-wrap"><p>© <span data-si-year>${esc(year)}</span> ${esc(owner)}. All rights reserved.</p>${footLinks ? `<nav aria-label="Footer">${footLinks}</nav>` : ""}${credit ? `<p class="si-powered">${credit}</p>` : ""}</div></footer>
+</div>`;
+}
+
+const NOT_CLIENT = /\b(?:demo|dummy|fake|made[ -]up|mock|lorem|test(?:ing)?|sandbox|seed(?:ed)?|todo|placeholder)\b/i;
+
+/** What is missing or not client-friendly, in plain words. [] means the page meets the sign-in standard. */
+export function signInShellProblems(s = {}) {
+  const p = [];
+  const w = s.welcome || {};
+  const f = s.footer || {};
+  if (!s.appName) p.push("Give the app's name (appName): it shows in the header and the footer.");
+  if (!w.value) p.push("Add a one-line value statement (welcome.value).");
+  const n = (w.features || []).length;
+  if (n < 3 || n > 4) p.push(`Show 3 or 4 key features (welcome.features); there are ${n}.`);
+  for (const x of w.features || []) if (!x.title) p.push("Every feature needs a short title.");
+  if (!w.audience) p.push("Say who it is for in one or two lines (welcome.audience).");
+  if (!f.privacyHref) p.push("Link the privacy page in the footer (footer.privacyHref).");
+  if (!f.helpHref && !f.contactHref) p.push("Give a way to get help in the footer (footer.helpHref or footer.contactHref).");
+  if (!f.version && !f.poweredBy) p.push("Show the app's version or the Powered by line in the footer (footer.version or footer.poweredBy).");
+  const texts = [s.title, s.description, w.eyebrow, w.value, w.lead, w.audience, s.sample?.heading, s.sample?.intro, f.owner,
+    ...(w.features || []).flatMap((x) => [x.title, x.text]), ...(s.headerLinks || []).map((l) => l.label)];
+  for (const t of texts) {
+    const m = t && String(t).match(NOT_CLIENT);
+    if (m) p.push(`Client wording: "${m[0]}" in "${String(t).slice(0, 60)}". Use "sample" or the real words.`);
+  }
+  return p;
+}
+
+/** Write this year into every [data-si-year] under root (a document or element). Safe to call twice. */
+export function setFooterYear(root = typeof document !== "undefined" ? document : null, now = new Date()) {
+  if (!root || !root.querySelectorAll) return 0;
+  const els = root.querySelectorAll("[data-si-year]");
+  els.forEach((el) => { el.textContent = String(now.getFullYear()); });
+  return els.length;
+}

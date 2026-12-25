@@ -11,7 +11,7 @@ import { loadOrg } from '../src/org.mjs';
 test('line reader: the usual ways people write a quantity, and none guessed', () => {
   assert.deepEqual(readItemLine('2 x Seal kit'), { description: 'Seal kit', qty: 2, ref: null });
   assert.deepEqual(readItemLine('Seal kit x 3'), { description: 'Seal kit', qty: 3, ref: null });
-  assert.deepEqual(readItemLine('4 off Demo pump housing'), { description: 'Demo pump housing', qty: 4, ref: null });
+  assert.deepEqual(readItemLine('4 off Pump housing'), { description: 'Pump housing', qty: 4, ref: null });
   assert.deepEqual(readItemLine('Bearing, qty: 6'), { description: 'Bearing', qty: 6, ref: null });
   assert.deepEqual(readItemLine('- Gearbox [ref GB-7]'), { description: 'Gearbox', qty: null, ref: 'GB-7' });
   assert.deepEqual(readItemLine('Cable 3x2'), { description: 'Cable 3x2', qty: null, ref: null }, 'a size is not a quantity');
@@ -37,11 +37,11 @@ test('parts trip through the app and onto the trip sheet', async () => {
   const store = await createDemoStore(); const app = createApp(store, { settings: loadSettings({ ROTABLES: 'on' }) });
   let cookie = ''; const call = async (m, p, b) => { const r = await app({ method: m, path: p, body: b, headers: { host: 'x.test', origin: 'http://x.test', cookie } }); if (r.setCookie) cookie = r.setCookie.split(';')[0]; return r; };
   await call('POST', '/api/login', { email: 'requester1@example.test', password: 'demo-password-001' });
-  const base = { kind: 'parts', pickup_address: 'Demo Rotables Depot', pickup_latitude: -26.51, pickup_longitude: 27.6, destination_address: 'Demo Shaft 1', destination_latitude: -26.5, destination_longitude: 27.65, vehicle_type: 'Bakkie' };
+  const base = { kind: 'parts', pickup_address: 'Rotables depot', pickup_latitude: -26.51, pickup_longitude: 27.6, destination_address: 'Shaft 1', destination_latitude: -26.5, destination_longitude: 27.65, vehicle_type: 'Bakkie' };
   const bad = await call('POST', '/api/rides', { ...base, items: [{ qty: '', description: 'Seal kit' }] });
   assert.equal(bad.status, 422); assert.match(bad.body.errors.items, /how many/);
-  const ok = await call('POST', '/api/rides', { ...base, items: [{ qty: 2, description: 'Seal kit', ref: 'SK-01' }, { qty: 1, description: 'Demo pump housing' }] });
-  assert.equal(ok.status, 201); assert.equal(ok.body.ride.items, '2 x Seal kit [ref SK-01]\n1 x Demo pump housing');
+  const ok = await call('POST', '/api/rides', { ...base, items: [{ qty: 2, description: 'Seal kit', ref: 'SK-01' }, { qty: 1, description: 'Pump housing' }] });
+  assert.equal(ok.status, 201); assert.equal(ok.body.ride.items, '2 x Seal kit [ref SK-01]\n1 x Pump housing');
   const html = tripSheetHtml(ok.body.ride, await store.rideEvents(ok.body.ride.id), loadOrg({}));
   assert.ok(html.includes('2 x Seal kit [ref SK-01]'), 'the sheet lists quantity and reference');
 });

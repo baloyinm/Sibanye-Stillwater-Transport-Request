@@ -12,7 +12,7 @@ const setup = async (env = {}, fetchFn) => {
   const as = async (email) => { let cookie = ''; const call = async (method, path, body, query, headers = {}) => { const r = await app({ method, path, query, body, headers: { host: 'x.test', origin: 'http://x.test', cookie, ...headers } }); if (r.setCookie) cookie = r.setCookie.split(';')[0]; return r; }; await call('POST', '/api/login', { email, password: DEMO_PASSWORD }); return call; };
   return { store, app, as };
 };
-const trip = { pickup_address: 'Demo Gate A', pickup_latitude: -26.52, pickup_longitude: 27.61, destination_address: 'Demo Shaft 1', destination_latitude: -26.5, destination_longitude: 27.65, vehicle_type: 'Sedan', passenger_count: 2 };
+const trip = { pickup_address: 'Main gate', pickup_latitude: -26.52, pickup_longitude: 27.61, destination_address: 'Shaft 1', destination_latitude: -26.5, destination_longitude: 27.65, vehicle_type: 'Sedan', passenger_count: 2 };
 
 test('defaults are the simple choices and bad values are refused', () => {
   const s = loadSettings({}); assert.equal(s.approvalChain, 'single'); assert.equal(s.driverAccept, 'auto'); assert.equal(s.notify, 'off'); assert.equal(s.retentionDays, 730);
@@ -106,11 +106,11 @@ test('Q7 vehicle trackers post positions with a token; refused otherwise', async
   const token = 'tracker-token-for-tests-001';
   const { app, as, store } = await setup({ TRACKING: 'tracker', TRACKER_TOKEN: token });
   const post = (headers, body) => app({ method: 'POST', path: '/api/tracker/position', headers: { host: 'x.test', ...headers }, body });
-  assert.equal((await post({}, { registration_number: 'DEMO 001 GP', latitude: -26.5, longitude: 27.6 })).status, 401);
+  assert.equal((await post({}, { registration_number: 'TDK 001 GP', latitude: -26.5, longitude: 27.6 })).status, 401);
   assert.equal((await post({ 'x-tracker-token': 'wrong-token-wrong-token' }, {})).status, 401);
   assert.equal((await post({ 'x-tracker-token': token }, { registration_number: 'NOPE', latitude: -26.5, longitude: 27.6 })).status, 404);
-  assert.equal((await post({ 'x-tracker-token': token }, { registration_number: 'DEMO 001 GP', latitude: 999, longitude: 27.6 })).status, 422);
-  assert.equal((await post({ 'x-tracker-token': token }, { registration_number: 'DEMO 001 GP', latitude: -26.5, longitude: 27.6 })).status, 200);
+  assert.equal((await post({ 'x-tracker-token': token }, { registration_number: 'TDK 001 GP', latitude: 999, longitude: 27.6 })).status, 422);
+  assert.equal((await post({ 'x-tracker-token': token }, { registration_number: 'TDK 001 GP', latitude: -26.5, longitude: 27.6 })).status, 200);
   assert.equal((await store.getDriver('d-1')).current_latitude, -26.5);
   const phone = await setup(); assert.equal((await phone.app({ method: 'POST', path: '/api/tracker/position', headers: { host: 'x.test', 'x-tracker-token': token }, body: {} })).status, 404);
 });

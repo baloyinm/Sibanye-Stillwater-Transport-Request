@@ -36,7 +36,7 @@ test('trips CSV: a trip asked for at 00:30 on 18 December reads 2026-12-18 00:30
 });
 
 test('trip sheet printed at 00:30 on 1 January: dated 1 January and numbered in the new year, on any server', () => {
-  const ride = { id: 'r-42', status: 'pending', kind: 'people', pickup_address: 'Demo Gate A', destination_address: 'Demo Shaft 1', requester: 'Demo Requester', vehicle_type: 'Sedan', passenger_count: 1 };
+  const ride = { id: 'r-42', status: 'pending', kind: 'people', pickup_address: 'Main gate', destination_address: 'Shaft 1', requester: 'Demo Requester', vehicle_type: 'Sedan', passenger_count: 1 };
   for (const srv of SERVERS) inZone(srv, () => {
     const h = tripSheetHtml(ride, [], loadOrg({}), new Date('2026-12-31T22:30:00Z'));
     assert.match(h, /TRH-TRP-2027-000042/, srv);

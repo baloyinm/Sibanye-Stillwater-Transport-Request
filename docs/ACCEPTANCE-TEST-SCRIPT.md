@@ -6,10 +6,10 @@ Run on the practice site after the practice data has been put back (the administ
 
 | Role | Sign-in |
 | --- | --- |
-| Requester | Demo Requester One: Tap the card |
-| Supervisor | Demo Supervisor: Tap the card |
-| Controller | Demo Controller: Tap the card |
-| Driver | Demo Driver One: Tap the card |
+| Requester | Thabo Mokoena: Tap the card |
+| Supervisor | Refilwe Molefe: Tap the card |
+| Controller | Johan van Wyk: Tap the card |
+| Driver | Sizwe Ndlovu: Tap the card |
 
 **Flows that must pass end to end:** S-01 Ask for a trip and complete it; S-02 Reject a trip with a reason; S-03 Read reports and keep the places list; S-04 Two-step approval and driver accept; S-05 Print the trip sheet and find the user guide; S-06 Write to the people on a trip.
 
@@ -116,11 +116,11 @@ The requester writes a message on a trip; the controller is told there is a mess
 
 | # | Do | Expect | Checked | Result / notes |
 | --- | --- | --- | --- | --- |
-| S1 | Sign in as Demo Requester One. Open a trip asked for by someone else by its link. | The app says "That trip was not found". Nothing about the trip is shown. | automated | tests/app.test.mjs |
+| S1 | Sign in as Thabo Mokoena. Open a trip asked for by someone else by its link. | The app says "That trip was not found". Nothing about the trip is shown. | automated | tests/app.test.mjs |
 | S2 | A requester who is also a controller opens their own waiting trip. | No Approve trip button. Approving through the app is refused. | automated | tests/approval-sweep.test.mjs |
 | S3 | With two-step approval on, the supervisor who endorsed a trip tries to approve it too. | Refused: the person who endorsed cannot also approve. | automated | tests/approval-sweep.test.mjs |
 | S4 | The controller presses Assign a driver twice quickly, or assigns one driver to two trips at once. | One assignment is kept; the second is refused. A driver has at most one live trip. | automated | tests/approval-sweep.test.mjs |
-| S5 | Sign in as Demo Driver One. Look for trips not assigned to you. | Only your own trips are listed; another driver's trip cannot be started. | automated | tests/app.test.mjs |
+| S5 | Sign in as Sizwe Ndlovu. Look for trips not assigned to you. | Only your own trips are listed; another driver's trip cannot be started. | automated | tests/app.test.mjs |
 | S6 | A person not on a trip opens its Messages. | The trip and its messages are not shown. | automated | tests/trip-messages.test.mjs |
 | S7 | With messages on, check where an email or SMS went (Reports > Messages sent). | Each line says test inbox or "not sent (no provider connected)". Nothing reached a real person. | automated | tests/messaging.test.mjs, tests/providers.test.mjs |
 
