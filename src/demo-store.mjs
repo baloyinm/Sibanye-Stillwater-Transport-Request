@@ -5,7 +5,7 @@ import { BUSY, rideScope } from './workflow.mjs';
 
 export const DEMO_PASSWORD = 'demo-password-001';   // made up; works only in demo mode
 const SITES = { // fake pickup points near a made-up mine area; coordinates are rough and not real addresses
-  gate: ['Demo Gate A', -26.5200, 27.6100], shaft: ['Demo Shaft 1', -26.5000, 27.6500], hostel: ['Demo Hostel', -26.5400, 27.5800], depot: ['Demo Rotables Depot', -26.5100, 27.6000],
+  gate: ['Main gate', -26.5200, 27.6100], shaft: ['Shaft 1', -26.5000, 27.6500], hostel: ['Hostel', -26.5400, 27.5800], depot: ['Rotables depot', -26.5100, 27.6000],
 };
 
 export async function createDemoStore(now = () => new Date().toISOString()) {
@@ -15,15 +15,15 @@ export async function createDemoStore(now = () => new Date().toISOString()) {
   const nid = (p) => `${p}-${++seq}`;
   const addUser = (id, email, type, name, surname, extra = {}) => {
     users.push({ id, email, password_hash: hash, user_type: type, phone: extra.phone ?? null, created_at: now() });
-    if (type === 'driver') drivers.push({ id, name, surname, z_number: extra.z, mining_operation: 'Demo Operation', car_type: extra.car, registration_number: extra.reg, is_available: true, current_latitude: extra.lat, current_longitude: extra.lng, created_at: now() });
-    else profiles.push({ id, name, surname, z_number: extra.z, mining_operation: 'Demo Operation', specific_site: 'Demo Site', role: type, created_at: now() });
+    if (type === 'driver') drivers.push({ id, name, surname, z_number: extra.z, mining_operation: 'Marula Mine', car_type: extra.car, registration_number: extra.reg, is_available: true, current_latitude: extra.lat, current_longitude: extra.lng, created_at: now() });
+    else profiles.push({ id, name, surname, z_number: extra.z, mining_operation: 'Marula Mine', specific_site: 'Main site', role: type, created_at: now() });
   };
-  addUser('u-1', 'requester1@example.test', 'user', 'Demo', 'Requester One', { z: 'Z000001' });
-  addUser('u-2', 'requester2@example.test', 'user', 'Demo', 'Requester Two', { z: 'Z000002' });
-  addUser('a-1', 'admin@example.test', 'admin', 'Demo', 'Controller', { z: 'Z000010' });
-  addUser('s-1', 'supervisor@example.test', 'supervisor', 'Demo', 'Supervisor', { z: 'Z000011' });
-  addUser('d-1', 'driver1@example.test', 'driver', 'Demo', 'Driver One', { phone: '+27000000021', z: 'Z000021', car: 'Sedan', reg: 'DEMO 001 GP', lat: -26.5150, lng: 27.6050 });
-  addUser('d-2', 'driver2@example.test', 'driver', 'Demo', 'Driver Two', { z: 'Z000022', car: 'Minibus', reg: 'DEMO 002 GP', lat: -26.5300, lng: 27.5900 });
+  addUser('u-1', 'requester1@example.test', 'user', 'Thabo', 'Mokoena', { z: 'Z000001' });
+  addUser('u-2', 'requester2@example.test', 'user', 'Palesa', 'Nkosi', { z: 'Z000002' });
+  addUser('a-1', 'admin@example.test', 'admin', 'Johan', 'van Wyk', { z: 'Z000010' });
+  addUser('s-1', 'supervisor@example.test', 'supervisor', 'Refilwe', 'Molefe', { z: 'Z000011' });
+  addUser('d-1', 'driver1@example.test', 'driver', 'Sizwe', 'Ndlovu', { phone: '+27000000021', z: 'Z000021', car: 'Sedan', reg: 'TDK 001 GP', lat: -26.5150, lng: 27.6050 });
+  addUser('d-2', 'driver2@example.test', 'driver', 'Kagiso', 'Sithole', { z: 'Z000022', car: 'Minibus', reg: 'TDK 002 GP', lat: -26.5300, lng: 27.5900 });
 
   const event = (ride_id, actor_id, type, note = null) => events.push({ id: nid('e'), ride_id, actor_id, type, note, at: now() });
   const publicUser = (u) => ({ id: u.id, email: u.email, user_type: u.user_type, name: nameOf(u.id) });
@@ -109,8 +109,8 @@ export async function createDemoStore(now = () => new Date().toISOString()) {
     async setDriverAvailable(id, on) { dr(id).is_available = !!on; },
     async driverBusy(id) { return rides.some((r) => r.driver_id === id && BUSY.includes(r.status)); },
     async seedSampleRides() {
-      const a = await store.createRide(users[0], { pickup_address: SITES.gate[0], pickup_latitude: SITES.gate[1], pickup_longitude: SITES.gate[2], destination_address: SITES.shaft[0], destination_latitude: SITES.shaft[1], destination_longitude: SITES.shaft[2], purpose: 'Demo: team to shaft', vehicle_type: 'Minibus', passenger_count: 6, scheduled_at: null });
-      const b = await store.createRide(users[1], { pickup_address: SITES.depot[0], pickup_latitude: SITES.depot[1], pickup_longitude: SITES.depot[2], destination_address: SITES.hostel[0], destination_latitude: SITES.hostel[1], destination_longitude: SITES.hostel[2], purpose: 'Demo: parts to hostel store', vehicle_type: 'Bakkie', passenger_count: 1, scheduled_at: null });
+      const a = await store.createRide(users[0], { pickup_address: SITES.gate[0], pickup_latitude: SITES.gate[1], pickup_longitude: SITES.gate[2], destination_address: SITES.shaft[0], destination_latitude: SITES.shaft[1], destination_longitude: SITES.shaft[2], purpose: 'Team to shaft', vehicle_type: 'Minibus', passenger_count: 6, scheduled_at: null });
+      const b = await store.createRide(users[1], { pickup_address: SITES.depot[0], pickup_latitude: SITES.depot[1], pickup_longitude: SITES.depot[2], destination_address: SITES.hostel[0], destination_latitude: SITES.hostel[1], destination_longitude: SITES.hostel[2], purpose: 'Parts to hostel store', vehicle_type: 'Bakkie', passenger_count: 1, scheduled_at: null });
       await store.transition(b, users[2], 'approve', 'approved');
     },
     publicUser,

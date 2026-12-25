@@ -1,3 +1,5 @@
+import { renderSignInShell, setFooterYear, SAMPLE_WORDS } from './sign-in-shell.mjs';
+import { SHELL } from './sign-in-settings.mjs';
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let me = null, mode = 'demo', timer = null, cfg = { vehicleTypes: ['Sedan', 'Bakkie', 'Minibus', 'Truck'], placesMode: 'list', costCentre: 'off', rotables: 'off' };
@@ -5,7 +7,11 @@ const api = async (path, method = 'GET', body) => {
   const r = await fetch(path, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
   const j = await r.json().catch(() => ({})); if (r.status === 401 && me && path !== '/api/login') { me = null; clearInterval(timer); setTimeout(boot, 0); } return { ok: r.ok, status: r.status, ...j };
 };
-const when = (s) => s ? new Date(s).toLocaleString('en-ZA', { hour12: false }) : '';
+// Dates and times as people read them, in the operation's time zone: "24 Dec 2026, 09:20".
+const WHEN = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Johannesburg', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const when = (s) => { const d = s ? new Date(s) : null; return d && !Number.isNaN(d.getTime()) ? WHEN.format(d).replace(' at ', ', ') : ''; };
+/** A real plural: "1 passenger", "2 passengers". */
+const plural = (n, one, many = one + 's') => `${n} ${Number(n) === 1 ? one : many}`;
 const LABEL = { endorse: 'Endorsed', accept: 'Accepted by driver', decline: 'Declined by driver', requested: 'Requested', approve: 'Approved', reject: 'Rejected', assign: 'Driver assigned', unassign: 'Driver removed', start: 'Trip started', complete: 'Trip completed', cancel: 'Cancelled' };
 const BTN = { endorse: 'Endorse trip', accept: 'Accept this trip', decline: 'Decline this trip', approve: 'Approve trip', reject: 'Reject trip', assign: 'Assign a driver', unassign: 'Remove driver', start: 'Start the trip', complete: 'Mark trip complete', cancel: 'Cancel trip' };
 const NEXT = { endorsed: { admin: 'Approve or reject this trip.', user: 'Endorsed. Waiting for the controller.', supervisor: 'Waiting for the controller.' }, offered: { driver: 'Accept or decline this trip.', user: 'Offered to a driver.', admin: 'Waiting for the driver to accept.' }, pending: { supervisor: 'Endorse or reject this trip.', admin: 'Approve or reject this trip.', user: 'Waiting for the controller to approve.' }, approved: { admin: 'Choose a driver for this trip.', user: 'Approved. Waiting for a driver.' }, assigned: { driver: 'Start the trip when you pick up.', user: 'A driver is assigned.', admin: 'Waiting for the driver to start.' }, in_progress: { driver: 'Mark complete when you arrive.', user: 'Your trip is on the way.', admin: 'Trip in progress.' } };
@@ -20,17 +26,27 @@ async function boot() {
   let painted = false;
   if (Array.isArray(people) && people.length) { signIn({ demoAccounts: people }); painted = true; }
   const [m, r] = await Promise.all([modeP, meP]);
-  mode = m.mode; cfg = m.settings ?? cfg; $('#demo-banner').hidden = mode !== 'demo';
-  if (r.ok) { me = r.user; return draw(...parseHash()); }
+  mode = m.mode; cfg = m.settings ?? cfg;
+  if (r.ok && r.user) { me = r.user; return draw(...parseHash()); }
   if (!painted) signIn(m);
 }
+// Signed out, only the sign-in page shows (library ui/white-label-ui-kit 1.30.0 sign-in shell); signed in, only the app.
+function showApp(on) {
+  for (const id of ['top', 'app', 'foot']) $('#' + id).hidden = !on;
+  if (on) setFooterYear(document);
+  $('#demo-banner').hidden = !on || mode !== 'demo';
+  const si = $('#signin'); si.hidden = on; if (on) si.innerHTML = '';
+}
+const ROLE_WORD = { user: 'Requester', admin: 'Controller', driver: 'Driver', supervisor: 'Supervisor' };
 function signIn(m, error = '') {
-  $('#who').innerHTML = '';
-  $('#app').innerHTML = `<div class="card"><h2>Sign in</h2>${error ? `<p class="err" role="alert">${esc(error)}</p>` : ''}
-  <form id="f"><label for="e">Email</label><input id="e" type="email" autocomplete="username" required>
+  showApp(false);
+  const form = `${error ? `<p class="err" role="alert">${esc(error)}</p>` : ''}<form id="f"><label for="e">Email</label><input id="e" type="email" autocomplete="username" required>
   <label for="p">Password</label><input id="p" type="password" autocomplete="current-password" required>
-  <p><button class="primary">Sign in</button></p></form></div>
-  ${m.demoAccounts ? `<div class="card"><h2>Demo sign-in (demo only)</h2><p class="mut">Made-up accounts. One tap signs you in; no password to type.</p><ul class="plain">${m.demoAccounts.map((a) => `<li><button class="link" data-e="${esc(a.email)}">${esc(a.name)} (${esc({ user: 'requester', admin: 'controller', driver: 'driver', supervisor: 'supervisor' }[a.role])})</button></li>`).join('')}</ul></div>` : ''}`;
+  <p><button class="primary" type="submit">Sign in</button></p></form>`;
+  const people = m.demoAccounts ? `<ul class="si-sample-list">${m.demoAccounts.map((a) => `<li><button type="button" class="si-person" data-e="${esc(a.email)}" aria-label="${esc(SAMPLE_WORDS.button.replace('{name}', a.name))}"><strong>${esc(a.name)}</strong><span>${esc(ROLE_WORD[a.role] ?? '')}</span></button></li>`).join('')}</ul>` : '';
+  const si = $('#signin');
+  si.innerHTML = renderSignInShell({ ...SHELL, formHtml: form, sample: m.demoAccounts ? { html: people } : null });
+  setFooterYear(si);
   document.querySelectorAll('[data-e]').forEach((b) => b.onclick = async () => { b.disabled = true; const r = await api('/api/demo-login', 'POST', { email: b.dataset.e }); b.disabled = false; if (!r.ok) return signIn(m, r.error); me = r.user; draw(...parseHash()); });
   $('#f').onsubmit = async (ev) => { ev.preventDefault(); const r = await api('/api/login', 'POST', { email: $('#e').value, password: $('#p').value }); if (!r.ok) return signIn(m, r.error); me = r.user; draw(...parseHash()); };
 }
@@ -41,9 +57,9 @@ function render(view = 'list', id) {
   if (location.hash === h || (h === '#/' && location.hash === '')) draw(view, id); else location.hash = h;
 }
 function draw(view = 'list', id) {
-  clearInterval(timer);
-  const role = { user: 'Requester', admin: 'Controller', driver: 'Driver', supervisor: 'Supervisor' }[me.user_type];
-  $('#who').innerHTML = `${esc(me.name)} (${role}) <button class="link" id="out">Sign out</button>`;
+  clearInterval(timer); showApp(true);
+  const role = ROLE_WORD[me.user_type];
+  $('#who').innerHTML = `${esc(me.name)} · ${role} <button class="link" id="out">Sign out</button>`;
   $('#out').onclick = async () => { clearInterval(timer); me = null; await api('/api/logout', 'POST'); boot(); };
   if (view === 'reports' && ['admin', 'supervisor'].includes(me.user_type)) return reportsPage(); if (view === 'places' && me.user_type === 'admin') return placesPage(); if (view === 'guide') return guidePage(); if (view === 'new') return newTrip(); if (view === 'trip') return tripPage(id); return list();
 }
@@ -56,7 +72,8 @@ async function list() {
   ${me.user_type === 'driver' ? driverPanel() : ''}
   ${nt.length ? `<div class="card"><h2>Notices${nr.unread ? ` <span class="chip pending">${nr.unread} new</span>` : ''}</h2><ul class="plain notices">${nt.slice(0, 5).map((n) => `<li>${n.read_at ? '' : '<strong>New: </strong>'}${esc(n.text)} <span class="mut">${when(n.created_at)}</span>${n.ride_id ? ` <button class="link" data-id="${esc(n.ride_id)}">Open trip</button>` : ''}</li>`).join('')}</ul>${nr.unread ? '<p><button id="nr">Mark all notices as read</button></p>' : ''}</div>` : ''}
   ${rides.length ? rides.map((x, i) => `${i === 0 && x.needs_me ? `<h3 class="sect">Needs you now (${rides.filter((r) => r.needs_me).length})</h3>` : ''}${!x.needs_me && (i === 0 ? rides.length && me.user_type !== 'user' : rides[i - 1].needs_me) ? `<h3 class="sect">${i === 0 ? 'Nothing needs you now' : 'Other trips'}</h3>` : ''}<div class="card"><div class="row" style="justify-content:space-between"><strong>${esc(x.pickup_address)} to ${esc(x.destination_address)}</strong><span class="row">${x.late ? '<span class="chip rejected">Late</span>' : ''}${unreadTrips.has(x.id) ? '<span class="chip pending">New notice</span>' : ''}${chip(x)}</span></div>
-    <div class="mut">${esc(x.requester)} · ${esc(x.vehicle_type)} · ${x.kind === 'parts' ? 'parts' : x.passenger_count + ' passenger(s)'}${x.scheduled_at ? ' · ' + when(x.scheduled_at) : ''}</div>
+    <div class="mut">${esc(x.requester)} · ${esc(x.vehicle_type)} · ${x.kind === 'parts' ? 'parts' : plural(x.passenger_count, 'passenger')}</div>
+    <div class="mut">${x.scheduled_at ? 'For ' + when(x.scheduled_at) : 'As soon as possible'}${x.created_at ? ' · Requested ' + when(x.created_at) : ''}</div>
     ${x.needs_me && NEXT[x.status]?.[me.user_type] ? `<p class="mut">Next: ${esc(NEXT[x.status][me.user_type])}</p>` : ''}<p><button data-id="${esc(x.id)}" class="${x.needs_me ? 'primary' : ''}">Open trip</button></p></div>`).join('') : `<div class="card"><p>No trips yet.</p><p class="mut">${me.user_type === 'user' ? 'Choose "Request a trip" to ask for one.' : me.user_type === 'admin' ? 'New requests will appear here.' : 'Trips assigned to you will appear here.'}</p></div>`}`;
   $('#nr')?.addEventListener('click', async () => { await api('/api/notices/read', 'POST'); list(); });
   $('#new')?.addEventListener('click', () => render('new'));
@@ -125,7 +142,7 @@ async function tripPage(id, msg = '', errors = {}) {
   <div class="card"><h2>${esc(x.pickup_address)} to ${esc(x.destination_address)}</h2><p>${chip(x)}</p>
   ${next ? `<div class="next"><strong>Next step:</strong> ${esc(next)}</div>` : ''}
   ${msg ? `<p class="ok" role="status">${esc(msg)}</p>` : ''}${errors.error ? `<p class="err" role="alert">${esc(errors.error)}</p>` : ''}
-  <dl><dt>Requested by</dt><dd>${esc(x.requester)}</dd><dt>Vehicle</dt><dd>${esc(x.vehicle_type)}${x.kind === 'parts' ? ', parts' : ', ' + x.passenger_count + ' passenger(s)'}</dd>${x.items ? `<dt>Parts</dt><dd>${esc(x.items).replace(/\n/g, '<br>')}</dd>` : ''}${x.cost_centre ? `<dt>Cost centre</dt><dd>${esc(x.cost_centre)}</dd>` : ''}
+  <dl><dt>Requested by</dt><dd>${esc(x.requester)}</dd><dt>Vehicle</dt><dd>${esc(x.vehicle_type)}${x.kind === 'parts' ? ', parts' : ', ' + plural(x.passenger_count, 'passenger')}</dd>${x.created_at ? `<dt>Requested</dt><dd>${when(x.created_at)}</dd>` : ''}${x.items ? `<dt>Parts</dt><dd>${esc(x.items).replace(/\n/g, '<br>')}</dd>` : ''}${x.cost_centre ? `<dt>Cost centre</dt><dd>${esc(x.cost_centre)}</dd>` : ''}
   ${x.scheduled_at ? `<dt>When</dt><dd>${when(x.scheduled_at)}</dd>` : ''}${x.purpose ? `<dt>Reason</dt><dd>${esc(x.purpose)}</dd>` : ''}${x.distance_text ? `<dt>Distance</dt><dd>${esc(x.distance_text)}${x.duration_text ? ', about ' + esc(x.duration_text) : ''}</dd>` : ''}
   ${x.driver_name ? `<dt>Driver</dt><dd>${esc(x.driver_name)}</dd>` : ''}${x.rejection_reason ? `<dt>Rejected because</dt><dd>${esc(x.rejection_reason)}</dd>` : ''}</dl>
   ${tr ? `<div class="card"><h2>Live position</h2><p>${tr.km_to_pickup != null ? `Driver is ${tr.km_to_pickup} km from pickup, ${tr.km_to_destination} km from the destination (straight line).` : 'Waiting for the driver to share a position.'}</p><p class="mut">${esc(tr.vehicle)}${tr.updated_at ? ' · updated ' + when(tr.updated_at) : ''}</p></div>` : ''}
@@ -171,7 +188,7 @@ function bindThread(id, msg) {
 }
 async function guidePage() {
   const r = await api('/api/guide'); const files = r.files ?? [];
-  $('#app').innerHTML = `<p><button id="b">Back to trips</button></p><h2>User guide</h2><p class="mut">Step-by-step guides for every role, with pictures. Made-up demo people and data only.</p>
+  $('#app').innerHTML = `<p><button id="b">Back to trips</button></p><h2>User guide</h2><p class="mut">Step-by-step guides for every role, with pictures. The people and trips in the pictures are sample information.</p>
   <div class="card">${files.length ? `<ul class="plain">${files.map((f) => `<li><a href="/api/guide/${esc(f.name)}" download>${esc(f.name.replace(/\.[a-z]+$/i, '').replace(/[_-]+/g, ' '))}</a> <span class="mut">(${esc(f.kind)}, ${f.kb} KB)</span></li>`).join('')}</ul>` : '<p>The guide has not been published with this copy of the app yet. Ask the controller.</p>'}</div>`;
   $('#b').onclick = () => render();
 }
@@ -183,20 +200,20 @@ async function reportsPage(from = '', to = '') {
   ${r.ok ? '' : `<p class="err" role="alert">${esc(r.error ?? 'Check the dates.')}</p>`}
   <form id="rf" class="card"><label for="rfrom">From</label><input id="rfrom" type="date" value="${esc(from)}"><label for="rto">To</label><input id="rto" type="date" value="${esc(to)}">
   <p class="row"><button class="primary">Show report</button>${ctl ? `<a class="btn" id="csv" href="/api/reports/trips.csv?${qs}" download>Download trips (CSV)</a>` : ''}</p></form>
-  ${s ? `<div class="card"><h2>${s.total} trip(s)</h2><table><caption class="mut">By status</caption><tbody>${rows(s.by_status)}</tbody></table>
+  ${s ? `<div class="card"><h2>${plural(s.total, 'trip')}</h2><table><caption class="mut">By status</caption><tbody>${rows(s.by_status)}</tbody></table>
   <table><caption class="mut">By vehicle type</caption><tbody>${rows(s.by_vehicle)}</tbody></table>
   ${bars('By site (pickup)', s.by_site.map((x) => [x.name, x.n]))}
   ${bars('By driver (all trips, completed in brackets)', s.by_driver.map((x) => [x.name, x.trips, x.completed]))}
-  <p>Completed: ${s.completed_passengers} passenger(s), ${s.completed_km_straight_line} km (straight line).</p>
-  <p>Average time to approve: ${s.avg_minutes_to_approve == null ? 'no approved trips yet' : s.avg_minutes_to_approve + ' minute(s)'}.</p></div>` : ''}
-  ${ctl ? `<div class="card"><h2>Messages sent</h2>${ob.enabled ? `<p class="mut">${esc(ob.line)}. In redirect mode a message goes only to the test inbox, never to the real person.</p>${ob.entries.length ? `<table><caption class="mut">Latest messages</caption><thead><tr><th scope="col">When</th><th scope="col">Channel</th><th scope="col">What happened</th></tr></thead><tbody>${ob.entries.slice(0, 10).map((e) => `<tr><td>${when(e.at)}</td><td>${esc(e.channel)}</td><td>${esc(e.action === 'block' ? 'Not sent: ' + e.reason : e.recorded ? 'Test: not sent (no provider connected)' : e.redirected ? 'Sent to the test inbox only' : 'Sent')}</td></tr>`).join('')}</tbody></table>` : '<p>No messages yet.</p>'}` : '<p>Email and SMS messages are switched off (setting NOTIFY).</p>'}</div>` : '<p class="mut">You can view these figures. The trip download and message log are for the controller.</p>'}`;
+  <p>Completed: ${plural(s.completed_passengers, 'passenger')}, ${s.completed_km_straight_line} km (straight line).</p>
+  <p>Average time to approve: ${s.avg_minutes_to_approve == null ? 'no approved trips yet' : plural(s.avg_minutes_to_approve, 'minute')}.</p></div>` : ''}
+  ${ctl ? `<div class="card"><h2>Messages sent</h2>${ob.enabled ? `<p class="mut">${esc(ob.line)}. While messages are redirected, a message goes only to the practice inbox, never to the real person.</p>${ob.entries.length ? `<table><caption class="mut">Latest messages</caption><thead><tr><th scope="col">When</th><th scope="col">Channel</th><th scope="col">What happened</th></tr></thead><tbody>${ob.entries.slice(0, 10).map((e) => `<tr><td>${when(e.at)}</td><td>${esc(e.channel)}</td><td>${esc(e.action === 'block' ? 'Not sent: ' + e.reason : e.recorded ? 'Not sent: no email or SMS service is connected yet' : e.redirected ? 'Sent to the practice inbox only' : 'Sent')}</td></tr>`).join('')}</tbody></table>` : '<p>No messages yet.</p>'}` : '<p>Email and SMS messages are switched off for this site.</p>'}</div>` : '<p class="mut">You can view these figures. The trip download and message log are for the controller.</p>'}`;
   $('#b').onclick = () => render();
   $('#rf').onsubmit = (ev) => { ev.preventDefault(); reportsPage($('#rfrom').value ? $('#rfrom').value + 'T00:00:00+02:00' : '', $('#rto').value ? $('#rto').value + 'T23:59:59+02:00' : ''); };
 }
 /** Bar list (library ui/kpi-dashboard-cards BarList pattern, plain DOM): each row is label, bar and the number in words. rows: [name, count, completed?] */
 function bars(title, rows) {
   const max = Math.max(1, ...rows.map((x) => x[1]));
-  return `<section class="barlist"><h3>${esc(title)}</h3>${rows.length ? `<ul class="plain">${rows.map(([n, c, d]) => `<li><div class="row" style="justify-content:space-between"><span>${esc(n)}</span><strong>${c}${d == null ? '' : ' (' + d + ')'}</strong></div><div class="bar" role="img" aria-label="${esc(n)}: ${c} trip(s)"><span style="width:${Math.round((c / max) * 100)}%"></span></div></li>`).join('')}</ul>` : '<p class="mut">None in this period.</p>'}</section>`;
+  return `<section class="barlist"><h3>${esc(title)}</h3>${rows.length ? `<ul class="plain">${rows.map(([n, c, d]) => `<li><div class="row" style="justify-content:space-between"><span>${esc(n)}</span><strong>${c}${d == null ? '' : ' (' + d + ')'}</strong></div><div class="bar" role="img" aria-label="${esc(n)}: ${plural(c, 'trip')}"><span style="width:${Math.round((c / max) * 100)}%"></span></div></li>`).join('')}</ul>` : '<p class="mut">None in this period.</p>'}</section>`;
 }
 const LABELS_S = { pending: 'Waiting for approval', approved: 'Approved, needs a driver', rejected: 'Rejected', assigned: 'Driver assigned', in_progress: 'On the way', completed: 'Completed', cancelled: 'Cancelled' };
 async function placesPage(msg = '', errors = {}) {

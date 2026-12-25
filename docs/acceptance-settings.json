@@ -3,7 +3,7 @@
  "intro": "Run on the practice site after the practice data has been put back (the administrator runs the practice reset), with the build named in the sign-off. About 60 minutes for one tester. Every name and trip is made up.",
  "safety": [
   {
-   "do": "Sign in as Demo Requester One. Open a trip asked for by someone else by its link.",
+   "do": "Sign in as Thabo Mokoena. Open a trip asked for by someone else by its link.",
    "expect": "The app says \"That trip was not found\". Nothing about the trip is shown.",
    "test": "tests/app.test.mjs"
   },
@@ -23,7 +23,7 @@
    "test": "tests/approval-sweep.test.mjs"
   },
   {
-   "do": "Sign in as Demo Driver One. Look for trips not assigned to you.",
+   "do": "Sign in as Sizwe Ndlovu. Look for trips not assigned to you.",
    "expect": "Only your own trips are listed; another driver's trip cannot be started.",
    "test": "tests/app.test.mjs"
   },

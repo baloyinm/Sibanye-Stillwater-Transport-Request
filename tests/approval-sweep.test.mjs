@@ -20,7 +20,7 @@ const setup = async (env = {}) => {
   const promote = (id, type) => { store.users.find((u) => u.id === id).user_type = type; };
   return { store, as, promote };
 };
-const trip = { pickup_address: 'Demo Gate A', pickup_latitude: -26.52, pickup_longitude: 27.61, destination_address: 'Demo Shaft 1', destination_latitude: -26.5, destination_longitude: 27.65, vehicle_type: 'Sedan', passenger_count: 2 };
+const trip = { pickup_address: 'Main gate', pickup_latitude: -26.52, pickup_longitude: 27.61, destination_address: 'Shaft 1', destination_latitude: -26.5, destination_longitude: 27.65, vehicle_type: 'Sedan', passenger_count: 2 };
 
 // --- 1. Nobody decides their own trip -------------------------------------------------------------------------------
 test('a requester who later becomes a controller cannot approve or reject their own trip (and gets no button)', async () => {

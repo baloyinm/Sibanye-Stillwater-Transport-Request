@@ -1,9 +1,9 @@
 {
   "name": "transport-request-hub",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Transport request, approve, dispatch and track. Demo data only until live data is imported.",
+  "description": "Transport request, approve, dispatch and track. Sample information only until live data is imported.",
   "engines": {
     "node": ">=22"
   },

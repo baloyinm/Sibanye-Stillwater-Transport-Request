@@ -6,7 +6,7 @@ import { loadSettings } from '../src/settings.mjs';
 import { tripSheetHtml } from '../src/documents.mjs';
 import { loadOrg } from '../src/org.mjs';
 
-const trip = { pickup_address: 'Demo Gate A', pickup_latitude: -26.52, pickup_longitude: 27.61, destination_address: 'Demo Shaft 1', destination_latitude: -26.5, destination_longitude: 27.65, vehicle_type: 'Sedan', passenger_count: 2, scheduled_at: new Date(Date.now() + 3600e3).toISOString() };
+const trip = { pickup_address: 'Main gate', pickup_latitude: -26.52, pickup_longitude: 27.61, destination_address: 'Shaft 1', destination_latitude: -26.5, destination_longitude: 27.65, vehicle_type: 'Sedan', passenger_count: 2, scheduled_at: new Date(Date.now() + 3600e3).toISOString() };
 const setup = async () => {
   const store = await createDemoStore(); const app = createApp(store, { settings: loadSettings({}) });
   const as = async (email) => { let cookie = ''; const call = async (m, p, b) => { const r = await app({ method: m, path: p, body: b, headers: { host: 'x.test', origin: 'http://x.test', cookie } }); if (r.setCookie) cookie = r.setCookie.split(';')[0]; return r; }; await call('POST', '/api/login', { email, password: 'demo-password-001' }); return call; };
@@ -18,10 +18,10 @@ test('trip sheet: only people who can see the trip get it; real text and tables;
   assert.equal((await other('GET', `/api/rides/${id}/sheet`)).status, 404);
   assert.equal((await d('GET', `/api/rides/${id}/sheet`)).status, 404, 'a driver not on the trip cannot see it');
   const r = await u('GET', `/api/rides/${id}/sheet`); assert.equal(r.status, 200);
-  assert.match(r.html, /<html lang="en-ZA"/); assert.match(r.html, /<h1/); assert.match(r.html, /<th scope=/); assert.match(r.html, /Demo Gate A/); assert.match(r.html, /Trip sheet/);
+  assert.match(r.html, /<html lang="en-ZA"/); assert.match(r.html, /<h1/); assert.match(r.html, /<th scope=/); assert.match(r.html, /Main gate/); assert.match(r.html, /Trip sheet/);
   assert.ok(!/\{\{|undefined|TO FILL|<img[^>]*src="https?:/.test(r.html), 'no placeholders or remote images');
   await a('POST', `/api/rides/${id}/approve`); await a('POST', `/api/rides/${id}/assign`, { driver_id: 'd-1' });
-  assert.equal((await d('GET', `/api/rides/${id}/sheet`)).status, 200); assert.match((await d('GET', `/api/rides/${id}/sheet`)).html, /Demo Driver One/);
+  assert.equal((await d('GET', `/api/rides/${id}/sheet`)).status, 200); assert.match((await d('GET', `/api/rides/${id}/sheet`)).html, /Sizwe Ndlovu/);
 });
 test('parts trip prints as a parts transport sheet and escapes markup in items', async () => {
   const { store } = await setup(); const u = { user_type: 'admin', id: 'a-1' };

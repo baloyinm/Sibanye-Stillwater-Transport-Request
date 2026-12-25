@@ -1,0 +1,125 @@
+/*
+ * Sign-in page shell (white-label-ui-kit 1.30.0). Framework-neutral: plain HTML from sign-in-shell.mjs, or the React
+ * SignInPageTemplate, both use these classes. Themed by CSS variables: set the --si-* ones on .si-page or :root, or
+ * leave them and the kit's own brand tokens (--brand-primary, --brand-deep, --color-surface ...) are used, with
+ * plain fallbacks for an app that has neither. Light and dark (device setting, or data-theme on <html>).
+ * Layout: header, then on a wide screen the sign-in card (with the sample-account panel under it) beside a welcome
+ * panel; on a phone the card comes first, then the welcome panel; then the footer. The page always fills the screen.
+ */
+.si-page {
+  --si-primary: var(--brand-primary, var(--color-primary, #1f4fd1));
+  --si-on-primary: var(--brand-on-primary, #ffffff);
+  --si-deep: var(--brand-deep, #10204a);
+  --si-on-deep: var(--brand-on-deep, #ffffff);
+  --si-on-deep-muted: rgba(255, 255, 255, 0.84);
+  --si-accent: var(--brand-accent, #e8b931);
+  --si-on-accent: var(--brand-on-accent, #1a2338);
+  --si-page-bg: var(--color-bg, #f4f6fa);
+  --si-surface: var(--color-surface, #ffffff);
+  --si-text: var(--color-text, #172033);
+  --si-muted: var(--color-text-muted, #4b5568);
+  --si-border: var(--color-border-subtle, #dde2ec);
+  --si-link: var(--brand-link, var(--si-primary));
+  --si-radius: 14px;
+  --si-font: var(--brand-font-body, inherit);
+  --si-display: var(--brand-font-display, var(--si-font));
+  --si-wrap: 72rem;
+  --si-gutter: clamp(1rem, 4vw, 2rem);
+
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--si-page-bg);
+  color: var(--si-text);
+  font-family: var(--si-font);
+  line-height: 1.5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .si-page {
+    --si-page-bg: var(--color-bg, #0d1322);
+    --si-surface: var(--color-surface, #151d31);
+    --si-text: var(--color-text, #e8ecf5);
+    --si-muted: var(--color-text-muted, #b3bccd);
+    --si-border: var(--color-border-subtle, #2a3550);
+    --si-link: var(--brand-link-dark, #9db8ff);
+  }
+}
+:root[data-theme="dark"] .si-page {
+  --si-page-bg: var(--color-bg, #0d1322);
+  --si-surface: var(--color-surface, #151d31);
+  --si-text: var(--color-text, #e8ecf5);
+  --si-muted: var(--color-text-muted, #b3bccd);
+  --si-border: var(--color-border-subtle, #2a3550);
+  --si-link: var(--brand-link-dark, #9db8ff);
+}
+
+.si-page *, .si-page *::before, .si-page *::after { box-sizing: border-box; }
+.si-wrap { width: 100%; max-width: var(--si-wrap); margin: 0 auto; padding: 0 var(--si-gutter); }
+.si-page a { color: var(--si-link); text-underline-offset: 2px; }
+.si-page a:focus-visible, .si-page button:focus-visible, .si-page input:focus-visible, .si-page select:focus-visible {
+  outline: 3px solid var(--si-accent);
+  outline-offset: 2px;
+}
+
+.si-skip { position: absolute; left: -999px; top: 0.5rem; z-index: 10; padding: 0.6rem 1rem; border-radius: 8px; background: var(--si-surface); color: var(--si-text); }
+.si-skip:focus { left: 0.5rem; }
+
+/* header */
+.si-header { background: var(--si-surface); border-bottom: 1px solid var(--si-border); }
+.si-header .si-wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4rem; }
+.si-brand { display: inline-flex; align-items: center; gap: 0.65rem; text-decoration: none; color: var(--si-text) !important; min-height: 44px; }
+.si-logo { display: block; height: 2rem; width: auto; max-width: 9rem; }
+.si-name { font-family: var(--si-display); font-weight: 700; font-size: 1.125rem; letter-spacing: -0.01em; }
+.si-header-links { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.95rem; }
+.si-header-links a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* main: card column, then welcome panel */
+.si-main { flex: 1 0 auto; padding: clamp(1.25rem, 4vw, 3rem) 0; }
+.si-grid { display: grid; gap: clamp(1.25rem, 3vw, 2.5rem); grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 960px) {
+  .si-grid { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: stretch; }
+}
+.si-column { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; }
+
+.si-card { background: var(--si-surface); border: 1px solid var(--si-border); border-radius: var(--si-radius); padding: clamp(1.25rem, 3vw, 2rem); box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05); }
+.si-card h1 { margin: 0 0 0.35rem; font-family: var(--si-display); font-size: clamp(1.5rem, 2.6vw, 1.875rem); line-height: 1.2; letter-spacing: -0.015em; }
+.si-card h2 { margin: 0 0 0.35rem; font-family: var(--si-display); font-size: 1.125rem; line-height: 1.3; }
+.si-card > p, .si-desc { margin: 0 0 1.25rem; color: var(--si-muted); }
+.si-sample { border-style: dashed; }
+.si-sample-list { display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); margin: 0; padding: 0; list-style: none; }
+
+/* welcome panel */
+.si-welcome { position: relative; overflow: hidden; border-radius: var(--si-radius); padding: clamp(1.5rem, 3.5vw, 2.5rem); background: var(--si-deep); color: var(--si-on-deep); }
+.si-welcome::after { content: ""; position: absolute; right: -6rem; top: -6rem; width: 18rem; height: 18rem; border-radius: 50%; background: var(--si-primary); opacity: 0.22; pointer-events: none; }
+.si-welcome > * { position: relative; z-index: 1; }
+.si-eyebrow { margin: 0 0 0.5rem; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--si-accent); }
+.si-welcome h2 { margin: 0 0 0.75rem; font-family: var(--si-display); font-size: clamp(1.375rem, 2.4vw, 1.75rem); line-height: 1.25; letter-spacing: -0.01em; }
+.si-lead { margin: 0 0 1.5rem; color: var(--si-on-deep-muted); }
+.si-features { display: grid; gap: 1rem; margin: 0 0 1.75rem; padding: 0; list-style: none; }
+.si-features li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 0.85rem; align-items: start; }
+.si-icon { display: inline-flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; border-radius: 10px; background: var(--si-accent); color: var(--si-on-accent); }
+.si-icon svg { width: 1.25rem; height: 1.25rem; }
+.si-features h3 { margin: 0.1rem 0 0.15rem; font-size: 1rem; line-height: 1.35; }
+.si-features p { margin: 0; font-size: 0.95rem; color: var(--si-on-deep-muted); }
+.si-audience { border-top: 1px solid rgba(255, 255, 255, 0.22); padding-top: 1.25rem; }
+.si-audience h3 { margin: 0 0 0.25rem; font-size: 0.95rem; }
+.si-audience p { margin: 0; font-size: 0.95rem; color: var(--si-on-deep-muted); }
+.si-welcome a { color: var(--si-on-deep); }
+
+/* footer */
+.si-footer { flex-shrink: 0; border-top: 1px solid var(--si-border); background: var(--si-surface); color: var(--si-muted); font-size: 0.9rem; }
+.si-footer .si-wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 1.5rem; padding-top: 1rem; padding-bottom: 1rem; }
+.si-footer p { margin: 0; }
+.si-footer nav { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+.si-footer nav a { display: inline-flex; align-items: center; min-height: 44px; }
+.si-powered { font-size: 0.85rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .si-page a { transition: color 0.15s ease; }
+}
+@media print {
+  .si-header-links, .si-sample, .si-skip { display: none; }
+  .si-welcome { background: none; color: inherit; border: 1px solid #ccc; }
+}

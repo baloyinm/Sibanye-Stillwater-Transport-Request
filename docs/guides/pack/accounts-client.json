@@ -5,28 +5,28 @@
     {
       "roleId": "requester",
       "role": "Requester",
-      "person": "Demo Requester One",
+      "person": "Thabo Mokoena",
       "username": "requester1@example.test",
       "note": "Tap the card"
     },
     {
       "roleId": "supervisor",
       "role": "Supervisor",
-      "person": "Demo Supervisor",
+      "person": "Refilwe Molefe",
       "username": "supervisor@example.test",
       "note": "Tap the card"
     },
     {
       "roleId": "controller",
       "role": "Controller",
-      "person": "Demo Controller",
+      "person": "Johan van Wyk",
       "username": "admin@example.test",
       "note": "Tap the card"
     },
     {
       "roleId": "driver",
       "role": "Driver",
-      "person": "Demo Driver One",
+      "person": "Sizwe Ndlovu",
       "username": "driver1@example.test",
       "note": "Tap the card"
     }

@@ -1,0 +1,8 @@
+# Client-language allow-list (ui/ux-audit-script 1.9.0). Each line has its reason after " #".
+env-var@src/config.mjs # start-up check: thrown before the server starts, read only by IT in the server log
+demo@src/config.mjs # start-up check naming the DATA_MODE values; server log only
+supabase@src/config.mjs # start-up check naming the hosting mode; server log only
+dev-words@src/config.mjs # start-up check pointing IT to the move-over notes; server log only
+env-var@src/settings.mjs # start-up checks of the deployment settings; server log only
+env-var@src/retention.mjs # thrown by the retention job when its setting is wrong; job log only
+env-var@src/providers.mjs # setting names for the messaging smoke script and docs/MESSAGING.md; never shown in the app

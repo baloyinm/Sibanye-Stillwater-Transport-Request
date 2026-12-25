@@ -1,0 +1,6 @@
+/* Help and privacy pages: one card in the sign-in shell's look (with sign-in-shell.css). */
+body.si-info-body { margin: 0; }
+.si-info h2 { margin: 1.5rem 0 0.4rem; font-size: 1.125rem; }
+.si-info p, .si-info li { color: var(--si-text); max-width: 68ch; }
+.si-info ul, .si-info ol { padding-left: 1.25rem; }
+.si-info .si-desc { color: var(--si-muted); }

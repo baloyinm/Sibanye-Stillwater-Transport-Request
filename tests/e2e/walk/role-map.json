@@ -15,10 +15,10 @@
   "driver"
  ],
  "cards": {
-  "requester": "Demo Requester One",
-  "supervisor": "Demo Supervisor",
-  "controller": "Demo Controller",
-  "driver": "Demo Driver One"
+  "requester": "Thabo Mokoena",
+  "supervisor": "Refilwe Molefe",
+  "controller": "Johan van Wyk",
+  "driver": "Sizwe Ndlovu"
  },
  "signIn": {
   "method": "demo-card",

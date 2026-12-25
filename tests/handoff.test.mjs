@@ -11,7 +11,7 @@ const setup = async (env = {}) => {
   const as = async (email) => { let cookie = ''; const call = async (method, path, body, query) => { const r = await app({ method, path, query, body, headers: { host: 'x.test', origin: 'http://x.test', cookie } }); if (r.setCookie) cookie = r.setCookie.split(';')[0]; return r; }; await call('POST', '/api/login', { email, password: DEMO_PASSWORD }); return call; };
   return { store, as };
 };
-const trip = { pickup_address: 'Demo Gate A', pickup_latitude: -26.52, pickup_longitude: 27.61, destination_address: 'Demo Shaft 1', destination_latitude: -26.5, destination_longitude: 27.65, vehicle_type: 'Sedan', passenger_count: 2 };
+const trip = { pickup_address: 'Main gate', pickup_latitude: -26.52, pickup_longitude: 27.61, destination_address: 'Shaft 1', destination_latitude: -26.5, destination_longitude: 27.65, vehicle_type: 'Sedan', passenger_count: 2 };
 const about = async (who, id) => (await who('GET', '/api/notices')).body.notices.filter((n) => n.ride_id === id).map((n) => n.text);
 
 test('one-step: a new request tells the controller (not the supervisor) and names the requester', async () => {
@@ -20,7 +20,7 @@ test('one-step: a new request tells the controller (not the supervisor) and name
   const id = (await u('POST', '/api/rides', trip)).body.ride.id;
   const told = await about(a, id);
   assert.equal(told.length, 1);
-  assert.match(told[0], /^New trip request from Demo Requester One: the trip from Demo Gate A to Demo Shaft 1 waits for your approval\.$/);
+  assert.match(told[0], /^New trip request from Thabo Mokoena: the trip from Main gate to Shaft 1 waits for your approval\.$/);
   assert.deepEqual(await about(s, id), []);
   assert.ok((await about(u, id)).every((t) => !t.startsWith('New trip request')), 'the requester is not told about their own request as work');
 });
@@ -32,7 +32,7 @@ test('two-step: request tells the supervisor; endorse tells the controller; the 
   assert.deepEqual(await about(a, id), [], 'the controller has nothing to do yet');
   assert.match((await about(s, id))[0], /waits for your endorsement\.$/);
   assert.equal((await s('POST', `/api/rides/${id}/endorse`)).status, 200);
-  assert.match((await about(a, id))[0], /^Demo Supervisor endorsed the trip from Demo Gate A to Demo Shaft 1\. It waits for your approval\.$/);
+  assert.match((await about(a, id))[0], /^Refilwe Molefe endorsed the trip from Main gate to Shaft 1\. It waits for your approval\.$/);
   assert.equal((await about(s, id)).length, 1, 'no second notice to the supervisor');
 });
 
@@ -42,7 +42,7 @@ test('accept mode: a driver who declines sends the trip back to the controller w
   const id = (await u('POST', '/api/rides', trip)).body.ride.id;
   await a('POST', `/api/rides/${id}/approve`); await a('POST', `/api/rides/${id}/assign`, { driver_id: 'd-1' });
   assert.equal((await d('POST', `/api/rides/${id}/decline`)).body.ride.status, 'approved');
-  assert.ok((await about(a, id)).includes('Demo Driver One declined the trip from Demo Gate A to Demo Shaft 1. It needs another driver.'));
+  assert.ok((await about(a, id)).includes('Sizwe Ndlovu declined the trip from Main gate to Shaft 1. It needs another driver.'));
 });
 
 test('a requester who cancels tells the controller; a controller who cancels is not told about it', async () => {
@@ -50,7 +50,7 @@ test('a requester who cancels tells the controller; a controller who cancels is 
   const u = await as('requester1@example.test'), a = await as('admin@example.test');
   const mine = (await u('POST', '/api/rides', trip)).body.ride.id;
   await u('POST', `/api/rides/${mine}/cancel`);
-  assert.ok((await about(a, mine)).some((t) => /^Demo Requester One cancelled the trip .* Nothing more is needed\.$/.test(t)));
+  assert.ok((await about(a, mine)).some((t) => /^Thabo Mokoena cancelled the trip .* Nothing more is needed\.$/.test(t)));
   const theirs = (await u('POST', '/api/rides', trip)).body.ride.id;
   await a('POST', `/api/rides/${theirs}/cancel`);
   assert.ok(!(await about(a, theirs)).some((t) => /cancelled/.test(t)));

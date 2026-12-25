@@ -17,7 +17,7 @@ async function setup() {
   };
   return { store, as };
 }
-const trip = { pickup_address: 'Demo Gate A', pickup_latitude: -26.52, pickup_longitude: 27.61, destination_address: 'Demo Shaft 1', destination_latitude: -26.5, destination_longitude: 27.65, vehicle_type: 'Sedan', passenger_count: 2 };
+const trip = { pickup_address: 'Main gate', pickup_latitude: -26.52, pickup_longitude: 27.61, destination_address: 'Shaft 1', destination_latitude: -26.5, destination_longitude: 27.65, vehicle_type: 'Sedan', passenger_count: 2 };
 
 test('sign-in: wrong password refused, no data without a session', async () => {
   const { as } = await setup();
@@ -58,7 +58,7 @@ test('people only see their own trips; validation messages say what to do', asyn
   const u1 = await as('requester1@example.test'), u2 = await as('requester2@example.test');
   const id = (await u1.call('POST', '/api/rides', trip)).body.ride.id;
   assert.equal((await u2.call('GET', `/api/rides/${id}`)).status, 404);
-  assert.ok((await u2.call('GET', '/api/rides')).body.rides.every((r) => r.requester.includes('Two')));
+  assert.ok((await u2.call('GET', '/api/rides')).body.rides.every((r) => r.requester === 'Palesa Nkosi'));
   const bad = await u1.call('POST', '/api/rides', { ...trip, vehicle_type: 'Rocket', passenger_count: 0 }); assert.equal(bad.status, 422); assert.ok(bad.body.errors.vehicle_type && bad.body.errors.passenger_count);
   assert.equal((await u1.call('GET', '/api/drivers')).status, 403);
 });
