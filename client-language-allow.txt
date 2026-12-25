@@ -6,3 +6,7 @@ dev-words@src/config.mjs # start-up check pointing IT to the move-over notes; se
 env-var@src/settings.mjs # start-up checks of the deployment settings; server log only
 env-var@src/retention.mjs # thrown by the retention job when its setting is wrong; job log only
 env-var@src/providers.mjs # setting names for the messaging smoke script and docs/MESSAGING.md; never shown in the app
+demo@src/sample-display.mjs # round 38: the left column lists the OLD stored values so they can be replaced on screen; only the right-hand words are ever shown
+test@src/sample-display.mjs # the same file (old stored values)
+demo-data@src/sample-display.mjs # the same file (old stored value "Demo Site")
+title-case@src/sample-display.mjs # the same file (old stored values and place names)

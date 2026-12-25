@@ -6,6 +6,7 @@
 import { randomUUID } from 'node:crypto';
 import { distanceKm } from '../lib/business/geo-distance-rule/geoDistance.mjs';
 import { BUSY, rideScope } from './workflow.mjs';
+import { cleanValue } from './sample-display.mjs';
 
 // The sample accounts are rows in transport_users (see database/supabase/demo_seed.sql). Their shared password is the host setting DEMO_LOGIN_PASSWORD, never in code.
 export const DEMO_ACCOUNTS = [
@@ -38,7 +39,8 @@ export function createSupabaseStore(cfg, fetchFn = fetch) {
     const r = await fetchFn(`${url}/rest/v1/${table}${query ? `?${query}` : ''}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
     if (!r.ok) { const t = await r.text(); throw Object.assign(new Error(`Database error on ${table} (${r.status}): ${t.slice(0, 200)}`), { status: r.status }); }
     const text = await r.text();
-    return { rows: text ? JSON.parse(text) : [], count: count ? Number((r.headers.get('content-range') ?? '*/0').split('/')[1]) : undefined };
+    // Round 38: sample rows in client words (src/sample-display.mjs) until the owner applies the reviewed SQL.
+    return { rows: text ? cleanValue(JSON.parse(text)) : [], count: count ? Number((r.headers.get('content-range') ?? '*/0').split('/')[1]) : undefined };
   }
   const get = async (table, query) => (await rest('GET', table, { query })).rows;
   const one = async (table, query) => (await get(table, `${query}&limit=1`))[0] ?? null;
