@@ -1,10 +1,11 @@
-// Sign-in page shell (white-label-ui-kit 1.30.0), plain JavaScript with no imports: works in a browser module, in Node
+// Sign-in page shell (white-label-ui-kit 1.31.0), plain JavaScript with no imports: works in a browser module, in Node
 // at build time (static sites), or as a server template helper. Pair it with sign-in-shell.css.
 //
 //   renderSignInShell(settings)  -> HTML for the whole page body (header, sign-in card, sample panel, welcome panel, footer)
 //   signInShellProblems(settings) -> plain-words list of what is missing or not client-friendly ([] when ready)
 //   setFooterYear(root)           -> writes this year into every [data-si-year] (the server's year is the fallback)
 //   SAMPLE_WORDS                  -> the agreed sample-account wording, the same in every app
+//   safeHref(href)                -> the link, or "#" for javascript:, data: and other unsafe schemes (relative paths kept)
 //
 // The form and the sample-account buttons are your own HTML (slots formHtml and sample.html), so sign-in keeps
 // working exactly as it does now; everything else is text and is escaped.
@@ -54,7 +55,21 @@ export function signInIcon(name) {
   return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${d}</svg>`;
 }
 
-const safeHref = (h) => (/^(?:https?:\/\/|mailto:|tel:|\/|#|\.\/)/i.test(String(h || "")) ? String(h) : "#");
+/**
+ * A link that is safe to put in href: web, mail and phone links, absolute and relative paths ("/help", "./help.html",
+ * "../privacy", "privacy.html"), queries and in-page anchors pass unchanged; javascript:, data:, vbscript:, file: and any
+ * other scheme become "#" (1.31.0: relative paths were turned into "#" before).
+ */
+export function safeHref(h) {
+  const raw = String(h ?? "").trim();
+  if (!raw) return "#";
+  // browsers ignore tabs, new lines and control characters inside a URL, so "java\tscript:" is still javascript:
+  const probe = raw.replace(/[\u0000-\u0020\u007f]/g, "");
+  if (/^\/?\\/.test(probe)) return "#"; // "\\evil.example" and "/\\evil.example" are read as "//evil.example" by browsers
+  const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(probe);
+  if (scheme) return /^(?:https?|mailto|tel)$/i.test(scheme[1]) ? raw : "#";
+  return raw;
+}
 
 /**
  * The whole sign-in page as HTML. settings:
@@ -63,7 +78,7 @@ const safeHref = (h) => (/^(?:https?:\/\/|mailto:|tel:|\/|#|\.\/)/i.test(String(
  *  welcome: { eyebrow ("Welcome"), value (one line), lead, features [{icon, title, text}] (3 or 4), audienceTitle ("Who it's for"), audience },
  *  sample: { heading, intro, html (your one-tap buttons, trusted HTML) } or null to leave the panel out,
  *  footer: { owner (appName), year (this year), privacyHref, helpHref, helpLabel ("Help"), contactHref, contactLabel ("Contact us"),
- *            version, poweredBy (true to show "Powered by Hydr8 Africa"), poweredByText }
+ *            version, poweredBy (exactly true to show "Powered by Hydr8 Africa"; off otherwise), poweredByText }
  */
 export function renderSignInShell(s = {}) {
   const name = s.appName || "";
@@ -87,7 +102,7 @@ export function renderSignInShell(s = {}) {
     f.helpHref ? `<a href="${esc(safeHref(f.helpHref))}">${esc(f.helpLabel || "Help")}</a>` : "",
     f.contactHref ? `<a href="${esc(safeHref(f.contactHref))}">${esc(f.contactLabel || "Contact us")}</a>` : "",
   ].join("");
-  const credit = [f.poweredBy ? esc(f.poweredByText || "Powered by Hydr8 Africa") : "", f.version ? `Version ${esc(f.version)}` : ""]
+  const credit = [f.poweredBy === true ? esc(f.poweredByText || "Powered by Hydr8 Africa") : "", f.version ? `Version ${esc(f.version)}` : ""]
     .filter(Boolean)
     .join(" · ");
   return `<div class="si-page">
@@ -119,7 +134,7 @@ export function signInShellProblems(s = {}) {
   if (!w.audience) p.push("Say who it is for in one or two lines (welcome.audience).");
   if (!f.privacyHref) p.push("Link the privacy page in the footer (footer.privacyHref).");
   if (!f.helpHref && !f.contactHref) p.push("Give a way to get help in the footer (footer.helpHref or footer.contactHref).");
-  if (!f.version && !f.poweredBy) p.push("Show the app's version or the Powered by line in the footer (footer.version or footer.poweredBy).");
+  if (!f.version && f.poweredBy !== true) p.push("Show the app's version in the footer (footer.version), or the Powered by line (footer.poweredBy: true) where the app already credits Hydr8.");
   const texts = [s.title, s.description, w.eyebrow, w.value, w.lead, w.audience, s.sample?.heading, s.sample?.intro, f.owner,
     ...(w.features || []).flatMap((x) => [x.title, x.text]), ...(s.headerLinks || []).map((l) => l.label)];
   for (const t of texts) {

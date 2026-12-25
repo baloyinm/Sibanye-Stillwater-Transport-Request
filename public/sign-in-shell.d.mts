@@ -10,4 +10,5 @@ export interface PlainSignInSettings {
 export declare function renderSignInShell(settings?: PlainSignInSettings): string;
 export declare function signInShellProblems(settings?: Partial<PlainSignInSettings>): string[];
 export declare function signInIcon(name: string): string;
+export declare function safeHref(href: unknown): string;
 export declare function setFooterYear(root?: ParentNode | null, now?: Date): number;

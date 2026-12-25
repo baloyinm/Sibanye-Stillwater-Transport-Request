@@ -3,16 +3,16 @@
 # sha256 | path in this repo | library component version @ library commit | library file
 6c93bb06cae16729656b29d7497fe409d7e643bd2619753de7b50d419f339412 | lib/business/geo-distance-rule/geoDistance.mjs | business/geo-distance-rule 1.1.0 @ f68026b | business/geo-distance-rule/geoDistance.mjs
 00da26cf3d5dfc1b9a8fd18d1050e9866507e1ffd400f499e6e77d985bbd2271 | lib/data/php-session-auth-guard/node/auth_guard.mjs | data/php-session-auth-guard 1.1.0 @ f68026b | data/php-session-auth-guard/node/auth_guard.mjs
-479c13d067ddc6adb88fc6a059db2818615371cb8949d28ea85f78467b5e0f48 | lib/email/document-style-kit/src/builders/common.ts | email/document-style-kit 1.22.0 @ f68026b | email/document-style-kit/src/builders/common.ts
-949755af0e67cabcddc0f7077a6461b49f53db98e7fac529b93f5686951d6a47 | lib/email/document-style-kit/src/builders/finance.ts | email/document-style-kit 1.22.0 @ f68026b | email/document-style-kit/src/builders/finance.ts
-85e8390ae2bfcd91a09dea914d8dea8948300af2ebb58e3aee886a69c4cd22e5 | lib/email/document-style-kit/src/builders/ops.ts | email/document-style-kit 1.22.0 @ f68026b | email/document-style-kit/src/builders/ops.ts
-0ecd295046c0040f787feea4ea6c444caa54bf2a92e429684acd306d47387b22 | lib/email/document-style-kit/src/chart.ts | email/document-style-kit 1.22.0 @ f68026b | email/document-style-kit/src/chart.ts
-5e154a31182fb7bda477088470c9f9e8974a56a34b7fc1825cdaa656e9ae2be9 | lib/email/document-style-kit/src/core.ts | email/document-style-kit 1.22.0 @ f68026b | email/document-style-kit/src/core.ts
-5574d54d6c0448be2e9a082c6b51857402b0aba5d57fe4764bfcbe2b579ec88a | lib/email/document-style-kit/src/format.ts | email/document-style-kit 1.22.0 @ f68026b | email/document-style-kit/src/format.ts
-138e335e6971da010210a1a050b1ff9f74eac26e2aade6fa154e9239a01d3db1 | lib/email/document-style-kit/src/html.ts | email/document-style-kit 1.22.0 @ f68026b | email/document-style-kit/src/html.ts
-013fed192ef5e47489faafec9f28a8ea5cd56daeefc195413db227bcd73388f3 | lib/email/document-style-kit/src/qr.ts | email/document-style-kit 1.22.0 @ f68026b | email/document-style-kit/src/qr.ts
-3e9b8d53e566657806413d0a5ad873c3b026c206620af203f8f8035e7d7afccf | lib/email/document-style-kit/src/types.json | email/document-style-kit 1.22.0 @ f68026b | email/document-style-kit/src/types.json
-62446d1afdfa399782911d0b0d5b2d7c1bfec18cf221c896314cbdf3c92e2a2f | lib/email/document-style-kit/src/types.ts | email/document-style-kit 1.22.0 @ f68026b | email/document-style-kit/src/types.ts
+479c13d067ddc6adb88fc6a059db2818615371cb8949d28ea85f78467b5e0f48 | lib/email/document-style-kit/src/builders/common.ts | email/document-style-kit 1.23.0 @ 1629532 | email/document-style-kit/src/builders/common.ts
+949755af0e67cabcddc0f7077a6461b49f53db98e7fac529b93f5686951d6a47 | lib/email/document-style-kit/src/builders/finance.ts | email/document-style-kit 1.23.0 @ 1629532 | email/document-style-kit/src/builders/finance.ts
+85e8390ae2bfcd91a09dea914d8dea8948300af2ebb58e3aee886a69c4cd22e5 | lib/email/document-style-kit/src/builders/ops.ts | email/document-style-kit 1.23.0 @ 1629532 | email/document-style-kit/src/builders/ops.ts
+0ecd295046c0040f787feea4ea6c444caa54bf2a92e429684acd306d47387b22 | lib/email/document-style-kit/src/chart.ts | email/document-style-kit 1.23.0 @ 1629532 | email/document-style-kit/src/chart.ts
+5e154a31182fb7bda477088470c9f9e8974a56a34b7fc1825cdaa656e9ae2be9 | lib/email/document-style-kit/src/core.ts | email/document-style-kit 1.23.0 @ 1629532 | email/document-style-kit/src/core.ts
+5574d54d6c0448be2e9a082c6b51857402b0aba5d57fe4764bfcbe2b579ec88a | lib/email/document-style-kit/src/format.ts | email/document-style-kit 1.23.0 @ 1629532 | email/document-style-kit/src/format.ts
+138e335e6971da010210a1a050b1ff9f74eac26e2aade6fa154e9239a01d3db1 | lib/email/document-style-kit/src/html.ts | email/document-style-kit 1.23.0 @ 1629532 | email/document-style-kit/src/html.ts
+013fed192ef5e47489faafec9f28a8ea5cd56daeefc195413db227bcd73388f3 | lib/email/document-style-kit/src/qr.ts | email/document-style-kit 1.23.0 @ 1629532 | email/document-style-kit/src/qr.ts
+3e9b8d53e566657806413d0a5ad873c3b026c206620af203f8f8035e7d7afccf | lib/email/document-style-kit/src/types.json | email/document-style-kit 1.23.0 @ 1629532 | email/document-style-kit/src/types.json
+62446d1afdfa399782911d0b0d5b2d7c1bfec18cf221c896314cbdf3c92e2a2f | lib/email/document-style-kit/src/types.ts | email/document-style-kit 1.23.0 @ 1629532 | email/document-style-kit/src/types.ts
 154e21ac0e5cfdd3ed04faf2818d4bef3ed64a2b30f3e1f8802735aa7c2fa37c | lib/email/message-channels-kit/js/channels.js | email/message-channels-kit 1.3.1 @ f68026b | email/message-channels-kit/js/channels.js
 8ef2de799a845545ecfcea7450177c023267060a01e491e84cae0a4131c8f325 | lib/email/message-channels-kit/js/check.js | email/message-channels-kit 1.3.1 @ f68026b | email/message-channels-kit/js/check.js
 db10ffcb74486a3bbe2639211490544d62205f43f6c935e58d3d8c758b2b8e47 | lib/email/message-channels-kit/js/email.js | email/message-channels-kit 1.3.1 @ f68026b | email/message-channels-kit/js/email.js
@@ -38,6 +38,6 @@ a7a01c564eca44bf680f244a90c7d4f326197e94b1743dedbd4fc0b978d4c0f7 | lib/ui/guide-
 3f1cf14a09261a8ccbfa85b5a0c56a5b15521ce1db77f81ce5a4822b23e6cc18 | lib/ui/guide-steps-test-runner/walk-check.mjs | ui/guide-steps-test-runner 1.6.0 @ f68026b | ui/guide-steps-test-runner/walk-check.mjs
 5a842a34a7346c4d8b6a112f673f79265d3662df55426dfe53a3ce74c6715ee6 | tests/vendor/theme-contrast-test.ts | ui/theme-contrast-test 1.2.0 @ f68026b | ui/theme-contrast-test/src/theme-contrast-test.ts
 2c77e26b2ba8a570b266dec60b3cc8a7c310a24b4c3361a073cd1bbdbe5d4d42 | lib/rules/acceptance-test-script-template/generate.mjs | rules/acceptance-test-script-template 1.2.0 @ f68026b | rules/acceptance-test-script-template/generate.mjs
-6b31e8e14950b404ac1447b2b55ccc38b66e4141e25efa53d0075cf3fd3a297d | public/sign-in-shell.css | ui/white-label-ui-kit 1.30.0 @ 970d4b1 | ui/white-label-ui-kit/src/plain/sign-in-shell.css
-d25a05844acaf37be2f69fa8847b8b2e6b18db0e700ca9374794a73911d43343 | public/sign-in-shell.mjs | ui/white-label-ui-kit 1.30.0 @ 970d4b1 | ui/white-label-ui-kit/src/plain/sign-in-shell.mjs
-c5f49268e6cf9bce6805d9cd4f41a4330678b279a5a6de63ea49f95ce4621d24 | public/sign-in-shell.d.mts | ui/white-label-ui-kit 1.30.0 @ 970d4b1 | ui/white-label-ui-kit/src/plain/sign-in-shell.d.mts
+5b42ca651f470d7bfbd2f9e2907602c10ac71ccc3501b0767f605346476eec2c | public/sign-in-shell.css | ui/white-label-ui-kit 1.31.1 @ 1629532 | ui/white-label-ui-kit/src/plain/sign-in-shell.css
+8aee540b67e178365fbebef5418a1c0027fe3f5cba707f68bcbe2ca49cd699e8 | public/sign-in-shell.mjs | ui/white-label-ui-kit 1.31.1 @ 1629532 | ui/white-label-ui-kit/src/plain/sign-in-shell.mjs
+60fa680e3d811b04a4d1f22897f16098ca4eb8e967691f12d8f4a4e7657652d8 | public/sign-in-shell.d.mts | ui/white-label-ui-kit 1.31.1 @ 1629532 | ui/white-label-ui-kit/src/plain/sign-in-shell.d.mts
