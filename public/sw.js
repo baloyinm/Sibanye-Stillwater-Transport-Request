@@ -1,13 +1,16 @@
 /* Service worker made by make-sw.mjs (ui/offline-pwa-shell-template). Do not edit by hand: change the settings and rebuild.
    Rule: online, every same-origin GET goes to the network. Offline (or when the network is slow), the copy saved at install
    is served, and any page address gets the saved shell. Nothing is ever saved from a later response, so the saved files are
-   always one consistent version. Other websites, non-GET requests and the worker itself are never touched. */
+   always one consistent version, except files under a `runtime` prefix (1.9.0, off unless listed): those are saved the first
+   time they are opened online, into the same versioned cache, so a deploy drops them too. Other websites, non-GET requests
+   and the worker itself are never touched. */
 'use strict';
 const PREFIX = "transport-hub";
-const CACHE = "transport-hub-1f1bafd648";
+const CACHE = "transport-hub-4a4fa2e90d";
 const PRECACHE = ["app.css","app.js","help.html","icon-180.png","icon-192.png","icon-512.png","icon-maskable-512.png","index.html","info-page.css","info-page.mjs","manifest.webmanifest","privacy.html","pwa-config.js","pwa.js","sign-in-settings.mjs","sign-in-shell.css","sign-in-shell.mjs"];
 const SHELL = "index.html";
 const NAV_TIMEOUT = 4000;
+const RUNTIME = []; // path prefixes saved the first time they are opened online (empty: nothing is saved later)
 const PUSH = false;
 const PUSH_TITLE = "Notification";
 const PUSH_ICON = "";
@@ -38,13 +41,20 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(answer(req));
 });
 
+function isRuntime(req) {
+  const base = new URL('./', self.location.href).pathname, p = new URL(req.url).pathname;
+  return RUNTIME.some((x) => p.startsWith(base + x));
+}
+
 async function answer(req) {
   const net = fetch(req);
   net.catch(() => {});
   let timer;
   const slow = new Promise((_, no) => { timer = setTimeout(() => no(new Error('slow')), NAV_TIMEOUT); });
   try {
-    return await Promise.race([net, slow]);
+    const res = await Promise.race([net, slow]);
+    if (RUNTIME.length && res.ok && isRuntime(req)) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {}); }
+    return res;
   } catch (err) {
     const cache = await caches.open(CACHE);
     const hit = await cache.match(req.mode === 'navigate' ? SHELL_URL : req.url);
