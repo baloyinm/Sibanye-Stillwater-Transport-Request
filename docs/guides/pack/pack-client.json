@@ -65,10 +65,7 @@
     "Johan van Wyk",
     "Sizwe Ndlovu",
     "Thabo Mokoena",
-    "Refilwe Molefe",
-    "Demo accounts",
-    "Demo person",
-    "Test and demo environments"
+    "Refilwe Molefe"
   ],
   "documents": [
     {
@@ -134,7 +131,7 @@
     {
       "id": "09-sign-in",
       "title": "Sign-in Guide",
-      "subtitle": "Practice people, personal accounts and how live sign-in works",
+      "subtitle": "Sample accounts, personal accounts and how live sign-in works",
       "md": [
         "sign-in.md"
       ],

@@ -1,6 +1,6 @@
 {
-  "intro": "These are demonstration accounts. Every name and trip is made up.",
-  "passwordRule": "In demo mode the sign-in screen shows buttons for each demo person: one tap signs in. The shared demo password is shown by the app in demo mode only and is never written here. Real accounts are created from the people import and have their own passwords.",
+  "intro": "These are sample accounts. Everything here is sample information.",
+  "passwordRule": "On the sample site the sign-in page shows each sample account under Explore with a sample account: one tap signs in, with no password to type. Real accounts are created from the people import and have their own passwords.",
   "accounts": [
     {
       "roleId": "requester",

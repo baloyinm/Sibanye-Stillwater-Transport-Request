@@ -43,7 +43,7 @@
     "area": "Live data",
     "what": "The live database and sign-in have not been used with real people yet.",
     "status": "Not verified",
-    "workaround": "Use demo data only."
+    "workaround": "Use the sample site only."
   },
   {
     "id": "K-05",
@@ -62,7 +62,7 @@
   {
     "id": "K-07",
     "area": "Messages",
-    "what": "Messages on a trip need the database change 003_trip_messages (Supabase) or 005_trip_messages (MariaDB), which has not been applied on the hosted demo. Until then the trip page says trip messages are not set up.",
+    "what": "Messages on a trip need the database change 003_trip_messages (Supabase) or 005_trip_messages (MariaDB), which has not been applied on the hosted sample site. Until then the trip page says trip messages are not set up.",
     "status": "Waiting for the owner",
     "workaround": "Phone the controller, or use the trip's reason field.",
     "client": {

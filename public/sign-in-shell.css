@@ -1,12 +1,14 @@
 /*
- * Sign-in page shell (white-label-ui-kit 1.31.1). Framework-neutral: plain HTML from sign-in-shell.mjs, or the React
+ * Sign-in page shell (white-label-ui-kit 1.32.0). Framework-neutral: plain HTML from sign-in-shell.mjs, or the React
  * SignInPageTemplate, both use these classes. Themed by CSS variables: set the --si-* ones on .si-page or :root, or
  * leave them and the kit's own brand tokens (--brand-primary, --brand-deep, --color-surface ...) are used, with
  * plain fallbacks for an app that has neither. Light and dark (device setting, or data-theme on <html>).
  * Layout: header, then on a wide screen the sign-in card (with the sample-account panel under it) beside a welcome
  * panel; on a phone the card comes first, then the welcome panel; then the footer. The page always fills the screen.
+ * 1.32.0: .si-chrome carries the same colours for a header or footer on a page that is not a .si-page (renderSiteHeader /
+ * renderSiteFooter with standalone: true), so every page after sign-in shows the same header and footer.
  */
-.si-page {
+.si-page, .si-chrome {
   --si-primary: var(--brand-primary, var(--color-primary, #1f4fd1));
   --si-on-primary: var(--brand-on-primary, #ffffff);
   --si-deep: var(--brand-deep, #10204a);
@@ -26,6 +28,11 @@
   --si-wrap: 72rem;
   --si-gutter: clamp(1rem, 4vw, 2rem);
 
+  color: var(--si-text);
+  font-family: var(--si-font);
+  line-height: 1.5;
+}
+.si-page {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -37,7 +44,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .si-page {
+  :root:not([data-theme="light"]) .si-page, :root:not([data-theme="light"]) .si-chrome {
     --si-page-bg: var(--color-bg, #0d1322);
     --si-surface: var(--color-surface, #151d31);
     --si-text: var(--color-text, #e8ecf5);
@@ -46,7 +53,7 @@
     --si-link: var(--brand-link-dark, #9db8ff);
   }
 }
-:root[data-theme="dark"] .si-page {
+:root[data-theme="dark"] .si-page, :root[data-theme="dark"] .si-chrome {
   --si-page-bg: var(--color-bg, #0d1322);
   --si-surface: var(--color-surface, #151d31);
   --si-text: var(--color-text, #e8ecf5);
@@ -55,10 +62,11 @@
   --si-link: var(--brand-link-dark, #9db8ff);
 }
 
-.si-page *, .si-page *::before, .si-page *::after { box-sizing: border-box; }
+.si-page *, .si-page *::before, .si-page *::after, .si-chrome *, .si-chrome *::before, .si-chrome *::after { box-sizing: border-box; }
 .si-wrap { width: 100%; max-width: var(--si-wrap); margin: 0 auto; padding: 0 var(--si-gutter); }
-.si-page a { color: var(--si-link); text-underline-offset: 2px; }
-.si-page a:focus-visible, .si-page button:focus-visible, .si-page input:focus-visible, .si-page select:focus-visible {
+.si-page a, .si-chrome a { color: var(--si-link); text-underline-offset: 2px; }
+.si-page a:focus-visible, .si-page button:focus-visible, .si-page input:focus-visible, .si-page select:focus-visible,
+.si-chrome a:focus-visible, .si-chrome button:focus-visible {
   outline: 3px solid var(--si-accent);
   outline-offset: 2px;
 }
@@ -74,6 +82,12 @@
 .si-name { font-family: var(--si-display); font-weight: 700; font-size: 1.125rem; letter-spacing: -0.01em; }
 .si-header-links { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.95rem; }
 .si-header-links a { display: inline-flex; align-items: center; min-height: 44px; }
+/* 1.32.0: header after sign-in: links and the app's own actions (name, Sign out) on the right; a wordmark logo with no name beside it */
+.si-header-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.25rem 1rem; min-width: 0; margin-left: auto; }
+.si-header .si-wrap:has(> .si-header-end) { flex-wrap: wrap; row-gap: 0; padding-top: 0.25rem; padding-bottom: 0.25rem; }
+.si-header .si-wrap:has(> .si-header-end) .si-name { white-space: nowrap; }
+.si-header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; font-size: 0.95rem; color: var(--si-muted); }
+.si-logo-wordmark { height: 2.25rem; max-width: 12rem; }
 
 /* main: card column, then welcome panel */
 .si-main { flex: 1 0 auto; padding: clamp(1.25rem, 4vw, 3rem) 0; }
@@ -120,9 +134,9 @@
 .si-powered { font-size: 0.85rem; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .si-page a { transition: color 0.15s ease; }
+  .si-page a, .si-chrome a { transition: color 0.15s ease; }
 }
 @media print {
-  .si-header-links, .si-sample, .si-skip { display: none; }
+  .si-header-links, .si-header-actions, .si-sample, .si-skip { display: none; }
   .si-welcome { background: none; color: inherit; border: 1px solid #ccc; }
 }

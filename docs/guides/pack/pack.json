@@ -21,7 +21,7 @@
   "knownIssuesFile": "known-issues.json",
   "screens": "screens",
   "out": "out",
-  "provisionalNote": "Draft: shows demonstration data only. The organisation brand on the cover is a placeholder until the real brand file is supplied.",
+  "provisionalNote": "Draft: shows sample information only. The organisation brand on the cover is a placeholder until the real brand file is supplied.",
   "glossary": [
     [
       "Trip",

@@ -2,5 +2,5 @@
 Only the blocks below are read. Prices are set by the owner, never here.
 
 <!-- environments:start -->
-Practice site: hosted copy with made-up people and trips and one-tap sign-in cards, for training and acceptance testing. Live site: the organisation's own people list and trips, with personal sign-in. No real people's data is used on the practice site.
+Sample site: hosted copy with sample people and trips and one-tap sample accounts, for training and acceptance testing. Live site: the organisation's own people list and trips, with personal sign-in. No real people's data is used on the sample site.
 <!-- environments:end -->
