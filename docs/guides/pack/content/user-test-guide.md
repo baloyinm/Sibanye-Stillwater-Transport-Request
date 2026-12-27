@@ -1,6 +1,6 @@
 # User test guide
 ## Test environment
-Use the demo site only. It holds made-up people, places and trips and is reset whenever it restarts. Nothing you do is real and nothing is sent to anyone.
+Use the sample site only. It holds sample people, places and trips and is reset whenever it restarts. Nothing you do is real and nothing is sent to anyone.
 
 ## How to test
 1. Sign in as the person named in each scenario (tap their card).

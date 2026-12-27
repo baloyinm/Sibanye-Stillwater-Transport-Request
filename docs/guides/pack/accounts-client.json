@@ -1,6 +1,6 @@
 {
-  "intro": "These are practice accounts on the practice site. Every name and trip is made up.",
-  "passwordRule": "On the practice site the sign-in screen shows a card for each practice person: one tap signs in. Its shared password is shown by the practice site only and is never written here. Real accounts are created from the people import and have their own passwords.",
+  "intro": "These are sample accounts on the sample site. Everything here is sample information.",
+  "passwordRule": "On the sample site the sign-in page shows each sample account under Explore with a sample account: one tap signs in, with no password to type. Real accounts are created from the people import and have their own passwords.",
   "accounts": [
     {
       "roleId": "requester",
