@@ -1,4 +1,4 @@
-// The sign-in page standard (library ui/white-label-ui-kit 1.30.0, public/sign-in-shell.mjs copied unchanged).
+// The sign-in page standard (library ui/white-label-ui-kit 1.32.0, public/sign-in-shell.mjs copied unchanged; the header and footer after sign-in too).
 // Welcome words follow the Showroom catalogue entry for TripDesk.
 export const VERSION = '1.0.0';
 export const SHELL = {

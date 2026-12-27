@@ -38,9 +38,9 @@ a7a01c564eca44bf680f244a90c7d4f326197e94b1743dedbd4fc0b978d4c0f7 | lib/ui/guide-
 3f1cf14a09261a8ccbfa85b5a0c56a5b15521ce1db77f81ce5a4822b23e6cc18 | lib/ui/guide-steps-test-runner/walk-check.mjs | ui/guide-steps-test-runner 1.6.0 @ f68026b | ui/guide-steps-test-runner/walk-check.mjs
 5a842a34a7346c4d8b6a112f673f79265d3662df55426dfe53a3ce74c6715ee6 | tests/vendor/theme-contrast-test.ts | ui/theme-contrast-test 1.2.0 @ f68026b | ui/theme-contrast-test/src/theme-contrast-test.ts
 2c77e26b2ba8a570b266dec60b3cc8a7c310a24b4c3361a073cd1bbdbe5d4d42 | lib/rules/acceptance-test-script-template/generate.mjs | rules/acceptance-test-script-template 1.2.0 @ f68026b | rules/acceptance-test-script-template/generate.mjs
-5b42ca651f470d7bfbd2f9e2907602c10ac71ccc3501b0767f605346476eec2c | public/sign-in-shell.css | ui/white-label-ui-kit 1.31.1 @ 1629532 | ui/white-label-ui-kit/src/plain/sign-in-shell.css
-8aee540b67e178365fbebef5418a1c0027fe3f5cba707f68bcbe2ca49cd699e8 | public/sign-in-shell.mjs | ui/white-label-ui-kit 1.31.1 @ 1629532 | ui/white-label-ui-kit/src/plain/sign-in-shell.mjs
-60fa680e3d811b04a4d1f22897f16098ca4eb8e967691f12d8f4a4e7657652d8 | public/sign-in-shell.d.mts | ui/white-label-ui-kit 1.31.1 @ 1629532 | ui/white-label-ui-kit/src/plain/sign-in-shell.d.mts
+d860161c923b119b81a90b77cf128254d4848cfb47acc70d08b7d1c39ffde505 | public/sign-in-shell.css | ui/white-label-ui-kit 1.32.0 @ 8c1203b | ui/white-label-ui-kit/src/plain/sign-in-shell.css
+ca46fad3944974b5fe2b2ac43edc4a76d10933f2fa8d0b3bdec20d8fb34ac8e8 | public/sign-in-shell.mjs | ui/white-label-ui-kit 1.32.0 @ 8c1203b | ui/white-label-ui-kit/src/plain/sign-in-shell.mjs
+a8842322505206b8a7432117d861ba032f1b720d6d072a90da0215b4b56af2e3 | public/sign-in-shell.d.mts | ui/white-label-ui-kit 1.32.0 @ 8c1203b | ui/white-label-ui-kit/src/plain/sign-in-shell.d.mts
 290e2c9cfcd6eb38e6398e4987d7013956ef856aff9de73a4711dd7f811fe4cc | public/pwa.js | ui/offline-pwa-shell-template 1.10.0 @ ea60f71 | ui/offline-pwa-shell-template/src/pwa-client.js
 5aca646d0c56e6d9288db7844006685e625072fb3ec23d31e10acb3d9b7ae70c | scripts/make-sw.mjs | ui/offline-pwa-shell-template 1.10.0 @ ea60f71 | ui/offline-pwa-shell-template/src/make-sw.mjs
 656f3c68fd967f2f580ea0affef3ca2d35bfe3ac9f050ed21666d7c13bbcbe15 | scripts/sw-template.js | ui/offline-pwa-shell-template 1.10.0 @ ea60f71 | ui/offline-pwa-shell-template/src/sw-template.js

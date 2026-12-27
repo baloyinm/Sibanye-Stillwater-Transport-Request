@@ -1,4 +1,4 @@
-// Sign-in page shell (white-label-ui-kit 1.31.0), plain JavaScript with no imports: works in a browser module, in Node
+// Sign-in page shell (white-label-ui-kit 1.32.0), plain JavaScript with no imports: works in a browser module, in Node
 // at build time (static sites), or as a server template helper. Pair it with sign-in-shell.css.
 //
 //   renderSignInShell(settings)  -> HTML for the whole page body (header, sign-in card, sample panel, welcome panel, footer)
@@ -6,6 +6,8 @@
 //   setFooterYear(root)           -> writes this year into every [data-si-year] (the server's year is the fallback)
 //   SAMPLE_WORDS                  -> the agreed sample-account wording, the same in every app
 //   safeHref(href)                -> the link, or "#" for javascript:, data: and other unsafe schemes (relative paths kept)
+//   renderSiteHeader(settings)    -> 1.32.0: the same header on its own, for every page after sign-in (actionsHtml slot for Sign out)
+//   renderSiteFooter(settings)    -> 1.32.0: the same footer on its own, for every page of the app
 //
 // The form and the sample-account buttons are your own HTML (slots formHtml and sample.html), so sign-in keeps
 // working exactly as it does now; everything else is text and is escaped.
@@ -72,8 +74,52 @@ export function safeHref(h) {
 }
 
 /**
- * The whole sign-in page as HTML. settings:
+ * 1.32.0: the site header on its own, the same markup the sign-in page uses, for every page after sign-in. settings:
  *  appName (required), logoSrc, homeHref ("/"), headerLinks [{label, href}],
+ *  logoWordmark (true when the logo image already shows the name: the image gets the name as its alt text and the
+ *    name is not written a second time),
+ *  actionsHtml (trusted HTML at the end of the header, for example the person's name and a Sign out button),
+ *  skip ({href, label}: a skip link before the header), standalone (true: wrapped in <div class="si-chrome"> so the
+ *    --si-* colours apply on a page that is not a .si-page).
+ * With no actionsHtml the markup is exactly the sign-in page's header.
+ */
+export function renderSiteHeader(s = {}) {
+  const name = s.appName || "";
+  const links = (s.headerLinks || []).map((l) => `<a href="${esc(safeHref(l.href))}">${esc(l.label)}</a>`).join("");
+  const nav = links ? `<nav class="si-header-links" aria-label="Site">${links}</nav>` : "";
+  const wordmark = Boolean(s.logoSrc) && s.logoWordmark === true;
+  const logo = s.logoSrc ? `<img class="si-logo${wordmark ? " si-logo-wordmark" : ""}" src="${esc(s.logoSrc)}" alt="${wordmark ? esc(name) : ""}" width="32" height="32">` : "";
+  const end = s.actionsHtml ? `<div class="si-header-end">${nav}<div class="si-header-actions">${s.actionsHtml}</div></div>` : nav;
+  const skip = s.skip && s.skip.href ? `<a class="si-skip" href="${esc(safeHref(s.skip.href))}">${esc(s.skip.label || "Skip to the page")}</a>` : "";
+  const html = `${skip}<header class="si-header"><div class="si-wrap"><a class="si-brand" href="${esc(safeHref(s.homeHref || "/"))}">${logo}${wordmark ? "" : `<span class="si-name">${esc(name)}</span>`}</a>${end}</div></header>`;
+  return s.standalone === true ? `<div class="si-chrome">${html}</div>` : html;
+}
+
+/**
+ * 1.32.0: the site footer on its own, the same markup the sign-in page uses, for every page of the app. settings:
+ *  appName, footer: { owner (appName), year (this year), privacyHref, helpHref, helpLabel ("Help"), contactHref,
+ *  contactLabel ("Contact us"), version, poweredBy (exactly true), poweredByText }, standalone (as for the header).
+ * Call setFooterYear() after drawing so the year is the browser's.
+ */
+export function renderSiteFooter(s = {}) {
+  const f = s.footer || {};
+  const year = f.year || new Date().getFullYear();
+  const owner = f.owner || s.appName || "";
+  const footLinks = [
+    f.privacyHref ? `<a href="${esc(safeHref(f.privacyHref))}">Privacy</a>` : "",
+    f.helpHref ? `<a href="${esc(safeHref(f.helpHref))}">${esc(f.helpLabel || "Help")}</a>` : "",
+    f.contactHref ? `<a href="${esc(safeHref(f.contactHref))}">${esc(f.contactLabel || "Contact us")}</a>` : "",
+  ].join("");
+  const credit = [f.poweredBy === true ? esc(f.poweredByText || "Powered by Hydr8 Africa") : "", f.version ? `Version ${esc(f.version)}` : ""]
+    .filter(Boolean)
+    .join(" · ");
+  const html = `<footer class="si-footer"><div class="si-wrap"><p>© <span data-si-year>${esc(year)}</span> ${esc(owner)}. All rights reserved.</p>${footLinks ? `<nav aria-label="Footer">${footLinks}</nav>` : ""}${credit ? `<p class="si-powered">${credit}</p>` : ""}</div></footer>`;
+  return s.standalone === true ? `<div class="si-chrome">${html}</div>` : html;
+}
+
+/**
+ * The whole sign-in page as HTML. settings:
+ *  appName (required), logoSrc, logoWordmark, homeHref ("/"), headerLinks [{label, href}],
  *  title ("Sign in to {appName}"), description, formHtml (your form, trusted HTML),
  *  welcome: { eyebrow ("Welcome"), value (one line), lead, features [{icon, title, text}] (3 or 4), audienceTitle ("Who it's for"), audience },
  *  sample: { heading, intro, html (your one-tap buttons, trusted HTML) } or null to leave the panel out,
@@ -83,11 +129,7 @@ export function safeHref(h) {
 export function renderSignInShell(s = {}) {
   const name = s.appName || "";
   const w = s.welcome || {};
-  const f = s.footer || {};
-  const year = f.year || new Date().getFullYear();
-  const owner = f.owner || name;
   const title = s.title || `Sign in to ${name}`;
-  const links = (s.headerLinks || []).map((l) => `<a href="${esc(safeHref(l.href))}">${esc(l.label)}</a>`).join("");
   const features = (w.features || [])
     .map(
       (x) =>
@@ -97,17 +139,10 @@ export function renderSignInShell(s = {}) {
   const sample = s.sample
     ? `<section class="si-card si-sample" aria-labelledby="si-sample-title"><h2 id="si-sample-title">${esc(s.sample.heading || SAMPLE_WORDS.heading)}</h2><p>${esc(s.sample.intro || SAMPLE_WORDS.intro)}</p>${s.sample.html || ""}</section>`
     : "";
-  const footLinks = [
-    f.privacyHref ? `<a href="${esc(safeHref(f.privacyHref))}">Privacy</a>` : "",
-    f.helpHref ? `<a href="${esc(safeHref(f.helpHref))}">${esc(f.helpLabel || "Help")}</a>` : "",
-    f.contactHref ? `<a href="${esc(safeHref(f.contactHref))}">${esc(f.contactLabel || "Contact us")}</a>` : "",
-  ].join("");
-  const credit = [f.poweredBy === true ? esc(f.poweredByText || "Powered by Hydr8 Africa") : "", f.version ? `Version ${esc(f.version)}` : ""]
-    .filter(Boolean)
-    .join(" · ");
+  const header = renderSiteHeader({ appName: name, logoSrc: s.logoSrc, logoWordmark: s.logoWordmark, homeHref: s.homeHref, headerLinks: s.headerLinks });
   return `<div class="si-page">
 <a class="si-skip" href="#si-main">Skip to sign-in</a>
-<header class="si-header"><div class="si-wrap"><a class="si-brand" href="${esc(safeHref(s.homeHref || "/"))}">${s.logoSrc ? `<img class="si-logo" src="${esc(s.logoSrc)}" alt="" width="32" height="32">` : ""}<span class="si-name">${esc(name)}</span></a>${links ? `<nav class="si-header-links" aria-label="Site">${links}</nav>` : ""}</div></header>
+${header}
 <main id="si-main" class="si-main" tabindex="-1"><div class="si-wrap si-grid">
 <div class="si-column">
 <section class="si-card" aria-labelledby="si-title"><h1 id="si-title">${esc(title)}</h1>${s.description ? `<p class="si-desc">${esc(s.description)}</p>` : ""}${s.formHtml || ""}</section>
@@ -115,7 +150,7 @@ ${sample}
 </div>
 <section class="si-welcome" aria-labelledby="si-welcome-title"><p class="si-eyebrow">${esc(w.eyebrow || "Welcome")}</p><h2 id="si-welcome-title">${esc(w.value || "")}</h2>${w.lead ? `<p class="si-lead">${esc(w.lead)}</p>` : ""}${features ? `<ul class="si-features">${features}</ul>` : ""}${w.audience ? `<div class="si-audience"><h3>${esc(w.audienceTitle || "Who it’s for")}</h3><p>${esc(w.audience)}</p></div>` : ""}</section>
 </div></main>
-<footer class="si-footer"><div class="si-wrap"><p>© <span data-si-year>${esc(year)}</span> ${esc(owner)}. All rights reserved.</p>${footLinks ? `<nav aria-label="Footer">${footLinks}</nav>` : ""}${credit ? `<p class="si-powered">${credit}</p>` : ""}</div></footer>
+${renderSiteFooter({ appName: name, footer: s.footer })}
 </div>`;
 }
 

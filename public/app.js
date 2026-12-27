@@ -1,4 +1,4 @@
-import { renderSignInShell, setFooterYear, SAMPLE_WORDS } from './sign-in-shell.mjs';
+import { renderSignInShell, renderSiteHeader, renderSiteFooter, setFooterYear, SAMPLE_WORDS } from './sign-in-shell.mjs';
 import { SHELL } from './sign-in-settings.mjs';
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -30,9 +30,10 @@ async function boot() {
   if (r.ok && r.user) { me = r.user; return draw(...parseHash()); }
   if (!painted) signIn(m);
 }
-// Signed out, only the sign-in page shows (library ui/white-label-ui-kit 1.30.0 sign-in shell); signed in, only the app.
+// Signed out, only the sign-in page shows (library ui/white-label-ui-kit 1.32.0 sign-in shell); signed in, only the app, with the kit header and footer.
 function showApp(on) {
   for (const id of ['top', 'app', 'foot']) $('#' + id).hidden = !on;
+  if (on && !$('#foot').innerHTML) $('#foot').innerHTML = renderSiteFooter({ appName: SHELL.appName, footer: SHELL.footer });   // round 40: the kit footer (1.32.0)
   if (on) setFooterYear(document);
   $('#demo-banner').hidden = !on || mode !== 'demo';
   const si = $('#signin'); si.hidden = on; if (on) si.innerHTML = '';
@@ -59,7 +60,9 @@ function render(view = 'list', id) {
 function draw(view = 'list', id) {
   clearInterval(timer); showApp(true);
   const role = ROLE_WORD[me.user_type];
-  $('#who').innerHTML = `${esc(me.name)} · ${role} <button class="link" id="out">Sign out</button>`;
+  // Round 40 (TD2): the kit header after sign-in (ui/white-label-ui-kit 1.32.0): the current logo and name, Help, who is signed in, Sign out.
+  $('#top').innerHTML = renderSiteHeader({ appName: SHELL.appName, logoSrc: SHELL.logoSrc, homeHref: '/', headerLinks: SHELL.headerLinks,
+    actionsHtml: `<span id="who">${esc(me.name)} · ${esc(role)}</span><button class="link" id="out" type="button">Sign out</button>` });
   $('#out').onclick = async () => { clearInterval(timer); me = null; await api('/api/logout', 'POST'); boot(); };
   if (view === 'reports' && ['admin', 'supervisor'].includes(me.user_type)) return reportsPage(); if (view === 'places' && me.user_type === 'admin') return placesPage(); if (view === 'guide') return guidePage(); if (view === 'new') return newTrip(); if (view === 'trip') return tripPage(id); return list();
 }
