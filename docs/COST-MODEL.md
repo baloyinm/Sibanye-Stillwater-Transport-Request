@@ -30,5 +30,5 @@ Build to demo-ready: see "Cost to build" above (estimate, internal). Monthly run
 <!-- cost-summary:end -->
 
 <!-- environments:start -->
-Demo environment: hosted demo on Vercel with made-up data and demo sign-in cards, cost counted in "Cost to run". Test environment: local Node server with the repo's invented seed, no cost. No real people's data is used in either.
+Sample site: hosted on Vercel with sample information and sample accounts, cost counted in "Cost to run". Test environment: local Node server with the repo's sample seed, no cost. No real people's data is used in either.
 <!-- environments:end -->
