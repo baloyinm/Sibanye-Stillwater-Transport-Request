@@ -31,6 +31,9 @@ time (in the hosted database once `database/supabase/004_one_busy_trip_per_drive
 
 Checks (rule W5): `tests/approval-sweep.test.mjs` (who may decide, double presses, closed trip lists, strict counts), `tests/app.test.mjs` ("My work" order per role), `tests/workflow.test.mjs` (who may do what, order),
 `tests/settings.test.mjs` (two-step and accept mode end to end), `tests/trip-messages.test.mjs` (who is told about messages),
-`tests/handoff.test.mjs` (hand-off notices to the next role, never to the person who acted, none with `NOTIFY=off`).
-Not built: a supervisor team view with reassign; a step deadline per status (owner decision); browser walk per role with
-screenshots for this round (NOT RUN: no browser in the cloud workspace).
+`tests/handoff.test.mjs` (hand-off notices to the next role, never to the person who acted, none with `NOTIFY=off`),
+`tests/r43-double-press.test.mjs` (round 43: Assign, Start and Complete pressed twice at once: one completion, one history line,
+one notice to the requester; the second press is refused with a reason), `tests/r42-roles.test.mjs` (who may press each button).
+Not built: a supervisor team view with reassign; a step deadline per status (owner decision). The browser walk per role
+(`npx playwright test`) is NOT RUN: `@playwright/test` is not in this repo's manifest; round 42 walked the sample sign-in in Chromium instead.
+Checked against the screens and buttons on 29 Dec 2026: the steps and button names above are current.
