@@ -1,5 +1,7 @@
-/* Help and privacy pages: one card in the sign-in shell's look (with sign-in-shell.css). */
+/* Help and privacy pages (white-label-ui-kit 1.32.0): one card in the sign-in shell's look. Load after sign-in-shell.css.
+   Markup from renderInfoPage() in info-page.mjs (or the same classes by hand): .si-page > header, main > .si-card.si-info, footer. */
 body.si-info-body { margin: 0; }
+.si-page > main { flex: 1 0 auto; display: flex; flex-direction: column; }
 .si-info h2 { margin: 1.5rem 0 0.4rem; font-size: 1.125rem; }
 .si-info p, .si-info li { color: var(--si-text); max-width: 68ch; }
 .si-info ul, .si-info ol { padding-left: 1.25rem; }

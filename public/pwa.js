@@ -4,7 +4,8 @@
    Settings: set window.PWA_CONFIG before this script loads (all optional).
    1.10.0: the install messages show only on a phone-sized or touch screen (installOn), the bar docks above a bar fixed to the
    bottom of the page (tab bar, feedback button, [data-pwa-dock]), and it never covers the page's main action: when it would,
-   it moves into the page at the top instead of floating over it. */
+   it moves into the page at the top instead of floating over it.
+   1.10.1: placed again when the page changes (a tab bar or button drawn after the message showed). */
 (function () {
   'use strict';
   var D = {
@@ -68,6 +69,18 @@
     if (typeof ResizeObserver === 'function') new ResizeObserver(function () { reserve(); }).observe(bar);
     var again = null;
     window.addEventListener('resize', function () { clearTimeout(again); again = setTimeout(place, 150); });
+    // 1.10.1: an app draws its tab bar or main button after this script runs (React, sign-in, a new screen), so the bar is
+    // placed again when the page changes. Changes inside the bar, or the bar itself moving, do not count.
+    if (typeof MutationObserver === 'function' && document.body) {
+      new MutationObserver(function (list) {
+        var outside = list.some(function (m) {
+          if (inBar(m.target) || m.target === bar) return false;
+          var nodes = Array.prototype.slice.call(m.addedNodes || []).concat(Array.prototype.slice.call(m.removedNodes || []));
+          return !nodes.length || nodes.some(function (n) { return n !== bar && !inBar(n); });
+        });
+        if (outside) { clearTimeout(again); again = setTimeout(place, 100); }
+      }).observe(document.body, { childList: true, subtree: true });
+    }
     return bar;
   }
   // Floating at the bottom of the screen, above anything fixed there (--pwa-dock is measured by place()).

@@ -71,14 +71,14 @@ async function list() {
   const r = await api('/api/rides'); const rides = r.rides ?? [];
   const title = { user: 'My trips', admin: 'All trips', supervisor: 'All trips', driver: 'My assigned trips' }[me.user_type];
   const nr = await api('/api/notices'); const nt = nr.notices ?? []; const unreadTrips = new Set(nt.filter((n) => !n.read_at && n.ride_id).map((n) => n.ride_id));
-  $('#app').innerHTML = `<h1 class="page-h">${title}</h1>${me.user_type === 'user' ? '<p><button class="primary" id="new">Request a trip</button></p>' : ''}
-  <p class="row">${me.user_type === 'admin' ? '<button id="rep">Reports</button><button id="plc">Places</button>' : me.user_type === 'supervisor' ? '<button id="rep">Reports</button>' : ''}<button id="gd">User guide</button></p>
+  $('#app').innerHTML = `<h1 class="page-h">${title}</h1>${me.user_type === 'user' ? '<p><button type="button" class="primary" id="new">Request a trip</button></p>' : ''}
+  <p class="row">${me.user_type === 'admin' ? '<button type="button" id="rep">Reports</button><button type="button" id="plc">Places</button>' : me.user_type === 'supervisor' ? '<button type="button" id="rep">Reports</button>' : ''}<button type="button" id="gd">User guide</button></p>
   ${me.user_type === 'driver' ? driverPanel() : ''}
-  ${nt.length ? `<div class="card"><h2>Notices${nr.unread ? ` <span class="chip pending">${nr.unread} new</span>` : ''}</h2><ul class="plain notices">${nt.slice(0, 5).map((n) => `<li>${n.read_at ? '' : '<strong>New: </strong>'}${esc(n.text)} <span class="mut">${when(n.created_at)}</span>${n.ride_id ? ` <button class="link" data-id="${esc(n.ride_id)}">Open trip</button>` : ''}</li>`).join('')}</ul>${nr.unread ? '<p><button id="nr">Mark all notices as read</button></p>' : ''}</div>` : ''}
-  ${rides.length ? rides.map((x, i) => `${i === 0 && x.needs_me ? `<h3 class="sect">Needs you now (${rides.filter((r) => r.needs_me).length})</h3>` : ''}${!x.needs_me && (i === 0 ? rides.length && me.user_type !== 'user' : rides[i - 1].needs_me) ? `<h3 class="sect">${i === 0 ? 'Nothing needs you now' : 'Other trips'}</h3>` : ''}<div class="card"><div class="row" style="justify-content:space-between"><strong>${esc(x.pickup_address)} to ${esc(x.destination_address)}</strong><span class="row">${x.late ? '<span class="chip rejected">Late</span>' : ''}${unreadTrips.has(x.id) ? '<span class="chip pending">New notice</span>' : ''}${chip(x)}</span></div>
+  ${nt.length ? `<div class="card"><h2>Notices${nr.unread ? ` <span class="chip pending">${nr.unread} new</span>` : ''}</h2><ul class="plain notices">${nt.slice(0, 5).map((n) => `<li>${n.read_at ? '' : '<strong>New: </strong>'}${esc(n.text)} <span class="mut">${when(n.created_at)}</span>${n.ride_id ? ` <button type="button" class="link" data-id="${esc(n.ride_id)}">Open trip</button>` : ''}</li>`).join('')}</ul>${nr.unread ? '<p><button type="button" id="nr">Mark all notices as read</button></p>' : ''}</div>` : ''}
+  ${rides.length ? rides.map((x, i) => `${i === 0 && x.needs_me ? `<h2 class="sect">Needs you now (${rides.filter((r) => r.needs_me).length})</h2>` : ''}${!x.needs_me && (i === 0 ? rides.length && me.user_type !== 'user' : rides[i - 1].needs_me) ? `<h2 class="sect">${i === 0 ? 'Nothing needs you now' : 'Other trips'}</h2>` : ''}<div class="card"><div class="row" style="justify-content:space-between"><strong>${esc(x.pickup_address)} to ${esc(x.destination_address)}</strong><span class="row">${x.late ? '<span class="chip rejected">Late</span>' : ''}${unreadTrips.has(x.id) ? '<span class="chip pending">New notice</span>' : ''}${chip(x)}</span></div>
     <div class="mut">${esc(x.requester)} · ${esc(x.vehicle_type)} · ${x.kind === 'parts' ? 'parts' : plural(x.passenger_count, 'passenger')}</div>
     <div class="mut">${x.scheduled_at ? 'For ' + when(x.scheduled_at) : 'As soon as possible'}${x.created_at ? ' · Requested ' + when(x.created_at) : ''}</div>
-    ${x.needs_me && NEXT[x.status]?.[me.user_type] ? `<p class="mut">Next: ${esc(NEXT[x.status][me.user_type])}</p>` : ''}<p><button data-id="${esc(x.id)}" class="${x.needs_me ? 'primary' : ''}">Open trip</button></p></div>`).join('') : `<div class="card"><p>No trips yet.</p><p class="mut">${me.user_type === 'user' ? 'Choose "Request a trip" to ask for one.' : me.user_type === 'admin' ? 'New requests will appear here.' : 'Trips assigned to you will appear here.'}</p></div>`}`;
+    ${x.needs_me && NEXT[x.status]?.[me.user_type] ? `<p class="mut">Next: ${esc(NEXT[x.status][me.user_type])}</p>` : ''}<p><button type="button" data-id="${esc(x.id)}" class="${x.needs_me ? 'primary' : ''}">Open trip</button></p></div>`).join('') : `<div class="card"><p>No trips yet.</p><p class="mut">${me.user_type === 'user' ? 'Choose "Request a trip" to ask for one.' : me.user_type === 'admin' ? 'New requests will appear here.' : 'Trips assigned to you will appear here.'}</p></div>`}`;
   $('#nr')?.addEventListener('click', async () => { await api('/api/notices/read', 'POST'); list(); });
   $('#new')?.addEventListener('click', () => render('new'));
   $('#gd')?.addEventListener('click', () => render('guide'));
@@ -86,7 +86,7 @@ async function list() {
   document.querySelectorAll('[data-id]').forEach((b) => b.onclick = () => render('trip', b.dataset.id));
   bindDriver(); if (me.user_type !== 'user' || rides.length) { clearInterval(timer); timer = setInterval(() => document.hidden || list(), 15000); };
 }
-function driverPanel() { return `<div class="card"><h2>My status</h2><div class="row"><button id="avail-on">I am available</button><button id="avail-off">I am off duty</button><button id="loc">Share my position</button></div><p id="drv-msg" class="mut"></p></div>`; }
+function driverPanel() { return `<div class="card"><h2>My status</h2><div class="row"><button type="button" id="avail-on">I am available</button><button type="button" id="avail-off">I am off duty</button><button type="button" id="loc">Share my position</button></div><p id="drv-msg" class="mut"></p></div>`; }
 function bindDriver() {
   if (me.user_type !== 'driver') return; const say = (t) => $('#drv-msg').textContent = t;
   $('#avail-on').onclick = async () => { await api('/api/driver/available', 'POST', { available: true }); say('Marked available.'); };
@@ -111,7 +111,7 @@ async function newTrip(errors = {}, v = {}) {
   ${cfg.costCentre !== 'off' ? `<label for="cc">Cost centre${cfg.costCentre === 'optional' ? ' (optional)' : ''}</label><input id="cc" value="${esc(v.cc ?? '')}" maxlength="50">${e('cost_centre')}` : ''}
   <label for="sa">When (leave empty for as soon as possible)</label><input id="sa" type="datetime-local" value="${esc(v.sa ?? '')}">${e('scheduled_at')}
   <label for="pu">Reason for the trip (optional)</label><input id="pu" value="${esc(v.pu ?? '')}" maxlength="300">
-  <p class="row"><button class="primary">Send request</button><button type="button" id="back">Back to my trips</button></p></form>`;
+  <p class="row"><button type="submit" class="primary">Send request</button><button type="button" id="back">Back to my trips</button></p></form>`;
   $('#back').onclick = () => render();
   $('#kd')?.addEventListener('change', () => newTrip({}, { ...grab(), kind: $('#kd').value }));
   const grab = () => ({ kind: $('#kd')?.value ?? 'people', pk: $('#pk').value, ds: $('#ds').value, vt: $('#vt').value, pc: $('#pc')?.value, rows: [...document.querySelectorAll('[data-row]')].map((r) => ({ qty: r.querySelector('[name=q]').value, description: r.querySelector('[name=d]').value, ref: r.querySelector('[name=r]').value })), cc: $('#cc')?.value, sa: $('#sa').value, pu: $('#pu').value });
@@ -138,11 +138,11 @@ function partsRows(rows, err) {
 const DONE = { approve: 'Approved. Next: the controller assigns a driver.', endorse: 'Endorsed. Next: the controller approves or rejects it.', reject: 'Rejected with your reason. The trip is closed.', accept: 'Accepted. Next: you start the trip when you leave.', decline: 'Declined. Next: the controller assigns another driver.', unassign: 'Driver removed. Next: assign another driver.', start: 'Trip started. Next: mark it complete at the destination.', complete: 'Trip complete. Nothing more is needed.', cancel: 'Trip cancelled. Nothing more is needed.' };
 function doneLine(a, status) { return a === 'assign' ? (status === 'offered' ? 'Offered to the driver. Next: the driver accepts or declines it.' : 'Driver assigned. Next: the driver starts the trip.') : DONE[a] ?? 'Done.'; }
 async function tripPage(id, msg = '', errors = {}) {
-  const r = await api('/api/rides/' + id); if (!r.ok) { $('#app').innerHTML = `<p class="err">${esc(r.error)}</p><button id="b">Back</button>`; $('#b').onclick = () => render(); return; }
+  const r = await api('/api/rides/' + id); if (!r.ok) { $('#app').innerHTML = `<p class="err">${esc(r.error)}</p><button type="button" id="b">Back</button>`; $('#b').onclick = () => render(); return; }
   const x = r.ride, tr = r.track; const next = NEXT[x.status]?.[me.user_type];
   let drivers = [];
   if (x.actions.includes('assign')) drivers = (await api('/api/drivers?ride=' + id)).drivers ?? [];
-  $('#app').innerHTML = `<p><button class="link" id="b">Back to trips</button></p>
+  $('#app').innerHTML = `<p><button type="button" class="link" id="b">Back to trips</button></p>
   <div class="card"><h1 class="page-h">${esc(x.pickup_address)} to ${esc(x.destination_address)}</h1><p>${chip(x)}</p>
   ${next ? `<div class="next"><strong>Next step:</strong> ${esc(next)}</div>` : ''}
   ${msg ? `<p class="ok" role="status">${esc(msg)}</p>` : ''}${errors.error ? `<p class="err" role="alert">${esc(errors.error)}</p>` : ''}
@@ -152,7 +152,7 @@ async function tripPage(id, msg = '', errors = {}) {
   ${tr ? `<div class="card"><h2>Live position</h2><p>${tr.km_to_pickup != null ? `Driver is ${tr.km_to_pickup} km from pickup, ${tr.km_to_destination} km from the destination (straight line).` : 'Waiting for the driver to share a position.'}</p><p class="mut">${esc(tr.vehicle)}${tr.updated_at ? ' · updated ' + when(tr.updated_at) : ''}</p></div>` : ''}
   ${x.actions.includes('reject') ? `<label for="rs">Reason for rejecting</label><input id="rs" maxlength="300">${errors.reason ? `<div class="err">${esc(errors.reason)}</div>` : ''}` : ''}
   ${x.actions.includes('assign') ? `<label for="dv">Driver (nearest free first)</label><select id="dv">${drivers.map((d) => `<option value="${esc(d.id)}" ${d.is_available ? '' : 'disabled'}>${esc(d.name)} · ${esc(d.car_type)}${d.km_to_pickup != null ? ' · ' + d.km_to_pickup + ' km away' : ''}${d.is_available ? '' : d.busy ? ' (on a trip)' : ' (off duty)'}</option>`).join('')}</select>` : ''}
-  <p class="row">${x.actions.map((a) => `<button data-a="${a}" class="${['approve', 'endorse', 'accept', 'assign', 'start', 'complete'].includes(a) ? 'primary' : ''}">${BTN[a]}</button>`).join('')}</p></div>
+  <p class="row">${x.actions.map((a) => `<button type="button" data-a="${a}" class="${['approve', 'endorse', 'accept', 'assign', 'start', 'complete'].includes(a) ? 'primary' : ''}">${BTN[a]}</button>`).join('')}</p></div>
   ${threadCard(r)}
   <div class="card"><h2>History</h2><p><a class="btn" href="/api/rides/${esc(id)}/sheet" target="_blank" rel="noopener">Print trip sheet</a></p><ol class="tl">${r.events.map((e) => `<li>${esc(LABEL[e.type] ?? e.type)} by ${esc(e.actor)}${e.note ? ' (' + esc(e.note) + ')' : ''} <span class="mut">${when(e.at)}</span></li>`).join('')}</ol></div>`;
   $('#b').onclick = () => render();
@@ -176,7 +176,7 @@ function threadCard(r, err = '') {
     : '<p class="mut">No messages yet. Write here to tell the people on this trip something, for example where to wait.</p>';
   const form = r.canWrite ? `<form id="mf"><label for="mt">Write a message</label><textarea id="mt" rows="3" maxlength="1000" aria-describedby="mt-hint${err ? ' mt-err' : ''}"></textarea>
     <p id="mt-hint" class="mut">Seen only by the people on this trip. Others are told there is a message, not what it says.</p>${err ? `<div class="err" id="mt-err" role="alert">${esc(err)}</div>` : ''}
-    <p><button class="primary" id="ms">Send message</button></p></form>` : '<p class="mut">This trip is closed and its details removed, so no new messages can be added.</p>';
+    <p><button type="submit" class="primary" id="ms">Send message</button></p></form>` : '<p class="mut">This trip is closed and its details removed, so no new messages can be added.</p>';
   return `<div class="card" id="thread"><h2>Messages</h2>${list}${form}</div>`;
 }
 function bindThread(id, msg) {
@@ -192,7 +192,7 @@ function bindThread(id, msg) {
 }
 async function guidePage() {
   const r = await api('/api/guide'); const files = r.files ?? [];
-  $('#app').innerHTML = `<p><button id="b">Back to trips</button></p><h1 class="page-h">User guide</h1><p class="mut">Step-by-step guides for every role, with pictures. The people and trips in the pictures are sample information.</p>
+  $('#app').innerHTML = `<p><button type="button" id="b">Back to trips</button></p><h1 class="page-h">User guide</h1><p class="mut">Step-by-step guides for every role, with pictures. The people and trips in the pictures are sample information.</p>
   <div class="card">${files.length ? `<ul class="plain">${files.map((f) => `<li><a href="/api/guide/${esc(f.name)}" download>${esc(f.name.replace(/\.[a-z]+$/i, '').replace(/[_-]+/g, ' '))}</a> <span class="mut">(${esc(f.kind)}, ${f.kb} KB)</span></li>`).join('')}</ul>` : '<p>The guide has not been published with this copy of the app yet. Ask the controller.</p>'}</div>`;
   $('#b').onclick = () => render();
 }
@@ -200,10 +200,10 @@ async function reportsPage(from = '', to = '') {
   const qs = new URLSearchParams(); if (from) qs.set('from', from); if (to) qs.set('to', to);
   const r = await api('/api/reports/summary?' + qs); const s = r.summary; const ctl = me.user_type === 'admin'; const ob = ctl ? await api('/api/outbox') : null;
   const rows = (o) => Object.entries(o).filter(([, n]) => n).map(([k, n]) => `<tr><th scope="row">${esc(LABELS_S[k] ?? k)}</th><td>${n}</td></tr>`).join('') || '<tr><td colspan="2">None in this period.</td></tr>';
-  $('#app').innerHTML = `<p><button id="b">Back to trips</button></p><h1 class="page-h">Reports</h1>
+  $('#app').innerHTML = `<p><button type="button" id="b">Back to trips</button></p><h1 class="page-h">Reports</h1>
   ${r.ok ? '' : `<p class="err" role="alert">${esc(r.error ?? 'Check the dates.')}</p>`}
   <form id="rf" class="card"><label for="rfrom">From</label><input id="rfrom" type="date" value="${esc(from)}"><label for="rto">To</label><input id="rto" type="date" value="${esc(to)}">
-  <p class="row"><button class="primary">Show report</button>${ctl ? `<a class="btn" id="csv" href="/api/reports/trips.csv?${qs}" download>Download trips (CSV)</a>` : ''}</p></form>
+  <p class="row"><button type="submit" class="primary">Show report</button>${ctl ? `<a class="btn" id="csv" href="/api/reports/trips.csv?${qs}" download>Download trips (CSV)</a>` : ''}</p></form>
   ${s ? `<div class="card"><h2>${plural(s.total, 'trip')}</h2><table><caption class="mut">By status</caption><tbody>${rows(s.by_status)}</tbody></table>
   <table><caption class="mut">By vehicle type</caption><tbody>${rows(s.by_vehicle)}</tbody></table>
   ${bars('By site (pickup)', s.by_site.map((x) => [x.name, x.n]))}
@@ -223,12 +223,12 @@ const LABELS_S = { pending: 'Waiting for approval', approved: 'Approved, needs a
 async function placesPage(msg = '', errors = {}) {
   const pl = (await api('/api/places?all=1')).places ?? [];
   const e = (k) => errors[k] ? `<div class="err">${esc(errors[k])}</div>` : '';
-  $('#app').innerHTML = `<p><button id="b">Back to trips</button></p><h1 class="page-h">Places</h1><p class="mut">Places people can pick for pickup and destination.</p>
+  $('#app').innerHTML = `<p><button type="button" id="b">Back to trips</button></p><h1 class="page-h">Places</h1><p class="mut">Places people can pick for pickup and destination.</p>
   ${msg ? `<p class="ok" role="status">${esc(msg)}</p>` : ''}
   <form id="pf" class="card"><h2>Add a place</h2><label for="pn">Name</label><input id="pn" required>${e('name')}
   <label for="pla">Latitude</label><input id="pla" inputmode="decimal" required>${e('lat')}<label for="plo">Longitude</label><input id="plo" inputmode="decimal" required>${e('lng')}
-  <p><button class="primary">Add place</button></p></form>
-  ${pl.length ? pl.map((p) => `<div class="card"><strong>${esc(p.name)}</strong> ${p.active ? '' : '<span class="chip cancelled">Hidden</span>'}<div class="mut">${p.lat}, ${p.lng}</div><p><button data-p="${esc(p.key)}" data-on="${p.active ? 0 : 1}">${p.active ? 'Hide this place' : 'Show this place'}</button></p></div>`).join('') : '<div class="card"><p>No places yet. Add the first one above.</p></div>'}`;
+  <p><button type="submit" class="primary">Add place</button></p></form>
+  ${pl.length ? pl.map((p) => `<div class="card"><strong>${esc(p.name)}</strong> ${p.active ? '' : '<span class="chip cancelled">Hidden</span>'}<div class="mut">${p.lat}, ${p.lng}</div><p><button type="button" data-p="${esc(p.key)}" data-on="${p.active ? 0 : 1}">${p.active ? 'Hide this place' : 'Show this place'}</button></p></div>`).join('') : '<div class="card"><p>No places yet. Add the first one above.</p></div>'}`;
   $('#b').onclick = () => render();
   $('#pf').onsubmit = async (ev) => { ev.preventDefault(); const r = await api('/api/places', 'POST', { name: $('#pn').value, lat: $('#pla').value, lng: $('#plo').value }); placesPage(r.ok ? 'Place added.' : '', r.errors ?? {}); };
   document.querySelectorAll('[data-p]').forEach((b) => b.onclick = async () => { const p = pl.find((x) => x.key === b.dataset.p); const r = await api('/api/places/' + p.key, 'POST', { name: p.name, lat: p.lat, lng: p.lng, active: b.dataset.on === '1' }); placesPage(r.ok ? 'Saved.' : r.error ?? ''); });
