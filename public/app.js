@@ -9,7 +9,8 @@ const api = async (path, method = 'GET', body) => {
 };
 // Dates and times as people read them, in the operation's time zone: "24 Dec 2026, 09:20".
 const WHEN = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Johannesburg', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-const when = (s) => { const d = s ? new Date(s) : null; return d && !Number.isNaN(d.getTime()) ? WHEN.format(d).replace(' at ', ', ') : ''; };
+// Round 42 (walk R4 item 38): every time is South African time, and says so.
+const when = (s) => { const d = s ? new Date(s) : null; return d && !Number.isNaN(d.getTime()) ? WHEN.format(d).replace(' at ', ', ') + ' SAST' : ''; };
 /** A real plural: "1 passenger", "2 passengers". */
 const plural = (n, one, many = one + 's') => `${n} ${Number(n) === 1 ? one : many}`;
 const LABEL = { endorse: 'Endorsed', accept: 'Accepted by driver', decline: 'Declined by driver', requested: 'Requested', approve: 'Approved', reject: 'Rejected', assign: 'Driver assigned', unassign: 'Driver removed', start: 'Trip started', complete: 'Trip completed', cancel: 'Cancelled' };
@@ -70,7 +71,7 @@ async function list() {
   const r = await api('/api/rides'); const rides = r.rides ?? [];
   const title = { user: 'My trips', admin: 'All trips', supervisor: 'All trips', driver: 'My assigned trips' }[me.user_type];
   const nr = await api('/api/notices'); const nt = nr.notices ?? []; const unreadTrips = new Set(nt.filter((n) => !n.read_at && n.ride_id).map((n) => n.ride_id));
-  $('#app').innerHTML = `<h2>${title}</h2>${me.user_type === 'user' ? '<p><button class="primary" id="new">Request a trip</button></p>' : ''}
+  $('#app').innerHTML = `<h1 class="page-h">${title}</h1>${me.user_type === 'user' ? '<p><button class="primary" id="new">Request a trip</button></p>' : ''}
   <p class="row">${me.user_type === 'admin' ? '<button id="rep">Reports</button><button id="plc">Places</button>' : me.user_type === 'supervisor' ? '<button id="rep">Reports</button>' : ''}<button id="gd">User guide</button></p>
   ${me.user_type === 'driver' ? driverPanel() : ''}
   ${nt.length ? `<div class="card"><h2>Notices${nr.unread ? ` <span class="chip pending">${nr.unread} new</span>` : ''}</h2><ul class="plain notices">${nt.slice(0, 5).map((n) => `<li>${n.read_at ? '' : '<strong>New: </strong>'}${esc(n.text)} <span class="mut">${when(n.created_at)}</span>${n.ride_id ? ` <button class="link" data-id="${esc(n.ride_id)}">Open trip</button>` : ''}</li>`).join('')}</ul>${nr.unread ? '<p><button id="nr">Mark all notices as read</button></p>' : ''}</div>` : ''}
@@ -98,7 +99,7 @@ async function newTrip(errors = {}, v = {}) {
   const opt = (sel) => pl.map((p) => `<option value="${esc(p.key)}" ${sel === p.key ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
   const e = (k) => errors[k] ? `<div class="err" id="e-${k}">${esc(errors[k])}</div>` : '';
   const parts = v.kind === 'parts';
-  $('#app').innerHTML = `<h2>Request a trip</h2><p class="mut">Step 1 of 2: tell us the trip. Step 2: ${cfg.approvalChain === 'two' ? 'the supervisor and then the controller approve it' : 'the controller approves it'}.</p>
+  $('#app').innerHTML = `<h1 class="page-h">Request a trip</h1><p class="mut">Step 1 of 2: tell us the trip. Step 2: ${cfg.approvalChain === 'two' ? 'the supervisor and then the controller approve it' : 'the controller approves it'}.</p>
   ${Object.keys(errors).length ? `<div class="err-sum" role="alert"><strong>Fix these to continue:</strong><ul>${Object.values(errors).map((m) => `<li>${esc(m)}</li>`).join('')}</ul></div>` : ''}
   <form id="f" class="card">
   ${cfg.rotables === 'on' ? `<label for="kd">What is moving</label><select id="kd"><option value="people" ${parts ? '' : 'selected'}>People</option><option value="parts" ${parts ? 'selected' : ''}>Parts</option></select>${e('kind')}` : ''}
@@ -142,7 +143,7 @@ async function tripPage(id, msg = '', errors = {}) {
   let drivers = [];
   if (x.actions.includes('assign')) drivers = (await api('/api/drivers?ride=' + id)).drivers ?? [];
   $('#app').innerHTML = `<p><button class="link" id="b">Back to trips</button></p>
-  <div class="card"><h2>${esc(x.pickup_address)} to ${esc(x.destination_address)}</h2><p>${chip(x)}</p>
+  <div class="card"><h1 class="page-h">${esc(x.pickup_address)} to ${esc(x.destination_address)}</h1><p>${chip(x)}</p>
   ${next ? `<div class="next"><strong>Next step:</strong> ${esc(next)}</div>` : ''}
   ${msg ? `<p class="ok" role="status">${esc(msg)}</p>` : ''}${errors.error ? `<p class="err" role="alert">${esc(errors.error)}</p>` : ''}
   <dl><dt>Requested by</dt><dd>${esc(x.requester)}</dd><dt>Vehicle</dt><dd>${esc(x.vehicle_type)}${x.kind === 'parts' ? ', parts' : ', ' + plural(x.passenger_count, 'passenger')}</dd>${x.created_at ? `<dt>Requested</dt><dd>${when(x.created_at)}</dd>` : ''}${x.items ? `<dt>Parts</dt><dd>${esc(x.items).replace(/\n/g, '<br>')}</dd>` : ''}${x.cost_centre ? `<dt>Cost centre</dt><dd>${esc(x.cost_centre)}</dd>` : ''}
@@ -191,7 +192,7 @@ function bindThread(id, msg) {
 }
 async function guidePage() {
   const r = await api('/api/guide'); const files = r.files ?? [];
-  $('#app').innerHTML = `<p><button id="b">Back to trips</button></p><h2>User guide</h2><p class="mut">Step-by-step guides for every role, with pictures. The people and trips in the pictures are sample information.</p>
+  $('#app').innerHTML = `<p><button id="b">Back to trips</button></p><h1 class="page-h">User guide</h1><p class="mut">Step-by-step guides for every role, with pictures. The people and trips in the pictures are sample information.</p>
   <div class="card">${files.length ? `<ul class="plain">${files.map((f) => `<li><a href="/api/guide/${esc(f.name)}" download>${esc(f.name.replace(/\.[a-z]+$/i, '').replace(/[_-]+/g, ' '))}</a> <span class="mut">(${esc(f.kind)}, ${f.kb} KB)</span></li>`).join('')}</ul>` : '<p>The guide has not been published with this copy of the app yet. Ask the controller.</p>'}</div>`;
   $('#b').onclick = () => render();
 }
@@ -199,7 +200,7 @@ async function reportsPage(from = '', to = '') {
   const qs = new URLSearchParams(); if (from) qs.set('from', from); if (to) qs.set('to', to);
   const r = await api('/api/reports/summary?' + qs); const s = r.summary; const ctl = me.user_type === 'admin'; const ob = ctl ? await api('/api/outbox') : null;
   const rows = (o) => Object.entries(o).filter(([, n]) => n).map(([k, n]) => `<tr><th scope="row">${esc(LABELS_S[k] ?? k)}</th><td>${n}</td></tr>`).join('') || '<tr><td colspan="2">None in this period.</td></tr>';
-  $('#app').innerHTML = `<p><button id="b">Back to trips</button></p><h2>Reports</h2>
+  $('#app').innerHTML = `<p><button id="b">Back to trips</button></p><h1 class="page-h">Reports</h1>
   ${r.ok ? '' : `<p class="err" role="alert">${esc(r.error ?? 'Check the dates.')}</p>`}
   <form id="rf" class="card"><label for="rfrom">From</label><input id="rfrom" type="date" value="${esc(from)}"><label for="rto">To</label><input id="rto" type="date" value="${esc(to)}">
   <p class="row"><button class="primary">Show report</button>${ctl ? `<a class="btn" id="csv" href="/api/reports/trips.csv?${qs}" download>Download trips (CSV)</a>` : ''}</p></form>
@@ -222,7 +223,7 @@ const LABELS_S = { pending: 'Waiting for approval', approved: 'Approved, needs a
 async function placesPage(msg = '', errors = {}) {
   const pl = (await api('/api/places?all=1')).places ?? [];
   const e = (k) => errors[k] ? `<div class="err">${esc(errors[k])}</div>` : '';
-  $('#app').innerHTML = `<p><button id="b">Back to trips</button></p><h2>Places</h2><p class="mut">Places people can pick for pickup and destination.</p>
+  $('#app').innerHTML = `<p><button id="b">Back to trips</button></p><h1 class="page-h">Places</h1><p class="mut">Places people can pick for pickup and destination.</p>
   ${msg ? `<p class="ok" role="status">${esc(msg)}</p>` : ''}
   <form id="pf" class="card"><h2>Add a place</h2><label for="pn">Name</label><input id="pn" required>${e('name')}
   <label for="pla">Latitude</label><input id="pla" inputmode="decimal" required>${e('lat')}<label for="plo">Longitude</label><input id="plo" inputmode="decimal" required>${e('lng')}
