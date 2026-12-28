@@ -1,4 +1,4 @@
-import { renderSignInShell, renderSiteHeader, renderSiteFooter, setFooterYear, SAMPLE_WORDS } from './sign-in-shell.mjs';
+import { renderSignInShell, renderSiteHeader, renderSiteFooter, setFooterYear, SAMPLE_WORDS, sampleButtonName } from './sign-in-shell.mjs';
 import { SHELL } from './sign-in-settings.mjs';
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -45,7 +45,7 @@ function signIn(m, error = '') {
   const form = `${error ? `<p class="err" role="alert">${esc(error)}</p>` : ''}<form id="f"><label for="e">Email</label><input id="e" type="email" autocomplete="username" required>
   <label for="p">Password</label><input id="p" type="password" autocomplete="current-password" required>
   <p><button class="primary" type="submit">Sign in</button></p></form>`;
-  const people = m.demoAccounts ? `<ul class="si-sample-list">${m.demoAccounts.map((a) => `<li><button type="button" class="si-person" data-e="${esc(a.email)}" aria-label="${esc(SAMPLE_WORDS.button.replace('{name}', a.name))}"><strong>${esc(a.name)}</strong><span>${esc(ROLE_WORD[a.role] ?? '')}</span></button></li>`).join('')}</ul>` : '';
+  const people = m.demoAccounts ? `<ul class="si-sample-list">${m.demoAccounts.map((a) => `<li><button type="button" class="si-person" data-e="${esc(a.email)}" aria-label="${esc(sampleButtonName(`${a.name} ${ROLE_WORD[a.role] ?? ''}`, a.name))}"><strong>${esc(a.name)}</strong><span>${esc(ROLE_WORD[a.role] ?? '')}</span></button></li>`).join('')}</ul>` : '';
   const si = $('#signin');
   si.innerHTML = renderSignInShell({ ...SHELL, formHtml: form, sample: m.demoAccounts ? { html: people } : null });
   setFooterYear(si);

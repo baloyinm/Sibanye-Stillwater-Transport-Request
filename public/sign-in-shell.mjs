@@ -1,10 +1,11 @@
-// Sign-in page shell (white-label-ui-kit 1.32.0), plain JavaScript with no imports: works in a browser module, in Node
+// Sign-in page shell (white-label-ui-kit 1.33.0), plain JavaScript with no imports: works in a browser module, in Node
 // at build time (static sites), or as a server template helper. Pair it with sign-in-shell.css.
 //
 //   renderSignInShell(settings)  -> HTML for the whole page body (header, sign-in card, sample panel, welcome panel, footer)
 //   signInShellProblems(settings) -> plain-words list of what is missing or not client-friendly ([] when ready)
 //   setFooterYear(root)           -> writes this year into every [data-si-year] (the server's year is the fallback)
 //   SAMPLE_WORDS                  -> the agreed sample-account wording, the same in every app
+//   sampleButtonName(visible, name) -> 1.33.0: a sample button's accessible name, starting with its visible words (WCAG 2.5.3)
 //   safeHref(href)                -> the link, or "#" for javascript:, data: and other unsafe schemes (relative paths kept)
 //   renderSiteHeader(settings)    -> 1.32.0: the same header on its own, for every page after sign-in (actionsHtml slot for Sign out)
 //   renderSiteFooter(settings)    -> 1.32.0: the same footer on its own, for every page of the app
@@ -16,6 +17,7 @@
 export const SAMPLE_WORDS = Object.freeze({
   heading: "Explore with a sample account",
   intro: "Choose an account to see the app as that person would. Everything here is sample information.",
+  // the phrase that ENDS a sample button's accessible name: use sampleButtonName(visible, name), never this alone (WCAG 2.5.3)
   button: "Continue as {name}",
   banner: "You are using a sample account. Everything you see is sample information.",
   chip: "Sample",
@@ -24,6 +26,20 @@ export const SAMPLE_WORDS = Object.freeze({
   failed: "We could not sign you in with that sample account just now. Please try again in a minute.",
   switcher: "Switch sample account",
 });
+
+/**
+ * 1.33.0 (WCAG 2.5.3, label in name): the accessible name of a sample-account button. It starts with exactly the words the
+ * button shows, then SAMPLE_WORDS.button ("Continue as {name}"), so a voice user who says what they see still reaches it.
+ * Never put SAMPLE_WORDS.button alone in aria-label when the button shows other words (a name and a role, say).
+ *   sampleButtonName("Thabo Mokoena · Agent", "Thabo Mokoena") -> "Thabo Mokoena · Agent. Continue as Thabo Mokoena"
+ */
+export function sampleButtonName(visible, name, template = SAMPLE_WORDS.button) {
+  const shown = String(visible ?? "").replace(/\s+/g, " ").trim().replace(/[.:;,]+$/, "");
+  const phrase = String(template).split("{name}").join(String(name ?? "").trim());
+  if (!shown) return phrase;
+  if (!phrase || shown.toLowerCase().includes(phrase.toLowerCase())) return shown;
+  return `${shown}. ${phrase}`;
+}
 
 // line icons (same drawings as the kit's Icon), 24 x 24, stroke = currentColor
 const ICONS = {
@@ -176,7 +192,27 @@ export function signInShellProblems(s = {}) {
     const m = t && String(t).match(NOT_CLIENT);
     if (m) p.push(`Client wording: "${m[0]}" in "${String(t).slice(0, 60)}". Use "sample" or the real words.`);
   }
+  // 1.33.0 (WCAG 2.5.3): a sample button's aria-label must start with the words the button shows
+  for (const b of labelHidesWords(s.sample?.html)) {
+    p.push(`A sample button's spoken name "${b.label.slice(0, 50)}" does not start with the words it shows ("${b.visible.slice(0, 50)}"). Use sampleButtonName(visible, name).`);
+  }
   return p;
+}
+
+/** 1.33.0: buttons in trusted HTML whose aria-label does not start with their visible words (label in name, WCAG 2.5.3). */
+export function labelHidesWords(html) {
+  const out = [];
+  const plain = (t) => String(t).replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
+  const words = (t) => plain(t).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  for (const m of String(html || "").matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/gi)) {
+    const a = m[1].match(/\saria-label\s*=\s*("([^"]*)"|'([^']*)')/i);
+    if (!a) continue;
+    const label = a[2] ?? a[3] ?? "";
+    const visible = plain(m[2]);
+    if (!visible) continue;
+    if (!words(label).startsWith(words(visible))) out.push({ label: plain(label), visible });
+  }
+  return out;
 }
 
 /** Write this year into every [data-si-year] under root (a document or element). Safe to call twice. */

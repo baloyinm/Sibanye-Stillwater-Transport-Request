@@ -20,3 +20,7 @@ export interface PlainSiteHeaderSettings {
 }
 export declare function renderSiteHeader(settings?: PlainSiteHeaderSettings): string;
 export declare function renderSiteFooter(settings?: { appName?: string; footer?: PlainFooter; standalone?: boolean }): string;
+/** 1.33.0: a sample button's accessible name, starting with its visible words, then "Continue as {name}" (WCAG 2.5.3). */
+export declare function sampleButtonName(visible: string, name: string, template?: string): string;
+/** 1.33.0: buttons in trusted HTML whose aria-label does not start with their visible words. */
+export declare function labelHidesWords(html?: string | null): { label: string; visible: string }[];
