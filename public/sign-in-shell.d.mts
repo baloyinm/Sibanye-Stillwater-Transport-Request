@@ -15,8 +15,10 @@ export declare function setFooterYear(root?: ParentNode | null, now?: Date): num
 /** 1.32.0 */
 export type PlainFooter = NonNullable<PlainSignInSettings["footer"]>;
 export interface PlainSiteHeaderSettings {
-  appName: string; logoSrc?: string; logoWordmark?: boolean; homeHref?: string; headerLinks?: { label: string; href: string }[];
+  appName: string; logoSrc?: string; logoWordmark?: boolean; homeHref?: string; headerLinks?: { label: string; href: string; current?: boolean }[];
   actionsHtml?: string; skip?: { href: string; label?: string }; standalone?: boolean;
+  /** 1.34.0: the href (exactly as in headerLinks) of the page the person is on; that link gets aria-current="page". */
+  current?: string;
 }
 export declare function renderSiteHeader(settings?: PlainSiteHeaderSettings): string;
 export declare function renderSiteFooter(settings?: { appName?: string; footer?: PlainFooter; standalone?: boolean }): string;

@@ -7,7 +7,8 @@
 //   SAMPLE_WORDS                  -> the agreed sample-account wording, the same in every app
 //   sampleButtonName(visible, name) -> 1.33.0: a sample button's accessible name, starting with its visible words (WCAG 2.5.3)
 //   safeHref(href)                -> the link, or "#" for javascript:, data: and other unsafe schemes (relative paths kept)
-//   renderSiteHeader(settings)    -> 1.32.0: the same header on its own, for every page after sign-in (actionsHtml slot for Sign out)
+//   renderSiteHeader(settings)    -> 1.32.0: the same header on its own, for every page after sign-in (actionsHtml slot for Sign out);
+//                                    1.34.0: current (href of the page the person is on) marks that link aria-current="page"
 //   renderSiteFooter(settings)    -> 1.32.0: the same footer on its own, for every page of the app
 //
 // The form and the sample-account buttons are your own HTML (slots formHtml and sample.html), so sign-in keeps
@@ -101,7 +102,10 @@ export function safeHref(h) {
  */
 export function renderSiteHeader(s = {}) {
   const name = s.appName || "";
-  const links = (s.headerLinks || []).map((l) => `<a href="${esc(safeHref(l.href))}">${esc(l.label)}</a>`).join("");
+  // 1.34.0: the page the person is on. `current` names a link's href exactly as given in headerLinks (or a link sets
+  // current: true); that link gets aria-current="page" (spoken as "current page") and the .si-current look. No match: no mark.
+  const isCurrent = (l) => l.current === true || (typeof s.current === "string" && s.current !== "" && l.href === s.current);
+  const links = (s.headerLinks || []).map((l) => `<a href="${esc(safeHref(l.href))}"${isCurrent(l) ? ' class="si-current" aria-current="page"' : ""}>${esc(l.label)}</a>`).join("");
   const nav = links ? `<nav class="si-header-links" aria-label="Site">${links}</nav>` : "";
   const wordmark = Boolean(s.logoSrc) && s.logoWordmark === true;
   const logo = s.logoSrc ? `<img class="si-logo${wordmark ? " si-logo-wordmark" : ""}" src="${esc(s.logoSrc)}" alt="${wordmark ? esc(name) : ""}" width="32" height="32">` : "";

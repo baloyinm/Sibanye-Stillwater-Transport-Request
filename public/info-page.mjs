@@ -32,6 +32,7 @@ export function renderInfoPage(s = {}) {
     logoWordmark: s.logoWordmark,
     homeHref: s.homeHref || "./",
     headerLinks: s.headerLinks || [{ label: "Sign in", href: "./" }],
+    current: s.current,   // 1.34.0: e.g. "help.html" on the help page marks that link as the current page
   });
   const body = (s.sections || []).map(sectionHtml).join("") + (s.bodyHtml || "");
   return `<div class="si-page">

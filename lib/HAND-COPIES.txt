@@ -38,12 +38,12 @@ a7a01c564eca44bf680f244a90c7d4f326197e94b1743dedbd4fc0b978d4c0f7 | lib/ui/guide-
 3f1cf14a09261a8ccbfa85b5a0c56a5b15521ce1db77f81ce5a4822b23e6cc18 | lib/ui/guide-steps-test-runner/walk-check.mjs | ui/guide-steps-test-runner 1.6.0 @ f68026b | ui/guide-steps-test-runner/walk-check.mjs
 5a842a34a7346c4d8b6a112f673f79265d3662df55426dfe53a3ce74c6715ee6 | tests/vendor/theme-contrast-test.ts | ui/theme-contrast-test 1.2.0 @ f68026b | ui/theme-contrast-test/src/theme-contrast-test.ts
 2c77e26b2ba8a570b266dec60b3cc8a7c310a24b4c3361a073cd1bbdbe5d4d42 | lib/rules/acceptance-test-script-template/generate.mjs | rules/acceptance-test-script-template 1.2.0 @ f68026b | rules/acceptance-test-script-template/generate.mjs
-d860161c923b119b81a90b77cf128254d4848cfb47acc70d08b7d1c39ffde505 | public/sign-in-shell.css | ui/white-label-ui-kit 1.33.0 @ 6aa6346 | ui/white-label-ui-kit/src/plain/sign-in-shell.css
-74b8d0eb6914b27c298a446f38b8015e2b42b2af0ec5566380fa1a4433960b9b | public/sign-in-shell.mjs | ui/white-label-ui-kit 1.33.0 @ 6aa6346 | ui/white-label-ui-kit/src/plain/sign-in-shell.mjs
-0bdfdb5d21400ef24ffc97f7e72e93f3f9ebba082e071b229f2f58532be6b5ca | public/sign-in-shell.d.mts | ui/white-label-ui-kit 1.33.0 @ 6aa6346 | ui/white-label-ui-kit/src/plain/sign-in-shell.d.mts
+b2fbb53c0d03c8169807f5fb463cfb99548e7128008fdd54eaa834689a31ab35 | public/sign-in-shell.css | ui/white-label-ui-kit 1.34.0 @ b1651ea | ui/white-label-ui-kit/src/plain/sign-in-shell.css
+608a4f9c96877fd94a30c8317b75e263de571aba363e065f9615f68506e10766 | public/sign-in-shell.mjs | ui/white-label-ui-kit 1.34.0 @ b1651ea | ui/white-label-ui-kit/src/plain/sign-in-shell.mjs
+9f3faa48071c8dfc7872f956d6a1b5b3667e6f4a78b41ee63417826c1b656376 | public/sign-in-shell.d.mts | ui/white-label-ui-kit 1.34.0 @ b1651ea | ui/white-label-ui-kit/src/plain/sign-in-shell.d.mts
 f7a0c8049f43d7fd98ed470c8c4f428e75ff9bd9d0c3d45149007ce0bbb63d32 | public/pwa.js | ui/offline-pwa-shell-template 1.11.0 @ 3a08aa1 | ui/offline-pwa-shell-template/src/pwa-client.js
 5aca646d0c56e6d9288db7844006685e625072fb3ec23d31e10acb3d9b7ae70c | scripts/make-sw.mjs | ui/offline-pwa-shell-template 1.10.0 @ ea60f71 | ui/offline-pwa-shell-template/src/make-sw.mjs
 656f3c68fd967f2f580ea0affef3ca2d35bfe3ac9f050ed21666d7c13bbcbe15 | scripts/sw-template.js | ui/offline-pwa-shell-template 1.10.0 @ ea60f71 | ui/offline-pwa-shell-template/src/sw-template.js
 90cac7e5fe8d7eb9d27a964b6a0e73abd8a0439e0f5e79ecb4093e6906c588b3 | scripts/make-manifest.mjs | ui/offline-pwa-shell-template 1.10.0 @ ea60f71 | ui/offline-pwa-shell-template/src/make-manifest.mjs
-1ed8e25e366d7a27f270c3415fe14af1580028b2b2955d53cf04d03dbb1711b9 | public/info-page.css | ui/white-label-ui-kit 1.33.0 @ 6aa6346 | ui/white-label-ui-kit/src/plain/info-page.css
-eedb33e09f0a03d637d2ceaa7d01aac0004c300d7a82e95a677bedc70851d668 | public/info-page.mjs | ui/white-label-ui-kit 1.33.0 @ 6aa6346 | ui/white-label-ui-kit/src/plain/info-page.mjs
+1ed8e25e366d7a27f270c3415fe14af1580028b2b2955d53cf04d03dbb1711b9 | public/info-page.css | ui/white-label-ui-kit 1.34.0 @ b1651ea | ui/white-label-ui-kit/src/plain/info-page.css
+c044de5fca0ce988a1907a8f8d79b05bcbb4071974e0870065e35f7492a2bd6d | public/info-page.mjs | ui/white-label-ui-kit 1.34.0 @ b1651ea | ui/white-label-ui-kit/src/plain/info-page.mjs
