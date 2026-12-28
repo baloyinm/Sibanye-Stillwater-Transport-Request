@@ -30,3 +30,6 @@ fieldset.parts{border:1px solid var(--line);border-radius:8px;padding:8px 12px;m
 .si-page input{background:var(--si-surface)}
 .si-person{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;background:var(--si-surface);color:var(--si-text);border:1px solid var(--si-border);border-radius:10px;padding:10px 12px}
 .si-person:hover{border-color:#0b5cad}.si-person span{font-size:.88rem;color:var(--si-muted)}
+
+/* Round 42 (walk R4 item 37): each signed-in view's title is its one h1, at page-title size; the sign-in page has only the shell's own h1. */
+.page-h{font-size:1.5rem;line-height:1.25;margin:.2rem 0 .75rem}

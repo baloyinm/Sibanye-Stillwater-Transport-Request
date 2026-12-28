@@ -1,5 +1,12 @@
 # Delivery plan (26 Nov 2026). Demo data only; nothing is deployed or sent.
 
+## Where it stands, 28 Dec 2026
+
+- Round 42, walk R4 items 37–38 fixed: one h1 per page (the stray TripDesk heading is gone; each view title is the h1) and every time says SAST.
+- Library copies: pwa-client 1.11.0, the kit's info page 1.32.0, php-session-auth-guard 1.2.0. List headings in order and every button typed. New role tests (requester, supervisor, controller, driver). The local server now serves .mjs as JavaScript.
+- Tests: 109 pass. Walked locally in Chromium at 1440 and 390, light and dark (sign-in and My trips). The guide role walk (`npx playwright test`) is NOT RUN: @playwright/test is not in this repo.
+- Waits on the owner: messaging provider wiring, 002–003 on the demo database, trip dates (B#16/B#17), merge and redeploy.
+
 Status key: BUILT = in repo and proven by a test; NEW = built in this delivery; DECISION = needs the owner (PLAN.md questions); NOT BUILT.
 
 ## Processes and what each still needs

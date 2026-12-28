@@ -4,12 +4,15 @@
    Settings: set window.PWA_CONFIG before this script loads (all optional).
    1.10.0: the install messages show only on a phone-sized or touch screen (installOn), the bar docks above a bar fixed to the
    bottom of the page (tab bar, feedback button, [data-pwa-dock]), and it never covers the page's main action: when it would,
-   it moves into the page at the top instead of floating over it. */
+   it moves into the page at the top instead of floating over it.
+   1.10.1: placed again when the page changes (a tab bar or button drawn after the message showed).
+   1.11.0: exposeApi (off by default) offers window.PWA = { state, install, platform, place } so a page can draw its own Install
+   control (a Settings section, a menu item); the event 'pwa:change' fires on window when state() may have changed. */
 (function () {
   'use strict';
   var D = {
     sw: 'sw.js', scope: './', appName: 'this app', dismissDays: 14, iosDelayMs: 4000, updateEveryMs: 3600000,
-    installOn: 'phone', phoneQuery: '(max-width: 820px), (pointer: coarse)', dockAbove: '', autoDock: true, avoid: '',
+    installOn: 'phone', phoneQuery: '(max-width: 820px), (pointer: coarse)', dockAbove: '', autoDock: true, avoid: '', exposeApi: false,
     colors: { bg: '#0A1822', ink: '#E6F4F8', line: '#1FA3B8', accent: '#4FD8EC', warn: '#F2B441' },
     texts: {
       offline: 'Offline. Showing what was saved on this device.',
@@ -23,7 +26,7 @@
   var C = window.PWA_CONFIG || {};
   var cfg = { sw: C.sw || D.sw, scope: C.scope || D.scope, appName: C.appName || D.appName, dismissDays: C.dismissDays || D.dismissDays, iosDelayMs: C.iosDelayMs == null ? D.iosDelayMs : C.iosDelayMs, updateEveryMs: C.updateEveryMs || D.updateEveryMs, installParam: C.installParam == null ? 'install' : C.installParam,
     installOn: C.installOn === 'any' ? 'any' : D.installOn, phoneQuery: C.phoneQuery || D.phoneQuery, dockAbove: C.dockAbove || D.dockAbove,
-    autoDock: C.autoDock === false ? false : D.autoDock, avoid: C.avoid || D.avoid,
+    autoDock: C.autoDock === false ? false : D.autoDock, avoid: C.avoid || D.avoid, exposeApi: C.exposeApi === true,
     colors: Object.assign({}, D.colors, C.colors), texts: Object.assign({}, D.texts, C.texts) };
   function t(k) { return String(cfg.texts[k]).replace('{app}', cfg.appName); }
   function noop() {}
@@ -68,6 +71,18 @@
     if (typeof ResizeObserver === 'function') new ResizeObserver(function () { reserve(); }).observe(bar);
     var again = null;
     window.addEventListener('resize', function () { clearTimeout(again); again = setTimeout(place, 150); });
+    // 1.10.1: an app draws its tab bar or main button after this script runs (React, sign-in, a new screen), so the bar is
+    // placed again when the page changes. Changes inside the bar, or the bar itself moving, do not count.
+    if (typeof MutationObserver === 'function' && document.body) {
+      new MutationObserver(function (list) {
+        var outside = list.some(function (m) {
+          if (inBar(m.target) || m.target === bar) return false;
+          var nodes = Array.prototype.slice.call(m.addedNodes || []).concat(Array.prototype.slice.call(m.removedNodes || []));
+          return !nodes.length || nodes.some(function (n) { return n !== bar && !inBar(n); });
+        });
+        if (outside) { clearTimeout(again); again = setTimeout(place, 100); }
+      }).observe(document.body, { childList: true, subtree: true });
+    }
     return bar;
   }
   // Floating at the bottom of the screen, above anything fixed there (--pwa-dock is measured by place()).
@@ -180,23 +195,67 @@
 
   // install (Android and desktop Chrome)
   var deferred = null;
+  // 1.11.0: tell the page that the install state may have changed (only when the page asked for the API).
+  function changed() { if (!cfg.exposeApi) return; try { window.dispatchEvent(new Event('pwa:change')); } catch (e) { /* very old browser */ } }
+  // The one install routine: the message's Install button and window.PWA.install() both use it. Resolves 'accepted',
+  // 'dismissed' (the prompt was refused or failed: the manual steps show) or 'manual' (no prompt is waiting).
+  function runInstall() {
+    var d = deferred;
+    if (!d) return Promise.resolve('manual');
+    deferred = null; remove('install'); changed();
+    return new Promise(function (resolve) {
+      function hint() { card('install-hint', t('installHint'), [[t('gotIt'), function () { remove('install-hint'); }, true]]); resolve('dismissed'); }
+      try { d.prompt(); } catch (e) { hint(); return; }
+      if (!d.userChoice) { resolve('dismissed'); return; }
+      d.userChoice.then(function (c) {
+        if (c && c.outcome === 'accepted') { card('install-done', t('installing'), []); setTimeout(function () { remove('install-done'); }, 8000); resolve('accepted'); } else hint();
+      }, hint);
+    });
+  }
   window.addEventListener('beforeinstallprompt', function (e) {
-    e.preventDefault(); deferred = e;
+    e.preventDefault(); deferred = e; changed();
     if (standalone() || (!forced && (dismissed('install') || !phoneLike()))) return; // desktop: no install bar (1.10.0)
     card('install', t('install'), [
-      [t('installBtn'), function () {
-        var d = deferred; deferred = null; remove('install'); if (!d) return;
-        function hint() { card('install-hint', t('installHint'), [[t('gotIt'), function () { remove('install-hint'); }, true]]); }
-        try { d.prompt(); } catch (e) { hint(); return; }
-        if (!d.userChoice) return;
-        d.userChoice.then(function (c) {
-          if (c && c.outcome === 'accepted') { card('install-done', t('installing'), []); setTimeout(function () { remove('install-done'); }, 8000); } else hint();
-        }, hint);
-      }, true],
+      [t('installBtn'), function () { runInstall(); }, true],
       [t('notNow'), function () { dismiss('install'); remove('install'); }]
     ]);
   });
-  window.addEventListener('appinstalled', function () { deferred = null; remove('install'); remove('ios'); });
+  window.addEventListener('appinstalled', function () { deferred = null; remove('install'); remove('ios'); changed(); });
+
+  // 1.11.0: the page's own Install control (from The Gradual Path's Settings). Off unless PWA_CONFIG.exposeApi is true.
+  function platform() {
+    var u = navigator.userAgent || '';
+    if (/iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && (navigator.maxTouchPoints || 0) > 1)) return 'ios';
+    if (/Android/.test(u)) return 'android';
+    if (/Macintosh/.test(u) && /Safari/.test(u) && !/Chrome|Chromium|Edg|OPR|Firefox/.test(u)) return 'mac-safari';
+    if (/Chrome|Chromium|Edg|OPR/.test(u) && !/Mobile/.test(u)) return 'desktop-chromium';
+    return 'desktop-other';
+  }
+  function framedPage() { try { return window.self !== window.top; } catch (e) { return true; } }
+  // 'installed' (own window), 'unavailable' (framed, not secure, or no service worker), 'ready' (a prompt is waiting) or 'manual'.
+  function apiState() {
+    if (standalone()) return 'installed';
+    var hasSw = false; try { hasSw = !!navigator.serviceWorker; } catch (e) { hasSw = false; }
+    if (framedPage() || window.isSecureContext === false || !hasSw) return 'unavailable';
+    return deferred ? 'ready' : 'manual';
+  }
+  // Where the page runs, because some places lose what the page saved when they close: 'installed', 'framed' (inside another
+  // page), 'in-app' (a browser built into another app, such as a link opened from a chat or social app) or 'browser'.
+  function where() {
+    if (standalone()) return 'installed';
+    if (framedPage()) return 'framed';
+    var u = navigator.userAgent || '';
+    if (/; wv\)|FBAN|FBAV|FB_IAB|Instagram|LinkedInApp|\bLine\/|Telegram|GSA\/|Snapchat|MicroMessenger|Twitter|Pinterest|TikTok|musical_ly/.test(u)) return 'in-app';
+    if (/iPhone|iPad|iPod/.test(u) && !/Safari\//.test(u)) return 'in-app';
+    return 'browser';
+  }
+  if (cfg.exposeApi) {
+    window.PWA = { state: apiState, install: runInstall, platform: platform, place: where };
+    try {
+      var mq = window.matchMedia && matchMedia('(display-mode: standalone)');
+      if (mq) { if (mq.addEventListener) mq.addEventListener('change', changed); else if (mq.addListener) mq.addListener(changed); }
+    } catch (e) { /* no media query support */ }
+  }
 
   // install (iPhone and iPad Safari have no install prompt)
   var ua = navigator.userAgent || '';

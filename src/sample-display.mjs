@@ -15,7 +15,7 @@ const PHRASES = [
   ['Demo Requester One', 'Thabo Mokoena'], ['Demo Requester Two', 'Palesa Nkosi'], ['Demo Controller', 'Johan van Wyk'],
   ['Demo Supervisor', 'Refilwe Molefe'], ['Demo Driver One', 'Sizwe Ndlovu'], ['Demo Driver Two', 'Kagiso Sithole'],
   ['Demo Rotables Depot', 'Rotables depot'], ['Demo Gate A', 'Main gate'], ['Demo Shaft 1', 'Shaft 1'], ['Demo Hostel', 'Hostel'],
-  ['Demo Depot', 'Depot'], ['Demo Operation', 'Marula Mine'], ['Demo Site', 'Main site'], ['DEMO 001 GP', 'TDK 001 GP'], ['DEMO 002 GP', 'TDK 002 GP'],
+  ['Demo Depot', 'Depot'], ['Demo Operation', 'Marula Mine'], ['Demo Site', 'Main site'], ['DEMO 001 GP', 'TDK 001 GP'], ['DEMO 002 GP', 'TDK 002 GP'],   // client-language: ok title-case (stored sample values being replaced; never shown)
 ];
 /** Whole stored values with their own wording (the same as the reviewed SQL). */
 const EXACT = {

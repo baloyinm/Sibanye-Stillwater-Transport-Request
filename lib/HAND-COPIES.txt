@@ -2,7 +2,7 @@
 # the vendor hash test checks the sha256 (same pattern as dnr-assist T_VENDOR_05). To update: copy the newer library file unchanged, then its line.
 # sha256 | path in this repo | library component version @ library commit | library file
 6c93bb06cae16729656b29d7497fe409d7e643bd2619753de7b50d419f339412 | lib/business/geo-distance-rule/geoDistance.mjs | business/geo-distance-rule 1.1.0 @ f68026b | business/geo-distance-rule/geoDistance.mjs
-00da26cf3d5dfc1b9a8fd18d1050e9866507e1ffd400f499e6e77d985bbd2271 | lib/data/php-session-auth-guard/node/auth_guard.mjs | data/php-session-auth-guard 1.1.0 @ f68026b | data/php-session-auth-guard/node/auth_guard.mjs
+00da26cf3d5dfc1b9a8fd18d1050e9866507e1ffd400f499e6e77d985bbd2271 | lib/data/php-session-auth-guard/node/auth_guard.mjs | data/php-session-auth-guard 1.2.0 @ 6e4fb36 | data/php-session-auth-guard/node/auth_guard.mjs
 479c13d067ddc6adb88fc6a059db2818615371cb8949d28ea85f78467b5e0f48 | lib/email/document-style-kit/src/builders/common.ts | email/document-style-kit 1.23.0 @ 1629532 | email/document-style-kit/src/builders/common.ts
 949755af0e67cabcddc0f7077a6461b49f53db98e7fac529b93f5686951d6a47 | lib/email/document-style-kit/src/builders/finance.ts | email/document-style-kit 1.23.0 @ 1629532 | email/document-style-kit/src/builders/finance.ts
 85e8390ae2bfcd91a09dea914d8dea8948300af2ebb58e3aee886a69c4cd22e5 | lib/email/document-style-kit/src/builders/ops.ts | email/document-style-kit 1.23.0 @ 1629532 | email/document-style-kit/src/builders/ops.ts
@@ -41,7 +41,9 @@ a7a01c564eca44bf680f244a90c7d4f326197e94b1743dedbd4fc0b978d4c0f7 | lib/ui/guide-
 d860161c923b119b81a90b77cf128254d4848cfb47acc70d08b7d1c39ffde505 | public/sign-in-shell.css | ui/white-label-ui-kit 1.32.0 @ 8c1203b | ui/white-label-ui-kit/src/plain/sign-in-shell.css
 ca46fad3944974b5fe2b2ac43edc4a76d10933f2fa8d0b3bdec20d8fb34ac8e8 | public/sign-in-shell.mjs | ui/white-label-ui-kit 1.32.0 @ 8c1203b | ui/white-label-ui-kit/src/plain/sign-in-shell.mjs
 a8842322505206b8a7432117d861ba032f1b720d6d072a90da0215b4b56af2e3 | public/sign-in-shell.d.mts | ui/white-label-ui-kit 1.32.0 @ 8c1203b | ui/white-label-ui-kit/src/plain/sign-in-shell.d.mts
-290e2c9cfcd6eb38e6398e4987d7013956ef856aff9de73a4711dd7f811fe4cc | public/pwa.js | ui/offline-pwa-shell-template 1.10.0 @ ea60f71 | ui/offline-pwa-shell-template/src/pwa-client.js
+f7a0c8049f43d7fd98ed470c8c4f428e75ff9bd9d0c3d45149007ce0bbb63d32 | public/pwa.js | ui/offline-pwa-shell-template 1.11.0 @ 3a08aa1 | ui/offline-pwa-shell-template/src/pwa-client.js
 5aca646d0c56e6d9288db7844006685e625072fb3ec23d31e10acb3d9b7ae70c | scripts/make-sw.mjs | ui/offline-pwa-shell-template 1.10.0 @ ea60f71 | ui/offline-pwa-shell-template/src/make-sw.mjs
 656f3c68fd967f2f580ea0affef3ca2d35bfe3ac9f050ed21666d7c13bbcbe15 | scripts/sw-template.js | ui/offline-pwa-shell-template 1.10.0 @ ea60f71 | ui/offline-pwa-shell-template/src/sw-template.js
 90cac7e5fe8d7eb9d27a964b6a0e73abd8a0439e0f5e79ecb4093e6906c588b3 | scripts/make-manifest.mjs | ui/offline-pwa-shell-template 1.10.0 @ ea60f71 | ui/offline-pwa-shell-template/src/make-manifest.mjs
+1ed8e25e366d7a27f270c3415fe14af1580028b2b2955d53cf04d03dbb1711b9 | public/info-page.css | ui/white-label-ui-kit 1.32.0 @ 6e4fb36 | ui/white-label-ui-kit/src/plain/info-page.css
+eedb33e09f0a03d637d2ceaa7d01aac0004c300d7a82e95a677bedc70851d668 | public/info-page.mjs | ui/white-label-ui-kit 1.32.0 @ 6e4fb36 | ui/white-label-ui-kit/src/plain/info-page.mjs
