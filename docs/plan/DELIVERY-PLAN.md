@@ -1,5 +1,11 @@
 # Delivery plan (26 Nov 2026). Demo data only; nothing is deployed or sent.
 
+## Where it stands, 29 Dec 2026
+
+- Round 43: the four message pictures for the guide (request sent, approved, driver, new message on the trip), built by the app's own message code (`buildMessage` in `src/messaging.mjs`, now shared by sending and the pictures) and photographed with headless Chromium (`scripts/message-previews.mjs`); double press on Assign, Start and Complete proven (`tests/r43-double-press.test.mjs`); workflow map checked against the screens; guide text for page titles and SAST times; design log started.
+- Tests: 110 pass; `npm run build` OK; lint 0 problems, 0 warnings. Guide pack 0 PROBLEM (PDF and Word not rendered). The client edition still reports PROBLEMs for its DRAFT status: issuing it is the owner's step.
+- Waits on the owner: messaging provider wiring, 002–003 on the demo database, trip dates (B#16/B#17), the client edition's status, merge and redeploy. Not run: the Playwright role walk (@playwright/test is not in this repo's manifest).
+
 ## Where it stands, 28 Dec 2026
 
 - Round 42, walk R4 items 37–38 fixed: one h1 per page (the stray TripDesk heading is gone; each view title is the h1) and every time says SAST.

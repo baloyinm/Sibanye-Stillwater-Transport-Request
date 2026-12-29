@@ -15,8 +15,14 @@ export declare function setFooterYear(root?: ParentNode | null, now?: Date): num
 /** 1.32.0 */
 export type PlainFooter = NonNullable<PlainSignInSettings["footer"]>;
 export interface PlainSiteHeaderSettings {
-  appName: string; logoSrc?: string; logoWordmark?: boolean; homeHref?: string; headerLinks?: { label: string; href: string }[];
+  appName: string; logoSrc?: string; logoWordmark?: boolean; homeHref?: string; headerLinks?: { label: string; href: string; current?: boolean }[];
   actionsHtml?: string; skip?: { href: string; label?: string }; standalone?: boolean;
+  /** 1.34.0: the href (exactly as in headerLinks) of the page the person is on; that link gets aria-current="page". */
+  current?: string;
 }
 export declare function renderSiteHeader(settings?: PlainSiteHeaderSettings): string;
 export declare function renderSiteFooter(settings?: { appName?: string; footer?: PlainFooter; standalone?: boolean }): string;
+/** 1.33.0: a sample button's accessible name, starting with its visible words, then "Continue as {name}" (WCAG 2.5.3). */
+export declare function sampleButtonName(visible: string, name: string, template?: string): string;
+/** 1.33.0: buttons in trusted HTML whose aria-label does not start with their visible words. */
+export declare function labelHidesWords(html?: string | null): { label: string; visible: string }[];
