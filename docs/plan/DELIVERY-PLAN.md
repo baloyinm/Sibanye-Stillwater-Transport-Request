@@ -1,5 +1,8 @@
 # Delivery plan (26 Nov 2026). Demo data only; nothing is deployed or sent.
 
+## Where it stands, 30 Dec 2026 (round 51, wip only)
+- The sample trips waiting since 2 Dec (demo-r-1 pending, demo-r-2 approved) and the 8 Dec walk trip: `database/supabase/fixes/2026-12-30-move-waiting-sample-trips.sql` (REVIEWED, NOT APPLIED) moves each trip's own times, timeline events and notices so it reads as asked 10 to 60 minutes ago; order inside each trip kept, no status change, nothing deleted. Tested on a throwaway Postgres: 3 trips moved, other rows untouched, a second run changes nothing. Run it after the two 25 Dec files.
+
 ## Where it stands, 29 Dec 2026
 
 - Round 43: the four message pictures for the guide (request sent, approved, driver, new message on the trip), built by the app's own message code (`buildMessage` in `src/messaging.mjs`, now shared by sending and the pictures) and photographed with headless Chromium (`scripts/message-previews.mjs`); double press on Assign, Start and Complete proven (`tests/r43-double-press.test.mjs`); workflow map checked against the screens; guide text for page titles and SAST times; design log started.
