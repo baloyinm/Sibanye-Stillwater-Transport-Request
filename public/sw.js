@@ -6,7 +6,7 @@
    and the worker itself are never touched. */
 'use strict';
 const PREFIX = "transport-hub";
-const CACHE = "transport-hub-580467e9f6";
+const CACHE = "transport-hub-89ca8fa2a3";
 const PRECACHE = ["app.css","app.js","help.html","icon-180.png","icon-192.png","icon-512.png","icon-maskable-512.png","index.html","info-page.css","info-page.mjs","manifest.webmanifest","privacy.html","pwa-config.js","pwa.js","sign-in-settings.mjs","sign-in-shell.css","sign-in-shell.mjs"];
 const SHELL = "index.html";
 const NAV_TIMEOUT = 4000;
