@@ -24,6 +24,9 @@ const missingTable = (e) => e?.status === 404 || /PGRST205|42P01/.test(String(e?
 const notSetUp = async (fn) => { try { return await fn(); } catch (e) { if (missingTable(e)) throw Object.assign(new Error('Trip messages are not switched on for this site yet.'), { code: 'NOT_SET_UP' }); throw e; } };
 const inList = (ids) => `in.(${ids.map((i) => `"${String(i).replace(/"/g, '')}"`).join(',')})`;
 
+/** Report reads: rows per request, and the most trips one report reads (a year of a busy site). */
+export const REPORT_PAGE = 1000, REPORT_MAX = 50000;
+
 export function createSupabaseStore(cfg, fetchFn = fetch) {
   const { url, anonKey, email, password } = cfg;
   let token = null; let tokenExp = 0;
@@ -91,10 +94,21 @@ export function createSupabaseStore(cfg, fetchFn = fetch) {
       await rest('DELETE', 'transport_notices', { query: `ride_id=${enc(inList(ids))}`, prefer: 'return=minimal' }); // notices repeat the addresses
       return r.rows.length;
     },
-    async listRides(user) {
+    async listRides(user, opts = {}) {
       const sc = rideScope(user); if (sc.none) return []; // closed by default: an unknown role lists nothing
-      const f = sc.user_id !== undefined ? `&user_id=eq.${enc(sc.user_id)}` : sc.driver_id !== undefined ? `&driver_id=eq.${enc(sc.driver_id)}` : '';
-      return (await get('transport_rides', `${RIDE_SEL}${f}&order=created_at.desc&limit=500`)).map(shape);
+      let f = sc.user_id !== undefined ? `&user_id=eq.${enc(sc.user_id)}` : sc.driver_id !== undefined ? `&driver_id=eq.${enc(sc.driver_id)}` : '';
+      if (!opts.report) return (await get('transport_rides', `${RIDE_SEL}${f}&order=created_at.desc&limit=500`)).map(shape);
+      // Reports (round 52): the date range is filtered in the database and every trip in it is read in pages of
+      // REPORT_PAGE, so a busy month is never cut at the 500 work-list rows or the database's 1,000-row cap.
+      if (opts.from) f += `&created_at=gte.${enc(new Date(opts.from).toISOString())}`;
+      if (opts.to) f += `&created_at=lte.${enc(new Date(opts.to).toISOString())}`;
+      const out = [];
+      for (let at = 0; at < REPORT_MAX; at += REPORT_PAGE) {
+        const page = await get('transport_rides', `${RIDE_SEL}${f}&order=created_at.desc,id.desc&limit=${REPORT_PAGE}&offset=${at}`);
+        out.push(...page);
+        if (page.length < REPORT_PAGE) break;
+      }
+      return out.map(shape);
     },
     async getRide(id) { return shape(await one('transport_rides', `${RIDE_SEL}&id=eq.${enc(id)}`)); },
     async rideEvents(id) {

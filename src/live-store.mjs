@@ -59,10 +59,15 @@ export function createLiveStore(cfg) {
         await c.commit(); return Number(res.affectedRows);
       } catch (e) { await c.rollback(); throw e; } finally { c.release(); }
     },
-    async listRides(user) {
+    async listRides(user, opts = {}) {
       const sc = rideScope(user); if (sc.none) return []; // closed by default: an unknown role lists nothing
-      const where = sc.user_id !== undefined ? 'WHERE r.user_id = ?' : sc.driver_id !== undefined ? 'WHERE r.driver_id = ?' : '';
-      return q(`${RIDE_SELECT} ${where} ORDER BY r.created_at DESC LIMIT 500`, where ? [sc.user_id ?? sc.driver_id] : []);
+      const cond = [], args = [];
+      if (sc.user_id !== undefined) { cond.push('r.user_id = ?'); args.push(sc.user_id); } else if (sc.driver_id !== undefined) { cond.push('r.driver_id = ?'); args.push(sc.driver_id); }
+      // Reports (round 52): the date range is filtered here, and the 500-row work-list cap does not apply.
+      if (opts.report && opts.from) { cond.push('r.created_at >= ?'); args.push(new Date(opts.from)); }
+      if (opts.report && opts.to) { cond.push('r.created_at <= ?'); args.push(new Date(opts.to)); }
+      const where = cond.length ? `WHERE ${cond.join(' AND ')}` : '';
+      return q(`${RIDE_SELECT} ${where} ORDER BY r.created_at DESC LIMIT ${opts.report ? 50000 : 500}`, args);
     },
     async getRide(id) { return fixRide(await one(`${RIDE_SELECT} WHERE r.id = ?`, [id])); },
     async rideEvents(id) { return q(`SELECT e.id, e.ride_id, e.actor_id, e.type, e.note, e.at, COALESCE((SELECT TRIM(CONCAT(name,' ',COALESCE(surname,''))) FROM profiles WHERE id = e.actor_id), (SELECT TRIM(CONCAT(name,' ',COALESCE(surname,''))) FROM drivers WHERE id = e.actor_id), e.actor_id) AS actor FROM ride_events e WHERE e.ride_id = ? ORDER BY e.at, e.id`, [id]); },
