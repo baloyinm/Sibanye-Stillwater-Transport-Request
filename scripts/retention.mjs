@@ -7,7 +7,10 @@ if (cfg.mode !== 'live') { console.log('DATA_MODE is demo: nothing to do.'); pro
 const { createLiveStore } = await import('../src/live-store.mjs');
 const store = createLiveStore(cfg.db);
 try {
-  const due = dueForAnonymising(await store.listRides({ user_type: 'admin' }), days);
+  dueForAnonymising([], days); // checks RETENTION_DAYS before anything is read
+  // Round 52: read every trip created before the cut-off (the work list stops at the newest 500, which never holds the old trips).
+  const cutoff = new Date(Date.now() - days * 86400000).toISOString();
+  const due = dueForAnonymising(await store.listRides({ user_type: 'admin' }, { report: true, to: cutoff }), days);
   console.log(`${due.length} finished trip(s) older than ${days} days.`);
   if (process.argv.includes('--apply') && due.length) console.log(`Anonymised ${await store.anonymiseRides(due.map((r) => r.id))}.`);
   else console.log('Dry run. Add --apply to anonymise.');
